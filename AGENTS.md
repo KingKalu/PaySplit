@@ -13,3 +13,7 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 
 1. Create a branch for every new feature
 2. Before starting any feature, read the root `PRD.md` in full before planning, searching the codebase, or editing code. Treat its scope, functional requirements, acceptance criteria, business rules, and non-functional requirements as the product source of truth. Raise conflicts or ambiguities before implementation rather than silently overriding the PRD.
+
+### Replaceable frontend assets
+
+SVG and image assets used to approximate supplied designs must remain easy to replace. Store them as standalone files under `apps/web/public/assets/` and centralize their paths in a shared asset registry. Do not inline SVG markup, embed base64 images, or couple screen layout to asset implementation details; replacing an asset should not require editing the screen layout.

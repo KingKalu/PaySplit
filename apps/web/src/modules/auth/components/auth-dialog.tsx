@@ -1,0 +1,449 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { assets } from "../../../config/assets";
+import {
+  useResendVerificationEmailMutation,
+  useSignInMutation,
+  useSignUpMutation,
+} from "../mutations/use-auth-mutations";
+import { useCurrentUserQuery } from "../queries/use-current-user-query";
+import { getAuthErrorMessage } from "../utils/get-auth-error-message";
+import styles from "./auth-dialog.module.css";
+
+export type AuthDialogView = "sign-in" | "sign-up";
+
+type Props = {
+  initialView: AuthDialogView;
+  onClose: () => void;
+};
+
+type InternalView = AuthDialogView | "verification" | "welcome";
+
+export function AuthDialog({ initialView, onClose }: Props) {
+  const [view, setView] = useState<InternalView>(initialView);
+  const [verificationEmail, setVerificationEmail] = useState("");
+  const dialogRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    dialogRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose, view]);
+
+  return (
+    <div className={styles.overlay}>
+      <button
+        className={styles.backdrop}
+        type="button"
+        aria-label="Close dialog"
+        onClick={onClose}
+      />
+      <section
+        ref={dialogRef}
+        className={`${styles.dialog} ${view === "welcome" ? styles.welcomeDialog : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-dialog-title"
+      >
+        <button
+          className={styles.closeButton}
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+        {view === "sign-in" && (
+          <SignInForm
+            onCreateAccount={() => setView("sign-up")}
+            onSuccess={() => setView("welcome")}
+          />
+        )}
+        {view === "sign-up" && (
+          <SignUpForm
+            onSignIn={() => setView("sign-in")}
+            onEmailSent={(email) => {
+              setVerificationEmail(email);
+              setView("verification");
+            }}
+          />
+        )}
+        {view === "verification" && (
+          <VerificationMessage
+            email={verificationEmail}
+            onSignIn={() => setView("sign-in")}
+          />
+        )}
+        {view === "welcome" && <WelcomeMessage onContinue={onClose} />}
+      </section>
+    </div>
+  );
+}
+
+function DialogBrand() {
+  return (
+    <Image
+      className={styles.dialogLogo}
+      src={assets.brandMark}
+      alt=""
+      width={42}
+      height={42}
+    />
+  );
+}
+
+function SignInForm({
+  onCreateAccount,
+  onSuccess,
+}: {
+  onCreateAccount: () => void;
+  onSuccess: () => void;
+}) {
+  const signIn = useSignInMutation();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showResetNotice, setShowResetNotice] = useState(false);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    signIn.mutate({ email, password }, { onSuccess });
+  };
+
+  return (
+    <>
+      <DialogBrand />
+      <h2 className={styles.dialogTitle} id="auth-dialog-title">
+        Welcome back!
+      </h2>
+      <p className={styles.dialogSubtitle}>
+        Please enter your details, to log in to your account
+      </p>
+
+      <form className={styles.form} onSubmit={submit}>
+        <label className={styles.field}>
+          <span>Email</span>
+          <input
+            autoComplete="email"
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </label>
+
+        <div className={styles.field}>
+          <label htmlFor="sign-in-password">Password</label>
+          <span className={styles.passwordInput}>
+            <input
+              id="sign-in-password"
+              autoComplete="current-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className={styles.passwordToggle}
+              onClick={() => setShowPassword((shown) => !shown)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </span>
+        </div>
+
+        <div className={styles.formOptions}>
+          <span />
+          <button
+            className={styles.textButton}
+            type="button"
+            onClick={() => setShowResetNotice((shown) => !shown)}
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        {showResetNotice && (
+          <p className={styles.infoMessage} role="status">
+            Password reset is not available yet. Please contact support.
+          </p>
+        )}
+        {signIn.error && (
+          <p className={styles.errorMessage} role="alert">
+            {getAuthErrorMessage(signIn.error, "Unable to sign in. Try again.")}
+          </p>
+        )}
+
+        <button className={styles.primaryButton} disabled={signIn.isPending}>
+          {signIn.isPending ? "Signing in..." : "Confirm"}
+        </button>
+      </form>
+
+      <p className={styles.switchPrompt}>
+        Don’t have an account?{" "}
+        <button className={styles.textButton} onClick={onCreateAccount}>
+          Create One
+        </button>
+      </p>
+    </>
+  );
+}
+
+function SignUpForm({
+  onSignIn,
+  onEmailSent,
+}: {
+  onSignIn: () => void;
+  onEmailSent: (email: string) => void;
+}) {
+  const signUp = useSignUpMutation();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [passwordMismatch, setPasswordMismatch] = useState(false);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (password !== confirmPassword) {
+      setPasswordMismatch(true);
+      return;
+    }
+
+    setPasswordMismatch(false);
+    signUp.mutate(
+      { firstName, lastName, email, password },
+      { onSuccess: () => onEmailSent(email) },
+    );
+  };
+
+  return (
+    <>
+      <DialogBrand />
+      <h2 className={styles.dialogTitle} id="auth-dialog-title">
+        Create an account
+      </h2>
+      <p className={styles.dialogSubtitle}>Enter your details to get started</p>
+
+      <form className={styles.form} onSubmit={submit}>
+        <div className={styles.nameFields}>
+          <label className={styles.field}>
+            <span>First name</span>
+            <input
+              autoComplete="given-name"
+              name="firstName"
+              placeholder="Enter first name"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+              required
+            />
+          </label>
+          <label className={styles.field}>
+            <span>Last name</span>
+            <input
+              autoComplete="family-name"
+              name="lastName"
+              placeholder="Enter last name"
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
+              required
+            />
+          </label>
+        </div>
+
+        <label className={styles.field}>
+          <span>Email</span>
+          <input
+            autoComplete="email"
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </label>
+
+        <div className={styles.field}>
+          <label htmlFor="sign-up-password">Password</label>
+          <span className={styles.passwordInput}>
+            <input
+              id="sign-up-password"
+              autoComplete="new-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="At least 8 characters"
+              minLength={8}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className={styles.passwordToggle}
+              onClick={() => setShowPassword((shown) => !shown)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </span>
+          <span className={styles.fieldHint}>Use at least 8 characters.</span>
+        </div>
+
+        <label className={styles.field}>
+          <span>Confirm password</span>
+          <input
+            autoComplete="new-password"
+            type={showPassword ? "text" : "password"}
+            name="confirmPassword"
+            placeholder="Re-enter your password"
+            minLength={8}
+            value={confirmPassword}
+            onChange={(event) => {
+              setConfirmPassword(event.target.value);
+              setPasswordMismatch(false);
+            }}
+            required
+          />
+        </label>
+
+        {passwordMismatch && (
+          <p className={styles.errorMessage} role="alert">
+            Your passwords do not match.
+          </p>
+        )}
+        {signUp.error && (
+          <p className={styles.errorMessage} role="alert">
+            {getAuthErrorMessage(
+              signUp.error,
+              "Unable to create your account. Try again.",
+            )}
+          </p>
+        )}
+
+        <button className={styles.primaryButton} disabled={signUp.isPending}>
+          {signUp.isPending ? "Creating account..." : "Confirm"}
+        </button>
+      </form>
+
+      <p className={styles.switchPrompt}>
+        Already have an account?{" "}
+        <button className={styles.textButton} onClick={onSignIn}>
+          Sign in
+        </button>
+      </p>
+    </>
+  );
+}
+
+function VerificationMessage({
+  email,
+  onSignIn,
+}: {
+  email: string;
+  onSignIn: () => void;
+}) {
+  const resend = useResendVerificationEmailMutation();
+
+  return (
+    <div className={styles.verificationContent}>
+      <DialogBrand />
+      <h2 className={styles.dialogTitle} id="auth-dialog-title">
+        Please check your email
+      </h2>
+      <p className={styles.dialogSubtitle}>
+        We sent a verification link to <strong>{email}</strong>. Open it to
+        verify your address and then sign in.
+      </p>
+
+      {resend.isSuccess && (
+        <p className={styles.successMessage} role="status">
+          A new verification link has been sent.
+        </p>
+      )}
+      {resend.error && (
+        <p className={styles.errorMessage} role="alert">
+          {getAuthErrorMessage(
+            resend.error,
+            "Unable to resend the verification link.",
+          )}
+        </p>
+      )}
+
+      <p className={styles.resendPrompt}>
+        Didn’t get a link?{" "}
+        <button
+          className={styles.textButton}
+          type="button"
+          disabled={resend.isPending}
+          onClick={() => resend.mutate(email)}
+        >
+          {resend.isPending ? "Sending..." : "Click to resend"}
+        </button>
+      </p>
+
+      <button className={styles.primaryButton} onClick={onSignIn}>
+        Go to sign in
+      </button>
+    </div>
+  );
+}
+
+function WelcomeMessage({ onContinue }: { onContinue: () => void }) {
+  const { data: user } = useCurrentUserQuery();
+  const firstName = user?.name.trim().split(/\s+/)[0] || "there";
+
+  return (
+    <div className={styles.welcomeContent}>
+      <div className={styles.successIcon} aria-hidden="true">
+        ✓
+      </div>
+      <h2 className={styles.dialogTitle} id="auth-dialog-title">
+        Welcome to PaySplit, {firstName}
+      </h2>
+      <p className={styles.dialogSubtitle}>
+        Your account is ready. Let’s personalize your profile and set up your
+        salary partitions.
+      </p>
+      <div className={styles.welcomeCards}>
+        <article className={styles.welcomeCard}>
+          <span className={styles.stepLabel}>Step 1</span>
+          <h3>Profile &amp; identity verification</h3>
+          <p>Complete your profile and required identity checks.</p>
+        </article>
+        <article className={styles.welcomeCard}>
+          <span className={styles.stepLabel}>Step 2</span>
+          <h3>Setup checklist</h3>
+          <p>Prepare your salary account, Wallets and split rules.</p>
+        </article>
+      </div>
+      <button className={styles.primaryButton} onClick={onContinue}>
+        Continue to PaySplit
+      </button>
+    </div>
+  );
+}

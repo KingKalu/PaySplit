@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/create-next-app).
+# PaySplit web app
 
-## Getting Started
+## Setup
 
-First, run the development server:
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_API_URL` to the API
+base URL. It defaults to `http://localhost:3005/api/v1`, matching the local API.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Run the app from the repository root with `pnpm --filter web dev`, or from this
+directory with `pnpm dev`.
+
+## Frontend architecture
+
+- `src/lib/api/client.ts` provides the shared Axios client. It sends cookies for
+  the API's session-based authentication.
+- `src/modules/<feature>/api` contains feature-specific API calls.
+- `src/modules/<feature>/queries` contains React Query hooks for server state.
+- `src/modules/<feature>/store` contains feature-scoped Zustand stores for
+  client-only state.
+- `src/modules/auth` contains cookie-session auth API calls, user/session query,
+  and mutations for sign-in, sign-up, sign-out, and email verification.
+- `src/modules/landing` contains the public landing page and auth dialog entry
+  points.
+- `src/config/assets.ts` is the central registry for replaceable public images;
+  keep design assets in `public/assets/` and swap them by replacing the file or
+  updating the registry path.
+- `app/providers.tsx` creates the browser QueryClient and makes it available to
+  the app.
+
+Keep API data in React Query rather than copying it into Zustand. Use Zustand
+for transient interface state, such as navigation state.
+
+The current-user query treats `401` as a signed-out session (`null`) and lets
+other API errors surface. Auth mutations expose their pending and error state
+through React Query; successful sign-out clears other cached server data.
+
+The health feature demonstrates the API and query pattern:
+
+```tsx
+"use client";
+
+import { useHealthQuery } from "../src/modules/health/queries/use-health-query";
+
+export function ApiStatus() {
+  const { data, isPending, error } = useHealthQuery();
+
+  return (
+    <p>
+      {isPending ? "Checking API..." : error ? "API unavailable" : data.status}
+    </p>
+  );
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Add `NEXT_PUBLIC_API_URL` only for the public API origin and path. Do not put
+secrets in `NEXT_PUBLIC_` environment variables.
