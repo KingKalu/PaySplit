@@ -255,6 +255,84 @@
       "response": []
     },
     {
+      "name": "Create Beneficiary",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Doe\",\n  \"category\": \"FAMILY\",\n  \"bankCode\": \"044\",\n  \"bankName\": \"Access Bank\",\n  \"accountNumber\": \"0123456789\",\n  \"accountName\": \"Jane Doe\",\n  \"paymentNarration\": \"Monthly support\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/beneficiaries",
+        "description": "Authenticated. Saves the Beneficiary for the current user without initiating a transfer. Account numbers are masked in responses."
+      },
+      "response": []
+    },
+    {
+      "name": "List Beneficiaries",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/beneficiaries",
+        "description": "Authenticated. Lists only the current user's active Beneficiaries. Account numbers are masked."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Beneficiary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/beneficiaries/{{beneficiaryId}}",
+        "description": "Authenticated. Returns a Beneficiary only when it belongs to the current user. Account numbers are masked."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Beneficiary",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Doe\",\n  \"paymentNarration\": \"Rent payment\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/beneficiaries/{{beneficiaryId}}",
+        "description": "Authenticated. Updates supported Beneficiary fields; ownership is required. Set bankCode or paymentNarration to null to clear it."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Beneficiary",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/beneficiaries/{{beneficiaryId}}",
+        "description": "Authenticated. Soft-deletes the Beneficiary for the current user. Existing financial history is preserved."
+      },
+      "response": []
+    },
+    {
       "name": "Create Wallet",
       "request": {
         "method": "POST",
@@ -373,6 +451,11 @@
     {
       "key": "apiPrefix",
       "value": "/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "beneficiaryId",
+      "value": "",
       "type": "string"
     },
     {

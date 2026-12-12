@@ -1,8 +1,83 @@
 import type { RequestHandler } from "express";
+import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
 import { PaymentProviderError } from "../../../shared/domain/payment-provider.js";
+import type { Beneficiary } from "../domain/interfaces.js";
+import { maskBeneficiaryAccountNumber } from "../domain/policy.js";
 import { beneficiaryService } from "./dependencies.js";
-import { resolveBankAccountSchema } from "./validation.js";
+import {
+  createBeneficiarySchema,
+  resolveBankAccountSchema,
+  updateBeneficiarySchema,
+} from "./validation.js";
+
+const getAuthenticatedUserId = (userId?: string): string => {
+  if (!userId) {
+    throw new HttpError(401, "Authentication required");
+  }
+
+  return userId;
+};
+
+const getBeneficiaryId = (beneficiaryId: string | string[]): string =>
+  z.uuid().parse(beneficiaryId);
+
+const toBeneficiaryResponse = (beneficiary: Beneficiary) => ({
+  id: beneficiary.id,
+  name: beneficiary.name,
+  category: beneficiary.category,
+  bankCode: beneficiary.bankCode,
+  bankName: beneficiary.bankName,
+  accountNumber: maskBeneficiaryAccountNumber(beneficiary.accountNumber),
+  accountName: beneficiary.accountName,
+  paymentNarration: beneficiary.paymentNarration,
+  createdAt: beneficiary.createdAt,
+  updatedAt: beneficiary.updatedAt,
+});
+
+export const createBeneficiaryController: RequestHandler = async (req, res) => {
+  const userId = getAuthenticatedUserId(req.user?.id);
+  const input = createBeneficiarySchema.parse(req.body);
+  const beneficiary = await beneficiaryService.create(userId, input);
+
+  res.status(201).json({ beneficiary: toBeneficiaryResponse(beneficiary) });
+};
+
+export const listBeneficiariesController: RequestHandler = async (req, res) => {
+  const userId = getAuthenticatedUserId(req.user?.id);
+  const beneficiaries = await beneficiaryService.list(userId);
+
+  res.json({ beneficiaries: beneficiaries.map(toBeneficiaryResponse) });
+};
+
+export const getBeneficiaryController: RequestHandler = async (req, res) => {
+  const userId = getAuthenticatedUserId(req.user?.id);
+  const beneficiary = await beneficiaryService.get(
+    userId,
+    getBeneficiaryId(req.params.id),
+  );
+
+  res.json({ beneficiary: toBeneficiaryResponse(beneficiary) });
+};
+
+export const updateBeneficiaryController: RequestHandler = async (req, res) => {
+  const userId = getAuthenticatedUserId(req.user?.id);
+  const update = updateBeneficiarySchema.parse(req.body);
+  const beneficiary = await beneficiaryService.update(
+    userId,
+    getBeneficiaryId(req.params.id),
+    update,
+  );
+
+  res.json({ beneficiary: toBeneficiaryResponse(beneficiary) });
+};
+
+export const deleteBeneficiaryController: RequestHandler = async (req, res) => {
+  const userId = getAuthenticatedUserId(req.user?.id);
+
+  await beneficiaryService.delete(userId, getBeneficiaryId(req.params.id));
+  res.status(204).end();
+};
 
 const logProviderFailure = (operation: string, error: PaymentProviderError) => {
   console.error(`Beneficiary ${operation} provider request failed`, {
