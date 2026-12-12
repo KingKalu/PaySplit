@@ -14,6 +14,17 @@ const createBetterAuth = (baseURL: string, secret: string) =>
       enabled: true,
     },
 
+    user: {
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "CUSTOMER",
+          input: false,
+        },
+      },
+    },
+
     database: prismaAdapter(prisma, {
       provider: "postgresql",
     }),

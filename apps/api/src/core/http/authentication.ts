@@ -8,6 +8,7 @@ const authenticatedUserSchema = z.object({
   name: z.string(),
   email: z.string(),
   emailVerified: z.boolean(),
+  role: z.enum(["CUSTOMER", "ADMIN"]),
   image: z.string().nullable().optional(),
   phoneNumber: z.string().nullable().optional(),
 });
@@ -18,6 +19,7 @@ const sessionResponseSchema = z.object({
 });
 
 export type AuthenticatedUser = z.infer<typeof authenticatedUserSchema>;
+export type UserRole = AuthenticatedUser["role"];
 
 type AuthenticationContext = {
   sessionId: string;
