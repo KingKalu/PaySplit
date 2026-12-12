@@ -1,16 +1,65 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { settings } from "../../core/settings.js";
 import {
   IdentityVerificationProviderError,
-  IdentityVerificationWebhookError,
   type IIdentityVerificationProvider,
   type IdentityVerificationInput,
   type IdentityVerificationResult,
-  type IdentityVerificationWebhookEvent,
 } from "../domain/identity-verification-provider.js";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
+
+const getFetchFailureReason = (error: unknown): string => {
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return "Dojah identity verification timed out";
+  }
+
+  const cause = isRecord(error) && isRecord(error.cause) ? error.cause : null;
+  const code = cause && typeof cause.code === "string" ? cause.code : null;
+  if (code && /^[A-Z0-9_]+$/.test(code)) {
+    return `Dojah identity verification request failed (${code})`;
+  }
+
+  const name = error instanceof Error ? error.name : "UnknownError";
+  return `Dojah identity verification request failed (${name})`;
+};
+
+const getProviderErrorDetail = (payload: unknown): string | null => {
+  if (!isRecord(payload)) {
+    return null;
+  }
+
+  for (const key of ["message", "error_description", "error", "code"]) {
+    const value = payload[key];
+    if (typeof value === "string") {
+      return value;
+    }
+    if (isRecord(value) && typeof value.message === "string") {
+      return value.message;
+    }
+  }
+
+  return null;
+};
+
+const sanitizeProviderErrorDetail = (
+  detail: string,
+  sensitiveValues: string[],
+): string => {
+  let sanitized = detail;
+  for (const value of sensitiveValues) {
+    if (value) {
+      sanitized = sanitized.replaceAll(value, "[redacted]");
+    }
+  }
+
+  return sanitized
+    .replace(/\b[A-Za-z0-9+/_-]{32,}={0,2}\b/g, "[redacted]")
+    .replace(/\b\d{7,}\b/g, "[redacted]")
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .trim()
+    .slice(0, 240);
+};
 
 const getProviderReference = (
   payload: unknown,
@@ -32,13 +81,11 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
   private readonly appId: string;
   private readonly secretKey: string;
   private readonly baseUrl: string;
-  private readonly webhookSecret?: string;
 
   constructor(
     appId = settings.dojahAppId,
     secretKey = settings.dojahSecretKey,
     baseUrl = settings.dojahBaseUrl,
-    webhookSecret = settings.dojahWebhookSecret,
   ) {
     if (!appId || !secretKey) {
       throw new Error(
@@ -49,43 +96,95 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
     this.appId = appId;
     this.secretKey = secretKey;
     this.baseUrl = baseUrl;
-    this.webhookSecret = webhookSecret;
   }
 
   async verifyIdentity(
     input: IdentityVerificationInput,
   ): Promise<IdentityVerificationResult> {
     const path =
-      input.method === "BVN" ? "/api/v1/kyc/bvn/full" : "/api/v1/kyc/nin";
+      input.method === "BVN"
+        ? "/api/v1/kyc/bvn/verify"
+        : "/api/v1/kyc/nin/verify";
     const url = new URL(path, this.baseUrl);
-    url.searchParams.set(input.method.toLowerCase(), input.identifier);
+    const selfieImage = input.selfieImage.replace(
+      /^data:image\/(?:jpeg|png|webp);base64,/i,
+      "",
+    );
 
     let response: Response;
     try {
       response = await fetch(url, {
+        method: "POST",
         headers: {
           Authorization: this.secretKey,
           AppId: this.appId,
           Accept: "application/json",
+          "Content-Type": "application/json",
         },
-        signal: AbortSignal.timeout(10_000),
+        body: JSON.stringify({
+          [input.method.toLowerCase()]: input.identifier,
+          selfie_image: selfieImage,
+        }),
+        signal: AbortSignal.timeout(30_000),
       });
     } catch (error) {
-      throw new IdentityVerificationProviderError(
-        error instanceof DOMException && error.name === "TimeoutError"
-          ? "Dojah identity verification timed out"
-          : "Dojah identity verification request failed",
-      );
+      throw new IdentityVerificationProviderError(getFetchFailureReason(error));
     }
 
     const providerReference = response.headers.get("x-request-id");
     if (response.status === 404) {
-      return { status: "FAILED", providerReference };
+      return {
+        status: "FAILED",
+        failureReason: `No matching ${input.method} record was found.`,
+        providerReference,
+      };
     }
 
     if (!response.ok) {
+      let errorPayload: unknown;
+      try {
+        errorPayload = await response.json();
+      } catch {
+        errorPayload = null;
+      }
+
+      const detail = getProviderErrorDetail(errorPayload);
+      if (
+        response.status === 400 &&
+        detail
+          ?.trim()
+          .replace(/[.!?]+$/, "")
+          .toLowerCase() === `${input.method.toLowerCase()} not found`
+      ) {
+        return {
+          status: "FAILED",
+          failureReason: `No matching ${input.method} record was found.`,
+          providerReference,
+        };
+      }
+
+      const safeDetail = detail
+        ? sanitizeProviderErrorDetail(detail, [
+            input.identifier,
+            input.selfieImage,
+            selfieImage,
+            this.appId,
+            this.secretKey,
+          ])
+        : null;
+      const requestId = response.headers
+        .get("x-request-id")
+        ?.replace(/[^A-Za-z0-9._-]/g, "")
+        .slice(0, 100);
+
       throw new IdentityVerificationProviderError(
-        `Dojah identity verification returned HTTP ${response.status}`,
+        [
+          `Dojah identity verification returned HTTP ${response.status}`,
+          safeDetail && `provider message: ${safeDetail}`,
+          requestId && `request ID: ${requestId}`,
+        ]
+          .filter(Boolean)
+          .join("; "),
       );
     }
 
@@ -99,7 +198,11 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
     }
 
     if (!isRecord(payload)) {
-      return { status: "FAILED", providerReference };
+      return {
+        status: "FAILED",
+        failureReason: "The provider returned an invalid identity response.",
+        providerReference,
+      };
     }
 
     if (typeof payload.verification_status === "string") {
@@ -108,12 +211,15 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
         case "pending":
           return {
             status: "PENDING",
+            failureReason: null,
             providerReference: getProviderReference(payload, response),
           };
         case "failed":
         case "abandoned":
           return {
             status: "FAILED",
+            failureReason:
+              "The provider reported that identity verification failed.",
             providerReference: getProviderReference(payload, response),
           };
       }
@@ -122,126 +228,29 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
     if (!isRecord(payload.entity)) {
       return {
         status: "FAILED",
+        failureReason: "The provider did not return identity data.",
+        providerReference: getProviderReference(payload, response),
+      };
+    }
+
+    const selfieVerification = payload.entity.selfie_verification;
+    if (
+      !isRecord(selfieVerification) ||
+      typeof selfieVerification.match !== "boolean"
+    ) {
+      return {
+        status: "FAILED",
+        failureReason: "The provider did not return a selfie-match result.",
         providerReference: getProviderReference(payload, response),
       };
     }
 
     return {
-      status: "VERIFIED",
+      status: selfieVerification.match ? "VERIFIED" : "FAILED",
+      failureReason: selfieVerification.match
+        ? null
+        : `The selfie did not match the ${input.method} identity photo.`,
       providerReference: getProviderReference(payload, response),
-    };
-  }
-
-  parseWebhook(
-    rawBody: Buffer,
-    signature: string | undefined,
-  ): IdentityVerificationWebhookEvent {
-    if (!this.webhookSecret) {
-      throw new IdentityVerificationWebhookError(
-        503,
-        "Dojah webhook secret is not configured",
-      );
-    }
-
-    if (!signature || !/^[\da-f]{64}$/i.test(signature)) {
-      throw new IdentityVerificationWebhookError(
-        401,
-        "Invalid Dojah webhook signature",
-      );
-    }
-
-    const expected = createHmac("sha256", this.webhookSecret)
-      .update(rawBody)
-      .digest();
-    const received = Buffer.from(signature, "hex");
-    if (
-      received.length !== expected.length ||
-      !timingSafeEqual(expected, received)
-    ) {
-      throw new IdentityVerificationWebhookError(
-        401,
-        "Invalid Dojah webhook signature",
-      );
-    }
-
-    let payload: unknown;
-    try {
-      payload = JSON.parse(rawBody.toString("utf8"));
-    } catch {
-      throw new IdentityVerificationWebhookError(
-        400,
-        "Invalid Dojah webhook payload",
-      );
-    }
-
-    if (
-      !isRecord(payload) ||
-      typeof payload.reference_id !== "string" ||
-      !payload.reference_id.trim()
-    ) {
-      throw new IdentityVerificationWebhookError(
-        400,
-        "Dojah webhook is missing a reference",
-      );
-    }
-
-    const rawMethod = payload.id_type;
-    const method =
-      typeof rawMethod === "string" ? rawMethod.toUpperCase() : rawMethod;
-    if (method !== "BVN" && method !== "NIN") {
-      throw new IdentityVerificationWebhookError(
-        400,
-        "Dojah webhook has an unsupported identity type",
-      );
-    }
-
-    if (typeof payload.verification_status !== "string") {
-      throw new IdentityVerificationWebhookError(
-        400,
-        "Dojah webhook is missing a verification status",
-      );
-    }
-
-    let status: IdentityVerificationWebhookEvent["status"];
-    switch (payload.verification_status.trim().toLowerCase()) {
-      case "ongoing":
-      case "pending":
-        status = "PENDING";
-        break;
-      case "failed":
-      case "abandoned":
-        status = "FAILED";
-        break;
-      case "completed": {
-        const data = isRecord(payload.data) ? payload.data : undefined;
-        const governmentData =
-          data && isRecord(data.government_data)
-            ? data.government_data
-            : undefined;
-        const identityData =
-          governmentData && isRecord(governmentData.data)
-            ? governmentData.data[method.toLowerCase()]
-            : undefined;
-        const identityVerified =
-          payload.status === true &&
-          governmentData?.status === true &&
-          isRecord(identityData) &&
-          isRecord(identityData.entity);
-
-        status = identityVerified ? "VERIFIED" : "FAILED";
-        break;
-      }
-      default:
-        throw new IdentityVerificationWebhookError(
-          400,
-          "Dojah webhook has an unsupported verification status",
-        );
-    }
-
-    return {
-      providerReference: payload.reference_id.trim(),
-      method,
-      status,
     };
   }
 }

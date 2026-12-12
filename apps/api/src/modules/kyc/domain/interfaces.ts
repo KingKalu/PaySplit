@@ -8,6 +8,7 @@ export type KycVerification = {
   userId: string;
   method: IdentityDocumentType;
   status: IdentityVerificationStatus;
+  failureReason: string | null;
   provider: string;
   providerReference: string | null;
   identifierLast4: string | null;
@@ -24,10 +25,4 @@ export type CreateKycVerification = Omit<
 export interface KycRepository {
   create(verification: CreateKycVerification): Promise<KycVerification>;
   findLatestByUserId(userId: string): Promise<KycVerification | null>;
-  updateStatusByProviderReference(input: {
-    provider: string;
-    providerReference: string;
-    status: IdentityVerificationStatus;
-    method?: IdentityDocumentType;
-  }): Promise<boolean>;
 }

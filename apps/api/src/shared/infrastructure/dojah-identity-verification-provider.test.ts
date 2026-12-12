@@ -1,95 +1,218 @@
-import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { IdentityVerificationWebhookError } from "../domain/identity-verification-provider.js";
+import { IdentityVerificationProviderError } from "../domain/identity-verification-provider.js";
 import { DojahIdentityVerificationProvider } from "./dojah-identity-verification-provider.js";
 
-const webhookSecret = "test-webhook-secret";
 const provider = new DojahIdentityVerificationProvider(
   "test-app-id",
   "test-api-secret",
   "https://sandbox.dojah.io",
-  webhookSecret,
 );
 
-const createSignature = (body: Buffer): string =>
-  createHmac("sha256", webhookSecret).update(body).digest("hex");
+const withMockFetch = async (
+  mockedFetch: typeof fetch,
+  run: () => Promise<void>,
+): Promise<void> => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = mockedFetch;
 
-test("parses an authentic successful Dojah KYC webhook", () => {
-  const body = Buffer.from(
-    JSON.stringify({
-      reference_id: "verification-123",
-      id_type: "NIN",
-      verification_status: "Completed",
-      status: true,
-      data: {
-        government_data: {
-          status: true,
-          data: { nin: { entity: { nin: "redacted" } } },
+  try {
+    await run();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+};
+
+test("sends a selfie to the Dojah NIN endpoint and accepts a face match", async () => {
+  await withMockFetch(
+    async (input, init) => {
+      assert.equal(
+        new URL(input.toString()).pathname,
+        "/api/v1/kyc/nin/verify",
+      );
+      assert.equal(init?.method, "POST");
+      assert.deepEqual(JSON.parse(String(init?.body)), {
+        nin: "12345678901",
+        selfie_image: "Zm9v",
+      });
+
+      return Response.json(
+        {
+          entity: {
+            selfie_verification: { match: true, confidence_value: 98.4 },
+          },
         },
-      },
-    }),
+        { headers: { "x-request-id": "dojah-request-1" } },
+      );
+    },
+    async () => {
+      assert.deepEqual(
+        await provider.verifyIdentity({
+          method: "NIN",
+          identifier: "12345678901",
+          selfieImage: "data:image/jpeg;base64,Zm9v",
+        }),
+        {
+          status: "VERIFIED",
+          failureReason: null,
+          providerReference: "dojah-request-1",
+        },
+      );
+    },
   );
-
-  assert.deepEqual(provider.parseWebhook(body, createSignature(body)), {
-    providerReference: "verification-123",
-    method: "NIN",
-    status: "VERIFIED",
-  });
 });
 
-test("does not treat a completed but unsuccessful Dojah check as verified", () => {
-  const body = Buffer.from(
-    JSON.stringify({
-      reference_id: "verification-456",
-      id_type: "BVN",
-      verification_status: "Completed",
-      status: true,
-      data: {
-        government_data: {
-          status: false,
-          data: { bvn: { entity: {} } },
+test("fails identity verification when the selfie does not match", async () => {
+  await withMockFetch(
+    async (input, init) => {
+      assert.equal(
+        new URL(input.toString()).pathname,
+        "/api/v1/kyc/bvn/verify",
+      );
+      assert.deepEqual(JSON.parse(String(init?.body)), {
+        bvn: "12345678901",
+        selfie_image: "Zm9v",
+      });
+
+      return Response.json({
+        entity: {
+          selfie_verification: { match: false, confidence_value: 22.1 },
         },
-      },
-    }),
-  );
-
-  assert.equal(
-    provider.parseWebhook(body, createSignature(body)).status,
-    "FAILED",
-  );
-});
-
-test("rejects a Dojah webhook with an invalid signature", () => {
-  const body = Buffer.from("{}");
-
-  assert.throws(
-    () => provider.parseWebhook(body, "0".repeat(64)),
-    (error: unknown) =>
-      error instanceof IdentityVerificationWebhookError && error.status === 401,
+      });
+    },
+    async () => {
+      assert.deepEqual(
+        await provider.verifyIdentity({
+          method: "BVN",
+          identifier: "12345678901",
+          selfieImage: "Zm9v",
+        }),
+        {
+          status: "FAILED",
+          failureReason: "The selfie did not match the BVN identity photo.",
+          providerReference: null,
+        },
+      );
+    },
   );
 });
 
 test("keeps an asynchronous Dojah verification pending for webhook completion", async () => {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () =>
-    Response.json({
-      verification_status: "Pending",
-      reference_id: "verification-pending",
-    });
-
-  try {
-    assert.deepEqual(
-      await provider.verifyIdentity({
-        method: "NIN",
-        identifier: "12345678901",
+  await withMockFetch(
+    async () =>
+      Response.json({
+        verification_status: "Pending",
+        reference_id: "verification-pending",
       }),
-      {
-        status: "PENDING",
-        providerReference: "verification-pending",
-      },
-    );
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+    async () => {
+      assert.deepEqual(
+        await provider.verifyIdentity({
+          method: "NIN",
+          identifier: "12345678901",
+          selfieImage: "Zm9v",
+        }),
+        {
+          status: "PENDING",
+          failureReason: null,
+          providerReference: "verification-pending",
+        },
+      );
+    },
+  );
+});
+
+test("provides a reason when Dojah cannot find the requested identity", async () => {
+  await withMockFetch(
+    async () => new Response(null, { status: 404 }),
+    async () => {
+      assert.deepEqual(
+        await provider.verifyIdentity({
+          method: "NIN",
+          identifier: "12345678901",
+          selfieImage: "Zm9v",
+        }),
+        {
+          status: "FAILED",
+          failureReason: "No matching NIN record was found.",
+          providerReference: null,
+        },
+      );
+    },
+  );
+});
+
+test("treats a Dojah 400 not-found response as a failed verification", async () => {
+  await withMockFetch(
+    async () =>
+      Response.json(
+        { message: "BVN Not Found" },
+        { status: 400, headers: { "x-request-id": "dojah-request-2" } },
+      ),
+    async () => {
+      assert.deepEqual(
+        await provider.verifyIdentity({
+          method: "BVN",
+          identifier: "12345678901",
+          selfieImage: "Zm9v",
+        }),
+        {
+          status: "FAILED",
+          failureReason: "No matching BVN record was found.",
+          providerReference: "dojah-request-2",
+        },
+      );
+    },
+  );
+});
+
+test("includes a sanitized provider message for rejected requests", async () => {
+  const identifier = "12345678901";
+  const selfieImage = "A".repeat(48);
+
+  await withMockFetch(
+    async () =>
+      Response.json(
+        { message: `Invalid BVN ${identifier}; image ${selfieImage}` },
+        { status: 400 },
+      ),
+    async () => {
+      await assert.rejects(
+        provider.verifyIdentity({
+          method: "BVN",
+          identifier,
+          selfieImage,
+        }),
+        (error: unknown) =>
+          error instanceof IdentityVerificationProviderError &&
+          error.message.includes("HTTP 400") &&
+          error.message.includes("Invalid BVN [redacted]") &&
+          !error.message.includes(identifier) &&
+          !error.message.includes(selfieImage),
+      );
+    },
+  );
+});
+
+test("logs a safe network error code when the Dojah request cannot connect", async () => {
+  await withMockFetch(
+    async () => {
+      const cause = Object.assign(new Error("network detail"), {
+        code: "ECONNRESET",
+      });
+      throw new TypeError("fetch failed", { cause });
+    },
+    async () => {
+      await assert.rejects(
+        provider.verifyIdentity({
+          method: "NIN",
+          identifier: "12345678901",
+          selfieImage: "Zm9v",
+        }),
+        (error: unknown) =>
+          error instanceof IdentityVerificationProviderError &&
+          error.message.includes("ECONNRESET") &&
+          !error.message.includes("network detail"),
+      );
+    },
+  );
 });

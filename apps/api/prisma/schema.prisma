@@ -45,6 +45,7 @@ model KycVerification {
   userId            String                @db.Uuid
   method            IdentityDocumentType
   status            KycVerificationStatus @default(PENDING)
+  failureReason     String?
   provider          String
   providerReference String?
   identifierLast4   String?

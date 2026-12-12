@@ -164,7 +164,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"method\": \"{{identityMethod}}\",\n  \"identifier\": \"{{identityNumber}}\"\n}",
+          "raw": "{\n  \"method\": \"{{identityMethod}}\",\n  \"identifier\": \"{{identityNumber}}\",\n  \"selfieImage\": \"{{selfieImage}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -172,7 +172,7 @@
           }
         },
         "url": "{{baseUrl}}{{apiPrefix}}/kyc",
-        "description": "Authenticated. Submit an 11-digit BVN or NIN; the response and database retain only the last four digits."
+        "description": "Authenticated. Submit an 11-digit BVN or NIN and a base64 selfie (or image data URI) for Dojah selfie-to-ID matching. Failed verifications include failureReason; the selfie is not stored."
       },
       "response": []
     },
@@ -182,7 +182,7 @@
         "method": "GET",
         "header": [],
         "url": "{{baseUrl}}{{apiPrefix}}/kyc/status",
-        "description": "Authenticated. Returns the current user's latest verification status, or NOT_SUBMITTED."
+        "description": "Authenticated. Returns the current user's latest status and failureReason when verification fails, or NOT_SUBMITTED."
       },
       "response": []
     },
@@ -257,6 +257,11 @@
     {
       "key": "identityNumber",
       "value": "22222222222",
+      "type": "string"
+    },
+    {
+      "key": "selfieImage",
+      "value": "PASTE_BASE64_SELFIE_HERE",
       "type": "string"
     }
   ]

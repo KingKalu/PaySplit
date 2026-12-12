@@ -14,13 +14,19 @@ export class KycService {
     userId: string,
     method: IdentityDocumentType,
     identifier: string,
+    selfieImage: string,
   ): Promise<KycVerification> {
-    const result = await this.provider.verifyIdentity({ method, identifier });
+    const result = await this.provider.verifyIdentity({
+      method,
+      identifier,
+      selfieImage,
+    });
 
     return this.repository.create({
       userId,
       method,
       status: result.status,
+      failureReason: result.failureReason,
       provider: this.provider.name,
       providerReference: result.providerReference,
       identifierLast4: identifier.slice(-4),
@@ -30,17 +36,5 @@ export class KycService {
 
   getLatestStatus(userId: string): Promise<KycVerification | null> {
     return this.repository.findLatestByUserId(userId);
-  }
-
-  async processWebhook(
-    rawBody: Buffer,
-    signature: string | undefined,
-  ): Promise<boolean> {
-    const event = this.provider.parseWebhook(rawBody, signature);
-
-    return this.repository.updateStatusByProviderReference({
-      provider: this.provider.name,
-      ...event,
-    });
   }
 }

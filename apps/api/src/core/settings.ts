@@ -17,7 +17,6 @@ export const settings = {
   kycProvider: process.env.KYC_PROVIDER ?? "mock",
   dojahAppId: process.env.DOJAH_APP_ID,
   dojahSecretKey: process.env.DOJAH_SECRET_KEY,
-  dojahWebhookSecret: process.env.DOJAH_WEBHOOK_SECRET,
   dojahBaseUrl: process.env.DOJAH_BASE_URL ?? "https://sandbox.dojah.io",
   jwksUrl: process.env.JWKS_URL,
   port: process.env.PORT || 3005,

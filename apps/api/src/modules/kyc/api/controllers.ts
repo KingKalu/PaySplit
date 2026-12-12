@@ -1,10 +1,7 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
-import {
-  IdentityVerificationProviderError,
-  IdentityVerificationWebhookError,
-} from "../../../shared/domain/identity-verification-provider.js";
+import { IdentityVerificationProviderError } from "../../../shared/domain/identity-verification-provider.js";
 import { kycService } from "./dependencies.js";
 
 const submitIdentitySchema = z
@@ -14,6 +11,23 @@ const submitIdentitySchema = z
       .string()
       .trim()
       .regex(/^\d{11}$/, "Must be 11 digits"),
+    selfieImage: z
+      .string()
+      .trim()
+      .min(1)
+      .max(7_000_000)
+      .refine((value) => {
+        const base64 = value
+          .replace(/^data:image\/(?:jpeg|png|webp);base64,/i, "")
+          .trim();
+
+        return (
+          /^[A-Za-z0-9+/]*={0,2}$/.test(base64) &&
+          base64.length > 0 &&
+          base64.length % 4 !== 1 &&
+          (!base64.includes("=") || base64.length % 4 === 0)
+        );
+      }, "Must be a base64-encoded selfie image"),
   })
   .strict();
 
@@ -27,17 +41,24 @@ const getAuthenticatedUserId = (userId?: string): string => {
 
 export const submitKycController: RequestHandler = async (req, res) => {
   const userId = getAuthenticatedUserId(req.user?.id);
-  const { method, identifier } = submitIdentitySchema.parse(req.body);
+  const { method, identifier, selfieImage } = submitIdentitySchema.parse(
+    req.body,
+  );
 
   try {
     const verification = await kycService.submitIdentity(
       userId,
       method,
       identifier,
+      selfieImage,
     );
     res.status(201).json({ verification });
   } catch (error) {
     if (error instanceof IdentityVerificationProviderError) {
+      console.error("KYC provider request failed", {
+        method,
+        reason: error.message,
+      });
       throw new HttpError(502, "Identity verification provider is unavailable");
     }
 
@@ -51,28 +72,9 @@ export const getKycStatusController: RequestHandler = async (req, res) => {
 
   res.json({
     status: verification?.status ?? "NOT_SUBMITTED",
+    failureReason: verification?.failureReason ?? null,
     method: verification?.method ?? null,
     verifiedAt: verification?.verifiedAt ?? null,
     updatedAt: verification?.updatedAt ?? null,
   });
-};
-
-export const receiveKycWebhookController: RequestHandler = async (req, res) => {
-  if (!Buffer.isBuffer(req.body)) {
-    throw new HttpError(400, "Expected a JSON webhook body");
-  }
-
-  try {
-    const matched = await kycService.processWebhook(
-      req.body,
-      req.get("x-dojah-signature"),
-    );
-    res.status(200).json({ received: true, matched });
-  } catch (error) {
-    if (error instanceof IdentityVerificationWebhookError) {
-      throw new HttpError(error.status, error.message);
-    }
-
-    throw error;
-  }
 };
