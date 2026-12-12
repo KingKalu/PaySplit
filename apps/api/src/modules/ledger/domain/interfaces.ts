@@ -18,7 +18,8 @@ export type CreateLedgerEntry = {
 };
 
 export type CreateLedgerTransaction = {
-  reference: string;
+  reference?: string;
+  userId: string;
   type: LedgerTransactionType;
   status: LedgerTransactionStatus;
   currency: string;
@@ -27,8 +28,14 @@ export type CreateLedgerTransaction = {
   entries: CreateLedgerEntry[];
 };
 
+export type LedgerTransactionDraft = Omit<
+  CreateLedgerTransaction,
+  "reference"
+> & { reference: string };
+
 export type LedgerTransactionRecord = {
   id: string;
+  userId: string | null;
   reference: string;
   type: LedgerTransactionType;
   status: LedgerTransactionStatus;
@@ -41,9 +48,7 @@ export type LedgerTransactionRecord = {
 };
 
 export interface LedgerRepository {
-  create(
-    transaction: CreateLedgerTransaction,
-  ): Promise<LedgerTransactionRecord>;
+  create(transaction: LedgerTransactionDraft): Promise<LedgerTransactionRecord>;
   postPendingTransaction(
     reference: string,
   ): Promise<LedgerTransactionRecord | null>;

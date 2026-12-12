@@ -9,6 +9,7 @@ import { LedgerService } from "./services.js";
 
 const record: LedgerTransactionRecord = {
   id: "transaction-1",
+  userId: "user-1",
   reference: "salary-1-wallet-1",
   type: "WALLET_ALLOCATION",
   status: "POSTED",
@@ -21,6 +22,7 @@ const record: LedgerTransactionRecord = {
 };
 
 const balancedTransaction: CreateLedgerTransaction = {
+  userId: "user-1",
   reference: record.reference,
   type: "WALLET_ALLOCATION",
   status: "POSTED",
@@ -32,8 +34,12 @@ const balancedTransaction: CreateLedgerTransaction = {
 };
 
 const createRepository = (): LedgerRepository => ({
-  async create() {
-    return record;
+  async create(transaction) {
+    return {
+      ...record,
+      reference: transaction.reference,
+      userId: transaction.userId,
+    };
   },
   async postPendingTransaction() {
     return record;
@@ -47,6 +53,15 @@ test("records balanced double-entry transactions", async () => {
 
   assert.equal(result.status, "POSTED");
   assert.equal(result.reference, balancedTransaction.reference);
+});
+
+test("generates a reference when a caller does not provide one", async () => {
+  const result = await new LedgerService(createRepository()).record({
+    ...balancedTransaction,
+    reference: undefined,
+  });
+
+  assert.match(result.reference, /^txn_[0-9a-f]{32}$/);
 });
 
 test("rejects unbalanced, zero-value and duplicate-account entries", async () => {

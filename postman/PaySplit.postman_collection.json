@@ -299,6 +299,26 @@
       "response": []
     },
     {
+      "name": "List Transactions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/transactions?type=WALLET_ALLOCATION&status=POSTED&destinationId={{walletId}}&startDate=2026-12-01&endDate=2026-12-31&search=savings&page=1&limit=50",
+        "description": "Authenticated. Lists only the current user's transactions. type, status, destinationId, startDate, endDate and search are optional. Search matches descriptions and references; results are paginated (limit 1-100)."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Transaction",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/transactions/{{transactionId}}",
+        "description": "Authenticated. Returns a transaction only when it belongs to the current user."
+      },
+      "response": []
+    },
+    {
       "name": "Sign out",
       "request": {
         "method": "POST",

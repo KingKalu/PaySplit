@@ -4,7 +4,7 @@ import {
   PrismaClient,
 } from "../../../generated/prisma/client.js";
 import type {
-  CreateLedgerTransaction,
+  LedgerTransactionDraft,
   LedgerTransactionRecord,
   LedgerRepository,
 } from "../domain/interfaces.js";
@@ -17,6 +17,7 @@ import {
 
 const transactionSelect = {
   id: true,
+  userId: true,
   reference: true,
   type: true,
   status: true,
@@ -36,13 +37,14 @@ export class PrismaLedgerRepository implements LedgerRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   create(
-    transaction: CreateLedgerTransaction,
+    transaction: LedgerTransactionDraft,
   ): Promise<LedgerTransactionRecord> {
     return this.prisma.$transaction(
       async (client) => {
         await this.validateAccounts(client, transaction);
         const record = await client.ledgerTransaction.create({
           data: {
+            userId: transaction.userId,
             reference: transaction.reference,
             type: transaction.type,
             status: transaction.status,
@@ -115,7 +117,7 @@ export class PrismaLedgerRepository implements LedgerRepository {
 
   private async validateAccounts(
     client: Prisma.TransactionClient,
-    transaction: CreateLedgerTransaction,
+    transaction: LedgerTransactionDraft,
   ): Promise<void> {
     if (transaction.entries.length === 0) {
       return;
@@ -143,6 +145,7 @@ export class PrismaLedgerRepository implements LedgerRepository {
   private toRecord(record: TransactionRecord): LedgerTransactionRecord {
     return {
       id: record.id,
+      userId: record.userId,
       reference: record.reference,
       type: record.type,
       status: record.status,

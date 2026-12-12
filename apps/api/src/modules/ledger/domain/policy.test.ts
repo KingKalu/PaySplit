@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type {
   CreateLedgerEntry,
-  CreateLedgerTransaction,
+  LedgerTransactionDraft,
 } from "./interfaces.js";
 import {
   validateLedgerCurrency,
@@ -17,7 +17,8 @@ const entries: CreateLedgerEntry[] = [
   { accountId: "wallet-account", direction: "CREDIT", amount: 125000n },
 ];
 
-const transaction: CreateLedgerTransaction = {
+const transaction: LedgerTransactionDraft = {
+  userId: "user-1",
   reference: "salary-1-wallet-1",
   type: "WALLET_ALLOCATION",
   status: "POSTED",

@@ -1,9 +1,11 @@
 import type {
+  CreateLedgerTransaction,
   LedgerRepository,
+  LedgerTransactionDraft,
   LedgerTransactionRecord,
 } from "../domain/interfaces.js";
 import { validateLedgerTransaction } from "../domain/policy.js";
-import type { CreateLedgerTransaction } from "../domain/interfaces.js";
+import { generateTransactionReference } from "../../../shared/domain/transaction-reference.js";
 
 export class LedgerService {
   constructor(private readonly ledgerRepository: LedgerRepository) {}
@@ -11,8 +13,12 @@ export class LedgerService {
   async record(
     transaction: CreateLedgerTransaction,
   ): Promise<LedgerTransactionRecord> {
-    validateLedgerTransaction(transaction);
-    return this.ledgerRepository.create(transaction);
+    const draft: LedgerTransactionDraft = {
+      ...transaction,
+      reference: transaction.reference ?? generateTransactionReference(),
+    };
+    validateLedgerTransaction(draft);
+    return this.ledgerRepository.create(draft);
   }
 
   postPendingTransaction(

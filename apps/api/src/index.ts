@@ -10,6 +10,7 @@ import healthRouter from "./modules/health/api/routes.js";
 import kycRouter from "./modules/kyc/api/routes.js";
 import salaryAccountsRouter from "./modules/salary-accounts/api/routes.js";
 import hepaidWebhookRouter from "./modules/salary-accounts/api/webhook-routes.js";
+import transactionsRouter from "./modules/transactions/api/routes.js";
 import usersRouter from "./modules/users/api/routes.js";
 import walletsRouter from "./modules/wallets/api/routes.js";
 
@@ -51,6 +52,7 @@ app.use("/api/v1", healthRouter);
 app.use("/api/v1", authRouter);
 app.use("/api/v1/kyc", kycRouter);
 app.use("/api/v1/salary-accounts", salaryAccountsRouter);
+app.use("/api/v1/transactions", transactionsRouter);
 app.use("/api/v1/users", usersRouter);
 app.use("/api/v1/wallets", walletsRouter);
 app.use(notFoundHandler);

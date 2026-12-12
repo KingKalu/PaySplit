@@ -1,6 +1,6 @@
 import type {
   CreateLedgerEntry,
-  CreateLedgerTransaction,
+  LedgerTransactionDraft,
   LedgerTransactionStatus,
 } from "./interfaces.js";
 
@@ -34,8 +34,11 @@ export const validateLedgerEntries = (entries: CreateLedgerEntry[]): void => {
 };
 
 export const validateLedgerTransaction = (
-  transaction: CreateLedgerTransaction,
+  transaction: LedgerTransactionDraft,
 ): void => {
+  if (!transaction.userId.trim()) {
+    throw new Error("Ledger transaction owner is required");
+  }
   if (!transaction.reference.trim() || transaction.reference.length > 200) {
     throw new Error(
       "Ledger transaction reference must contain 1-200 characters",
