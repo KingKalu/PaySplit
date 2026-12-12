@@ -1,11 +1,27 @@
 import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import { rateLimit } from "express-rate-limit";
 import { settings } from "./core/settings.js";
+import { errorHandler, notFoundHandler } from "./core/http/error-handler.js";
 import authRouter from "./modules/auth/api/routes.js";
+import healthRouter from "./modules/health/api/routes.js";
 
 const app = express();
 
+app.use(helmet());
+app.use(cors({ origin: settings.corsOrigins, credentials: true }));
+app.use(morgan(settings.nodeEnv === "production" ? "combined" : "dev"));
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  }),
+);
 app.use(express.json());
-
 
 app.get("/", (_req, res) => {
   res.json({
@@ -13,7 +29,10 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.use("/api/v1", authRouter)
+app.use("/api/v1", healthRouter);
+app.use("/api/v1", authRouter);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 app.listen(settings.port, () => {
   console.log(`Server running on port ${settings.port}`);

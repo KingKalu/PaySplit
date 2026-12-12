@@ -7,5 +7,10 @@ export const settings = {
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,
   jwksUrl: process.env.JWKS_URL,
   port: process.env.PORT || 8000,
+  nodeEnv: process.env.NODE_ENV ?? "development",
   authProvider: process.env.AUTH_PROVIDER ?? "better-auth",
+  corsOrigins: (process.env.CORS_ORIGIN ?? "http://localhost:3000")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 };
