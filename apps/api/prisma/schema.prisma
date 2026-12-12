@@ -12,20 +12,49 @@ enum Role {
   ADMIN
 }
 
+enum IdentityDocumentType {
+  BVN
+  NIN
+}
+
+enum KycVerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
 model User {
-  id            String    @id @default(uuid()) @db.Uuid
-  name          String
-  email         String    @unique
-  emailVerified Boolean
-  role          Role      @default(CUSTOMER)
-  phoneNumber   String?
-  image         String?
-  country       String?
-  bio           String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  id               String            @id @default(uuid()) @db.Uuid
+  name             String
+  email            String            @unique
+  emailVerified    Boolean
+  role             Role              @default(CUSTOMER)
+  phoneNumber      String?
+  image            String?
+  country          String?
+  bio              String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  kycVerifications KycVerification[]
+}
+
+model KycVerification {
+  id                String                @id @default(uuid()) @db.Uuid
+  userId            String                @db.Uuid
+  method            IdentityDocumentType
+  status            KycVerificationStatus @default(PENDING)
+  provider          String
+  providerReference String?
+  identifierLast4   String?
+  verifiedAt        DateTime?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([provider, providerReference])
 }
 
 model Session {
