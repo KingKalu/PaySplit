@@ -12,8 +12,13 @@ export const settings = {
   frontendUrl:
     process.env.FRONTEND_URL ?? corsOrigins[0] ?? "http://localhost:3000",
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,
+  emailProvider: process.env.EMAIL_PROVIDER ?? "resend",
   resendApiKey: process.env.RESEND_API_KEY,
   emailFrom: process.env.EMAIL_FROM,
+  smtpHost: process.env.SMTP_HOST ?? "smtp.zeptomail.com",
+  smtpPort: Number(process.env.SMTP_PORT ?? 465),
+  smtpUser: process.env.SMTP_USER,
+  smtpPassword: process.env.SMTP_PASSWORD,
   kycProvider: process.env.KYC_PROVIDER ?? "mock",
   dojahAppId: process.env.DOJAH_APP_ID,
   dojahSecretKey: process.env.DOJAH_SECRET_KEY,
