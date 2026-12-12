@@ -9,12 +9,20 @@ const createBetterAuth = (baseURL: string, secret: string) =>
     basePath: "/auth",
     baseURL,
     secret,
+
     emailAndPassword: {
       enabled: true,
     },
+
     database: prismaAdapter(prisma, {
       provider: "postgresql",
     }),
+
+    advanced: {
+      database: {
+        generateId: "uuid",
+      },
+    },
   });
 
 type BetterAuthInstance = ReturnType<typeof createBetterAuth>;

@@ -9,7 +9,6 @@ import { PrismaAuthRepository } from "../infrastructure/prisma_auth_repository.j
 
 const providers: AuthProviderFactories = {
   "better-auth": () => new BetterAuthProvider(),
-
 };
 
 const authProvider = createAuthProvider(providers);
