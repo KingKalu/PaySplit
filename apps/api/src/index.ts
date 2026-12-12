@@ -9,6 +9,7 @@ import authRouter from "./modules/auth/api/routes.js";
 import healthRouter from "./modules/health/api/routes.js";
 import kycRouter from "./modules/kyc/api/routes.js";
 import salaryAccountsRouter from "./modules/salary-accounts/api/routes.js";
+import hepaidWebhookRouter from "./modules/salary-accounts/api/webhook-routes.js";
 import usersRouter from "./modules/users/api/routes.js";
 
 const app = express();
@@ -22,7 +23,19 @@ app.use(
     limit: 100,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    skip: (req) => req.originalUrl.startsWith("/api/v1/webhooks/hepaid"),
   }),
+);
+app.use(
+  "/api/v1/webhooks/hepaid",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 1000,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  }),
+  express.raw({ type: "application/json", limit: "1mb" }),
+  hepaidWebhookRouter,
 );
 app.use("/api/v1/kyc", express.json({ limit: "8mb" }));
 app.use(express.json());

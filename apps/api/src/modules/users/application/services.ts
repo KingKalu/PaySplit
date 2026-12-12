@@ -1,20 +1,37 @@
 import type {
   UserProfile,
+  UserProfileRecord,
   UserProfileRepository,
   UserProfileUpdate,
 } from "../domain/interfaces.js";
+import { getNextExpectedSalaryDate } from "../../../shared/domain/expected-salary-date.js";
 
 export class UserProfileService {
-  constructor(private readonly repository: UserProfileRepository) {}
+  constructor(
+    private readonly repository: UserProfileRepository,
+    private readonly today: () => Date = () => new Date(),
+  ) {}
 
-  getProfile(userId: string): Promise<UserProfile | null> {
-    return this.repository.findByUserId(userId);
+  async getProfile(userId: string): Promise<UserProfile | null> {
+    const profile = await this.repository.findByUserId(userId);
+    return profile ? this.withNextExpectedSalaryDate(profile) : null;
   }
 
-  updateProfile(
+  async updateProfile(
     userId: string,
     update: UserProfileUpdate,
   ): Promise<UserProfile> {
-    return this.repository.updateByUserId(userId, update);
+    const profile = await this.repository.updateByUserId(userId, update);
+    return this.withNextExpectedSalaryDate(profile);
+  }
+
+  private withNextExpectedSalaryDate(profile: UserProfileRecord): UserProfile {
+    return {
+      ...profile,
+      nextExpectedSalaryDate: getNextExpectedSalaryDate(
+        profile.expectedSalaryDay,
+        this.today(),
+      ),
+    };
   }
 }

@@ -15,6 +15,7 @@ const updateProfileSchema = z
       .optional(),
     phoneNumber: z.string().trim().min(1).max(32).nullable().optional(),
     image: z.url().max(2048).nullable().optional(),
+    expectedSalaryDay: z.number().int().min(1).max(31).nullable().optional(),
     bio: z.string().trim().max(500).nullable().optional(),
   })
   .strict()

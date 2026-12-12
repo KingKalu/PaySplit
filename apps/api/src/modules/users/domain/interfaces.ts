@@ -1,4 +1,4 @@
-export type UserProfile = {
+export type UserProfileRecord = {
   id: string;
   name: string;
   email: string;
@@ -6,19 +6,27 @@ export type UserProfile = {
   phoneNumber: string | null;
   image: string | null;
   country: string | null;
+  expectedSalaryDay: number | null;
   bio: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
 
+export type UserProfile = UserProfileRecord & {
+  nextExpectedSalaryDate: string | null;
+};
+
 export type UserProfileUpdate = Partial<
-  Pick<UserProfile, "name" | "phoneNumber" | "image" | "country" | "bio">
+  Pick<
+    UserProfileRecord,
+    "name" | "phoneNumber" | "image" | "country" | "expectedSalaryDay" | "bio"
+  >
 >;
 
 export interface UserProfileRepository {
-  findByUserId(userId: string): Promise<UserProfile | null>;
+  findByUserId(userId: string): Promise<UserProfileRecord | null>;
   updateByUserId(
     userId: string,
     update: UserProfileUpdate,
-  ): Promise<UserProfile>;
+  ): Promise<UserProfileRecord>;
 }

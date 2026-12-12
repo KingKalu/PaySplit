@@ -1,7 +1,7 @@
 import type { PrismaClient } from "../../../generated/prisma/client.js";
 import type {
-  UserProfile,
   UserProfileRepository,
+  UserProfileRecord,
   UserProfileUpdate,
 } from "../domain/interfaces.js";
 
@@ -13,6 +13,7 @@ const profileSelect = {
   phoneNumber: true,
   image: true,
   country: true,
+  expectedSalaryDay: true,
   bio: true,
   createdAt: true,
   updatedAt: true,
@@ -21,7 +22,7 @@ const profileSelect = {
 export class PrismaUserProfileRepository implements UserProfileRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  findByUserId(userId: string): Promise<UserProfile | null> {
+  findByUserId(userId: string): Promise<UserProfileRecord | null> {
     return this.prisma.user.findUnique({
       where: { id: userId },
       select: profileSelect,
@@ -31,7 +32,7 @@ export class PrismaUserProfileRepository implements UserProfileRepository {
   updateByUserId(
     userId: string,
     update: UserProfileUpdate,
-  ): Promise<UserProfile> {
+  ): Promise<UserProfileRecord> {
     return this.prisma.user.update({
       where: { id: userId },
       data: update,

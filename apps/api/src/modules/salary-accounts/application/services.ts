@@ -8,6 +8,7 @@ import {
 import { createKycIdentifierFingerprint } from "../../../shared/infrastructure/kyc-identifier-fingerprint.js";
 import type { KycRepository } from "../../kyc/domain/interfaces.js";
 import type {
+  CreateSalaryAccountWebhookEvent,
   SalaryAccount,
   SalaryAccountRepository,
 } from "../domain/interfaces.js";
@@ -39,6 +40,14 @@ export class SalaryAccountService {
     private readonly kycRepository: KycRepository,
     private readonly identifierFingerprintSecret: string | undefined,
   ) {}
+
+  getForUser(userId: string): Promise<SalaryAccount[]> {
+    return this.salaryAccountRepository.findByUserId(userId);
+  }
+
+  recordWebhookEvent(event: CreateSalaryAccountWebhookEvent): Promise<boolean> {
+    return this.salaryAccountRepository.recordWebhookEvent(event);
+  }
 
   async provisionForUser(
     user: SalaryAccountOwner,

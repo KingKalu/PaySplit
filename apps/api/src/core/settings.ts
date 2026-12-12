@@ -20,6 +20,7 @@ export const settings = {
   dojahBaseUrl: process.env.DOJAH_BASE_URL ?? "https://sandbox.dojah.io",
   kycIdentifierHmacSecret: process.env.KYC_IDENTIFIER_HMAC_SECRET,
   hepaidSecretKey: process.env.HEPAID_SECRET_KEY,
+  hepaidWebhookSecret: process.env.HEPAID_WEBHOOK_SECRET,
   hepaidBaseUrl:
     process.env.HEPAID_BASE_URL ??
     "https://hepaid-be-dev-14573850302.europe-west1.run.app/v1",

@@ -20,7 +20,25 @@ export type CreateSalaryAccount = Omit<
   "id" | "createdAt" | "updatedAt"
 >;
 
+export type CreateSalaryAccountWebhookEvent = {
+  providerEventId: string;
+  eventType: "virtual_account.credited";
+  mode: "Test" | "Live";
+  providerReference: string;
+  providerAccountId: string;
+  providerTransactionId: string;
+  transactionReference: string;
+  transactionStatus: "Succeeded";
+  amount: bigint;
+  amountPaid: bigint;
+  fee: bigint;
+  currency: string;
+  eventCreatedAt: Date;
+  paidAt: Date | null;
+};
+
 export interface SalaryAccountRepository {
   findByUserId(userId: string): Promise<SalaryAccount[]>;
   createMany(accounts: CreateSalaryAccount[]): Promise<SalaryAccount[]>;
+  recordWebhookEvent(event: CreateSalaryAccountWebhookEvent): Promise<boolean>;
 }

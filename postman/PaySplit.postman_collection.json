@@ -140,7 +140,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"{{name}}\",\n  \"country\": \"{{country}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"image\": \"{{image}}\",\n  \"bio\": \"{{bio}}\"\n}",
+          "raw": "{\n  \"name\": \"{{name}}\",\n  \"country\": \"{{country}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"image\": \"{{image}}\",\n  \"expectedSalaryDay\": 25,\n  \"bio\": \"{{bio}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -148,7 +148,7 @@
           }
         },
         "url": "{{baseUrl}}{{apiPrefix}}/users/me",
-        "description": "Updates supported profile fields. Send null to clear a nullable field; country uses a two-letter ISO code."
+        "description": "Updates supported profile fields. expectedSalaryDay accepts 1-31 or null; the profile response includes the calculated nextExpectedSalaryDate. Send null to clear a nullable field; country uses a two-letter ISO code."
       },
       "response": []
     },
@@ -207,6 +207,16 @@
         },
         "url": "{{baseUrl}}{{apiPrefix}}/salary-accounts",
         "description": "Authenticated. Requires verified email and latest VERIFIED KYC. Re-enter the exact BVN/NIN used for KYC; the API verifies its HMAC fingerprint and forwards the number to HePaid without persisting it. Existing KYC records made before fingerprint support must be verified again."
+      },
+      "response": []
+    },
+    {
+      "name": "Get salary accounts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/salary-accounts",
+        "description": "Authenticated. Returns only the current user's salary accounts, including bank details and provisioning status. Returns an empty list if no account has been provisioned."
       },
       "response": []
     },

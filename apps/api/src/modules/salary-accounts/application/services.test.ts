@@ -8,6 +8,7 @@ import type {
 import { createKycIdentifierFingerprint } from "../../../shared/infrastructure/kyc-identifier-fingerprint.js";
 import type { PaymentProvider } from "../../../shared/domain/payment-provider.js";
 import type {
+  CreateSalaryAccountWebhookEvent,
   SalaryAccount,
   SalaryAccountRepository,
 } from "../domain/interfaces.js";
@@ -127,6 +128,9 @@ test("provisions all provider bank accounts for an eligible user", async () => {
       }));
       return saved;
     },
+    async recordWebhookEvent() {
+      return false;
+    },
   };
   const service = new SalaryAccountService(
     provider,
@@ -156,6 +160,9 @@ test("rejects identity values that do not exactly match the verified fingerprint
     },
     async createMany() {
       return [];
+    },
+    async recordWebhookEvent() {
+      return false;
     },
   };
   const service = new SalaryAccountService(
@@ -189,6 +196,9 @@ test("returns an existing account without provisioning a duplicate", async () =>
     async createMany() {
       return [];
     },
+    async recordWebhookEvent() {
+      return false;
+    },
   };
   const service = new SalaryAccountService(
     provider,
@@ -202,6 +212,78 @@ test("returns an existing account without provisioning a duplicate", async () =>
   assert.equal(providerCalled, false);
 });
 
+test("retrieves salary accounts for the requested user", async () => {
+  const existing = createSalaryAccount();
+  let requestedUserId = "";
+  const repository: SalaryAccountRepository = {
+    async findByUserId(userId) {
+      requestedUserId = userId;
+      return [existing];
+    },
+    async createMany() {
+      return [];
+    },
+    async recordWebhookEvent() {
+      return false;
+    },
+  };
+  const service = new SalaryAccountService(
+    createProvider(async () => {
+      throw new Error("not used");
+    }),
+    repository,
+    createKycRepository(null),
+    fingerprintSecret,
+  );
+
+  const result = await service.getForUser(user.id);
+  assert.deepEqual(result, [existing]);
+  assert.equal(requestedUserId, user.id);
+});
+
+test("records provider webhook events through the repository", async () => {
+  const event = {
+    providerEventId: "event-1",
+    eventType: "virtual_account.credited" as const,
+    mode: "Test" as const,
+    providerReference: "salary-reference",
+    providerAccountId: "provider-account-1",
+    providerTransactionId: "provider-transaction-1",
+    transactionReference: "credit-reference",
+    transactionStatus: "Succeeded" as const,
+    amount: 10_000n,
+    amountPaid: 10_000n,
+    fee: 100n,
+    currency: "NGN",
+    eventCreatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    paidAt: new Date("2026-01-01T00:00:00.000Z"),
+  };
+  let recordedEvent: CreateSalaryAccountWebhookEvent | undefined;
+  const repository: SalaryAccountRepository = {
+    async findByUserId() {
+      return [];
+    },
+    async createMany() {
+      return [];
+    },
+    async recordWebhookEvent(receivedEvent) {
+      recordedEvent = receivedEvent;
+      return true;
+    },
+  };
+  const service = new SalaryAccountService(
+    createProvider(async () => {
+      throw new Error("not used");
+    }),
+    repository,
+    createKycRepository(null),
+    fingerprintSecret,
+  );
+
+  assert.equal(await service.recordWebhookEvent(event), true);
+  assert.deepEqual(recordedEvent, event);
+});
+
 test("requires KYC records to have a fingerprint before provisioning", async () => {
   const provider = createProvider(async () => {
     throw new Error("should not be called");
@@ -212,6 +294,9 @@ test("requires KYC records to have a fingerprint before provisioning", async () 
     },
     async createMany() {
       return [];
+    },
+    async recordWebhookEvent() {
+      return false;
     },
   };
   const service = new SalaryAccountService(

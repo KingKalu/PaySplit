@@ -1,6 +1,7 @@
 import type { PrismaClient } from "../../../generated/prisma/client.js";
 import type {
   CreateSalaryAccount,
+  CreateSalaryAccountWebhookEvent,
   SalaryAccount,
   SalaryAccountRepository,
 } from "../domain/interfaces.js";
@@ -13,6 +14,17 @@ export class PrismaSalaryAccountRepository implements SalaryAccountRepository {
       where: { userId },
       orderBy: { createdAt: "asc" },
     });
+  }
+
+  async recordWebhookEvent(
+    event: CreateSalaryAccountWebhookEvent,
+  ): Promise<boolean> {
+    const result = await this.prisma.salaryAccountWebhookEvent.createMany({
+      data: event,
+      skipDuplicates: true,
+    });
+
+    return result.count > 0;
   }
 
   async createMany(accounts: CreateSalaryAccount[]): Promise<SalaryAccount[]> {

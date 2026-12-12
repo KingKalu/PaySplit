@@ -11,6 +11,25 @@ const provisionSalaryAccountSchema = z
   })
   .strict();
 
+export const getSalaryAccountsController: RequestHandler = async (req, res) => {
+  const user = req.user;
+  if (!user) {
+    throw new HttpError(401, "Authentication required");
+  }
+
+  const accounts = await salaryAccountService.getForUser(user.id);
+  res.json({
+    accounts: accounts.map((account) => ({
+      id: account.id,
+      bankCode: account.bankCode,
+      bankName: account.bankName,
+      accountNumber: account.accountNumber,
+      provisioningStatus: account.provisioningStatus,
+      createdAt: account.createdAt,
+    })),
+  });
+};
+
 export const provisionSalaryAccountController: RequestHandler = async (
   req,
   res,
