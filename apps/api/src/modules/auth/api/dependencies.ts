@@ -11,7 +11,7 @@ const providers: AuthProviderFactories = {
   "better-auth": () => new BetterAuthProvider(),
 };
 
-const authProvider = createAuthProvider(providers);
+export const authProvider = createAuthProvider(providers);
 export const authRepository = new PrismaAuthRepository(prisma);
 
 export const authService = createAuthService(authProvider, authRepository);
