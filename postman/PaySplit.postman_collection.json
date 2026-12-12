@@ -153,6 +153,30 @@
       "response": []
     },
     {
+      "name": "Submit KYC identity",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"method\": \"{{identityMethod}}\",\n  \"identifier\": \"{{identityNumber}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/kyc",
+        "description": "Authenticated. Submit an 11-digit BVN or NIN; the response and database retain only the last four digits."
+      },
+      "response": []
+    },
+    {
       "name": "Sign out",
       "request": {
         "method": "POST",
@@ -213,6 +237,16 @@
     {
       "key": "bio",
       "value": "Tell us a little about yourself.",
+      "type": "string"
+    },
+    {
+      "key": "identityMethod",
+      "value": "BVN",
+      "type": "string"
+    },
+    {
+      "key": "identityNumber",
+      "value": "22222222222",
       "type": "string"
     }
   ]
