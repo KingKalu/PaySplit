@@ -119,6 +119,40 @@
       "response": []
     },
     {
+      "name": "Get user profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/users/me",
+        "description": "Fetches the authenticated user's profile."
+      },
+      "response": []
+    },
+    {
+      "name": "Update user profile",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{name}}\",\n  \"country\": \"{{country}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"image\": \"{{image}}\",\n  \"bio\": \"{{bio}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/users/me",
+        "description": "Updates supported profile fields. Send null to clear a nullable field; country uses a two-letter ISO code."
+      },
+      "response": []
+    },
+    {
       "name": "Sign out",
       "request": {
         "method": "POST",
@@ -159,6 +193,26 @@
     {
       "key": "verificationToken",
       "value": "PASTE_TOKEN_FROM_EMAIL",
+      "type": "string"
+    },
+    {
+      "key": "country",
+      "value": "US",
+      "type": "string"
+    },
+    {
+      "key": "phoneNumber",
+      "value": "+15551234567",
+      "type": "string"
+    },
+    {
+      "key": "image",
+      "value": "https://example.com/avatar.png",
+      "type": "string"
+    },
+    {
+      "key": "bio",
+      "value": "Tell us a little about yourself.",
       "type": "string"
     }
   ]
