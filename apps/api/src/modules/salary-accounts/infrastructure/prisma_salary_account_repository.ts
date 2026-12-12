@@ -1,3 +1,4 @@
+import { LedgerAccountType } from "../../../generated/prisma/client.js";
 import type { PrismaClient } from "../../../generated/prisma/client.js";
 import type {
   CreateSalaryAccount,
@@ -45,14 +46,27 @@ export class PrismaSalaryAccountRepository implements SalaryAccountRepository {
       );
     }
 
-    await this.prisma.salaryAccount.createMany({
-      data: accounts,
-      skipDuplicates: true,
-    });
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.salaryAccount.createMany({
+        data: accounts,
+        skipDuplicates: true,
+      });
 
-    return this.prisma.salaryAccount.findMany({
-      where: { userId, providerReference },
-      orderBy: { createdAt: "asc" },
+      const savedAccounts = await transaction.salaryAccount.findMany({
+        where: { userId, providerReference },
+        orderBy: { createdAt: "asc" },
+      });
+      await transaction.ledgerAccount.createMany({
+        data: savedAccounts.map((account) => ({
+          userId: account.userId,
+          salaryAccountId: account.id,
+          type: LedgerAccountType.SALARY_ACCOUNT,
+          currency: "NGN",
+        })),
+        skipDuplicates: true,
+      });
+
+      return savedAccounts;
     });
   }
 }

@@ -11,6 +11,7 @@ import kycRouter from "./modules/kyc/api/routes.js";
 import salaryAccountsRouter from "./modules/salary-accounts/api/routes.js";
 import hepaidWebhookRouter from "./modules/salary-accounts/api/webhook-routes.js";
 import usersRouter from "./modules/users/api/routes.js";
+import walletsRouter from "./modules/wallets/api/routes.js";
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use("/api/v1", authRouter);
 app.use("/api/v1/kyc", kycRouter);
 app.use("/api/v1/salary-accounts", salaryAccountsRouter);
 app.use("/api/v1/users", usersRouter);
+app.use("/api/v1/wallets", walletsRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

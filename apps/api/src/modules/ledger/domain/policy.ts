@@ -1,0 +1,92 @@
+import type {
+  CreateLedgerEntry,
+  CreateLedgerTransaction,
+  LedgerTransactionStatus,
+} from "./interfaces.js";
+
+export const validateLedgerEntries = (entries: CreateLedgerEntry[]): void => {
+  if (entries.length < 2) {
+    throw new Error("Ledger transaction debits and credits must balance");
+  }
+
+  let debits = 0n;
+  let credits = 0n;
+  for (const entry of entries) {
+    if (entry.amount <= 0n) {
+      throw new Error("Ledger transaction debits and credits must balance");
+    }
+
+    if (entry.direction === "DEBIT") {
+      debits += entry.amount;
+    } else {
+      credits += entry.amount;
+    }
+  }
+  if (debits !== credits) {
+    throw new Error("Ledger transaction debits and credits must balance");
+  }
+
+  if (
+    new Set(entries.map((entry) => entry.accountId)).size !== entries.length
+  ) {
+    throw new Error("A ledger account can appear only once per transaction");
+  }
+};
+
+export const validateLedgerTransaction = (
+  transaction: CreateLedgerTransaction,
+): void => {
+  if (!transaction.reference.trim() || transaction.reference.length > 200) {
+    throw new Error(
+      "Ledger transaction reference must contain 1-200 characters",
+    );
+  }
+  if (!/^[A-Z]{3}$/.test(transaction.currency)) {
+    throw new Error("Ledger transaction currency must be a three-letter code");
+  }
+  if (transaction.entries.length === 0) {
+    if (transaction.status !== "FAILED") {
+      throw new Error(
+        "A financial ledger transaction requires balanced entries",
+      );
+    }
+  } else {
+    validateLedgerEntries(transaction.entries);
+  }
+  if (
+    transaction.description !== undefined &&
+    transaction.description !== null &&
+    transaction.description.length > 500
+  ) {
+    throw new Error(
+      "Ledger transaction description must not exceed 500 characters",
+    );
+  }
+};
+
+export const validatePendingLedgerTransactionCanPost = (
+  status: LedgerTransactionStatus,
+): void => {
+  if (status !== "PENDING") {
+    throw new Error("Only pending ledger transactions can be posted");
+  }
+};
+
+export const validateLedgerCurrency = (
+  transactionCurrency: string,
+  accountCurrencies: string[],
+): void => {
+  if (accountCurrencies.some((currency) => currency !== transactionCurrency)) {
+    throw new Error(
+      "Ledger accounts and transaction must use the same currency",
+    );
+  }
+};
+
+export const validateLedgerWalletIsActive = (
+  wallet: { deletedAt: Date | null } | null,
+): void => {
+  if (wallet && wallet.deletedAt !== null) {
+    throw new Error("Cannot record ledger entries for a deleted Wallet");
+  }
+};

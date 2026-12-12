@@ -221,6 +221,84 @@
       "response": []
     },
     {
+      "name": "Create Wallet",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Emergency Fund\",\n  \"category\": \"EMERGENCY\",\n  \"targetAmount\": \"10000.00\",\n  \"description\": \"Unexpected expenses\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/wallets",
+        "description": "Authenticated. Creates a Wallet for the current user. targetAmount is an optional positive NGN amount with up to two decimal places. New Wallets start with a zero ledger balance."
+      },
+      "response": []
+    },
+    {
+      "name": "List Wallets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/wallets",
+        "description": "Authenticated. Lists only the current user's active Wallets with balances calculated from posted ledger entries."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Wallet",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/wallets/{{walletId}}",
+        "description": "Authenticated. Returns Wallet details and its balance from posted ledger entries. Wallets owned by another user are not accessible."
+      },
+      "response": []
+    },
+    {
+      "name": "Update Wallet",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Emergency Savings\",\n  \"targetAmount\": \"20000.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/wallets/{{walletId}}",
+        "description": "Authenticated. Updates supported Wallet fields. Set targetAmount to null to remove the target."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Wallet",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/wallets/{{walletId}}",
+        "description": "Authenticated. Deletes an empty Wallet only when it has no pending transactions. Financial history is preserved."
+      },
+      "response": []
+    },
+    {
       "name": "Sign out",
       "request": {
         "method": "POST",
