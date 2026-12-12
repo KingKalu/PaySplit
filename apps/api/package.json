@@ -22,6 +22,7 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "morgan": "^1.12.1",
+    "resend": "^6.43.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -5,6 +5,8 @@ export const settings = {
   directUrl: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
   authUrl: process.env.BETTER_AUTH_URL ?? process.env.AUTH_URL,
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,
+  resendApiKey: process.env.RESEND_API_KEY,
+  emailFrom: process.env.EMAIL_FROM,
   jwksUrl: process.env.JWKS_URL,
   port: process.env.PORT || 8000,
   nodeEnv: process.env.NODE_ENV ?? "development",

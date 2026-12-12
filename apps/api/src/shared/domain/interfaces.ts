@@ -1,4 +1,3 @@
-
 export interface IAuthProvider {
   signUp(name: string, email: string, password: string): Promise<Response>;
 
@@ -7,6 +6,8 @@ export interface IAuthProvider {
   signOut(headers: Headers): Promise<Response>;
 
   getSession(headers: Headers): Promise<Response>;
+
+  sendVerificationEmail(email: string, callbackURL?: string): Promise<Response>;
+
+  verifyEmail(token: string, callbackURL?: string): Promise<Response>;
 }
-
-

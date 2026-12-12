@@ -6,15 +6,26 @@ import {
 import { authProvider } from "./dependencies.js";
 import {
   currentUserController,
+  resendVerificationController,
   signInController,
+  signOutController,
   signUpController,
+  verifyEmailController,
 } from "./controllers.js";
+import { resendVerificationRateLimit } from "./middleware.js";
 
 const router = Router();
 const authRouter = Router();
 
 authRouter.post("/sign-in", signInController);
 authRouter.post("/sign-up", signUpController);
+authRouter.post("/sign-out", signOutController);
+authRouter.post(
+  "/resend-verification",
+  resendVerificationRateLimit,
+  resendVerificationController,
+);
+authRouter.get("/verify-email", verifyEmailController);
 authRouter.get(
   "/me",
   authenticate(authProvider),

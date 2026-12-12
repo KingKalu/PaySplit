@@ -39,7 +39,7 @@ declare global {
   }
 }
 
-const getCredentialHeaders = (req: Request): Headers => {
+export const getAuthHeaders = (req: Request): Headers => {
   const headers = new Headers();
   const cookie = req.get("cookie");
   const authorization = req.get("authorization");
@@ -57,7 +57,7 @@ const getCredentialHeaders = (req: Request): Headers => {
 export const authenticate = (authProvider: IAuthProvider): RequestHandler => {
   return async (req, _res, next) => {
     try {
-      const response = await authProvider.getSession(getCredentialHeaders(req));
+      const response = await authProvider.getSession(getAuthHeaders(req));
 
       if (response.status === 401 || response.status === 403) {
         next(new HttpError(401, "Authentication required"));

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "1c97d0a6-6b62-4cef-a93f-e902d97beac0",
     "name": "PaySplit API",
-    "description": "Requests for all currently available PaySplit API endpoints. Postman stores the Better Auth cookies from sign-up or sign-in automatically; run Current user after authenticating.",
+    "description": "Requests for all currently available PaySplit API endpoints. Configure RESEND_API_KEY and EMAIL_FROM in the API environment to receive verification emails. Postman stores Better Auth cookies automatically.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -46,7 +46,41 @@
           }
         },
         "url": "{{baseUrl}}{{apiPrefix}}/auth/sign-up",
-        "description": "Creates an account. Update the email variable if the configured email is already registered."
+        "description": "Creates an account and sends a verification email. Verify the email address before signing in."
+      },
+      "response": []
+    },
+    {
+      "name": "Resend verification email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/auth/resend-verification",
+        "description": "Requests another verification email. Limited to 3 requests per IP every 15 minutes."
+      },
+      "response": []
+    },
+    {
+      "name": "Verify email",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/auth/verify-email?token={{verificationToken}}",
+        "description": "Completes email verification. Use the token from the email link, or follow the link directly."
       },
       "response": []
     },
@@ -70,7 +104,7 @@
           }
         },
         "url": "{{baseUrl}}{{apiPrefix}}/auth/sign-in",
-        "description": "Authenticates the configured user and stores the returned session cookie in Postman's cookie jar."
+        "description": "Authenticates a verified user and stores the returned session cookie in Postman's cookie jar."
       },
       "response": []
     },
@@ -80,7 +114,17 @@
         "method": "GET",
         "header": [],
         "url": "{{baseUrl}}{{apiPrefix}}/auth/me",
-        "description": "Protected endpoint. Run Sign up or Sign in first so Postman can send the session cookie."
+        "description": "Protected endpoint. The response includes emailVerified and role status."
+      },
+      "response": []
+    },
+    {
+      "name": "Sign out",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/auth/sign-out",
+        "description": "Invalidates the current session and clears the session cookie."
       },
       "response": []
     }
@@ -110,6 +154,11 @@
     {
       "key": "password",
       "value": "ChangeMe123!",
+      "type": "string"
+    },
+    {
+      "key": "verificationToken",
+      "value": "PASTE_TOKEN_FROM_EMAIL",
       "type": "string"
     }
   ]
