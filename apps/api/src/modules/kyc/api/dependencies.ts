@@ -4,12 +4,16 @@ import { MockIdentityVerificationProvider } from "../../../shared/infrastructure
 import { prisma } from "../../../core/prisma.js";
 import { KycService } from "../application/services.js";
 import { PrismaKycRepository } from "../infrastructure/prisma_kyc_repository.js";
+import { createFinancialEligibilityMiddleware } from "./financial-eligibility-middleware.js";
 
 const identityVerificationProvider = createIdentityVerificationProvider({
   mock: () => new MockIdentityVerificationProvider(),
   dojah: () => new DojahIdentityVerificationProvider(),
 });
 const kycRepository = new PrismaKycRepository(prisma);
+
+export const requireFinancialEligibility =
+  createFinancialEligibilityMiddleware(kycRepository);
 
 export const kycService = new KycService(
   identityVerificationProvider,
