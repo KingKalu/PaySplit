@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from "./core/http/error-handler.js";
 import authRouter from "./modules/auth/api/routes.js";
 import healthRouter from "./modules/health/api/routes.js";
 import kycRouter from "./modules/kyc/api/routes.js";
+import salaryAccountsRouter from "./modules/salary-accounts/api/routes.js";
 import usersRouter from "./modules/users/api/routes.js";
 
 const app = express();
@@ -35,6 +36,7 @@ app.get("/", (_req, res) => {
 app.use("/api/v1", healthRouter);
 app.use("/api/v1", authRouter);
 app.use("/api/v1/kyc", kycRouter);
+app.use("/api/v1/salary-accounts", salaryAccountsRouter);
 app.use("/api/v1/users", usersRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -23,6 +23,13 @@ enum KycVerificationStatus {
   FAILED
 }
 
+enum SalaryAccountProvisioningStatus {
+  PENDING
+  ACTIVE
+  FAILED
+  DEALLOCATED
+}
+
 model User {
   id               String            @id @default(uuid()) @db.Uuid
   name             String
@@ -38,24 +45,45 @@ model User {
   sessions         Session[]
   accounts         Account[]
   kycVerifications KycVerification[]
+  salaryAccounts   SalaryAccount[]
 }
 
 model KycVerification {
-  id                String                @id @default(uuid()) @db.Uuid
-  userId            String                @db.Uuid
-  method            IdentityDocumentType
-  status            KycVerificationStatus @default(PENDING)
-  failureReason     String?
-  provider          String
-  providerReference String?
-  identifierLast4   String?
-  verifiedAt        DateTime?
-  createdAt         DateTime              @default(now())
-  updatedAt         DateTime              @updatedAt
-  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String                @id @default(uuid()) @db.Uuid
+  userId                String                @db.Uuid
+  method                IdentityDocumentType
+  status                KycVerificationStatus @default(PENDING)
+  failureReason         String?
+  provider              String
+  providerReference     String?
+  identifierLast4       String?
+  identifierFingerprint String?
+  verifiedAt            DateTime?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  user                  User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([provider, providerReference])
+}
+
+model SalaryAccount {
+  id                 String                          @id @default(uuid()) @db.Uuid
+  userId             String                          @db.Uuid
+  provider           String
+  providerReference  String
+  providerAccountId  String
+  bankCode           String
+  bankName           String
+  accountNumber      String
+  provisioningStatus SalaryAccountProvisioningStatus @default(PENDING)
+  failureReason      String?
+  createdAt          DateTime                        @default(now())
+  updatedAt          DateTime                        @updatedAt
+  user               User                            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerReference, bankCode])
+  @@index([userId, createdAt])
 }
 
 model Session {

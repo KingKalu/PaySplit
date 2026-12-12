@@ -187,6 +187,30 @@
       "response": []
     },
     {
+      "name": "Provision salary account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"method\": \"{{identityMethod}}\",\n  \"identifier\": \"{{identityNumber}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/salary-accounts",
+        "description": "Authenticated. Requires verified email and latest VERIFIED KYC. Re-enter the exact BVN/NIN used for KYC; the API verifies its HMAC fingerprint and forwards the number to HePaid without persisting it. Existing KYC records made before fingerprint support must be verified again."
+      },
+      "response": []
+    },
+    {
       "name": "Sign out",
       "request": {
         "method": "POST",

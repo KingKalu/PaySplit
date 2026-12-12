@@ -2,12 +2,14 @@ import type {
   IIdentityVerificationProvider,
   IdentityDocumentType,
 } from "../../../shared/domain/identity-verification-provider.js";
+import { createKycIdentifierFingerprint } from "../../../shared/infrastructure/kyc-identifier-fingerprint.js";
 import type { KycRepository, KycVerification } from "../domain/interfaces.js";
 
 export class KycService {
   constructor(
     private readonly provider: IIdentityVerificationProvider,
     private readonly repository: KycRepository,
+    private readonly identifierFingerprintSecret: string | undefined,
   ) {}
 
   async submitIdentity(
@@ -16,6 +18,11 @@ export class KycService {
     identifier: string,
     selfieImage: string,
   ): Promise<KycVerification> {
+    const identifierFingerprint = createKycIdentifierFingerprint(
+      method,
+      identifier,
+      this.identifierFingerprintSecret,
+    );
     const result = await this.provider.verifyIdentity({
       method,
       identifier,
@@ -30,6 +37,8 @@ export class KycService {
       provider: this.provider.name,
       providerReference: result.providerReference,
       identifierLast4: identifier.slice(-4),
+      identifierFingerprint:
+        result.status === "VERIFIED" ? identifierFingerprint : null,
       verifiedAt: result.status === "VERIFIED" ? new Date() : null,
     });
   }

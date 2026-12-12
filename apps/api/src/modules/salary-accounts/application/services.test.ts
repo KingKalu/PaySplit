@@ -1,0 +1,228 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { HttpError } from "../../../core/http/error-handler.js";
+import type {
+  KycRepository,
+  KycVerification,
+} from "../../kyc/domain/interfaces.js";
+import { createKycIdentifierFingerprint } from "../../../shared/infrastructure/kyc-identifier-fingerprint.js";
+import type { PaymentProvider } from "../../../shared/domain/payment-provider.js";
+import type {
+  SalaryAccount,
+  SalaryAccountRepository,
+} from "../domain/interfaces.js";
+import { SalaryAccountService } from "./services.js";
+
+const user = {
+  id: "user-1",
+  email: "user@example.com",
+  name: "Test User",
+};
+const identifier = "12345678901";
+const fingerprintSecret = "test-kyc-identifier-hmac-secret-with-32-chars";
+
+const createKycVerification = (
+  overrides: Partial<KycVerification> = {},
+): KycVerification => ({
+  id: "kyc-1",
+  userId: user.id,
+  method: "BVN",
+  status: "VERIFIED",
+  failureReason: null,
+  provider: "dojah",
+  providerReference: "dojah-1",
+  identifierLast4: identifier.slice(-4),
+  identifierFingerprint: createKycIdentifierFingerprint(
+    "BVN",
+    identifier,
+    fingerprintSecret,
+  ),
+  verifiedAt: new Date("2026-01-01T00:00:00.000Z"),
+  createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+  ...overrides,
+});
+
+const createSalaryAccount = (
+  overrides: Partial<SalaryAccount> = {},
+): SalaryAccount => ({
+  id: "salary-account-1",
+  userId: user.id,
+  provider: "hepaid",
+  providerReference: "salary-reference",
+  providerAccountId: "provider-account-1",
+  bankCode: "50515",
+  bankName: "Test Bank",
+  accountNumber: "1234567890",
+  provisioningStatus: "ACTIVE",
+  failureReason: null,
+  createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+  ...overrides,
+});
+
+const createProvider = (
+  onProvision: PaymentProvider["provisionVirtualAccount"],
+): PaymentProvider => ({
+  name: "hepaid",
+  provisionVirtualAccount: onProvision,
+  async createPayment() {
+    throw new Error("not used");
+  },
+  async verifyPayment() {
+    throw new Error("not used");
+  },
+});
+
+const createKycRepository = (
+  latest: KycVerification | null,
+): KycRepository => ({
+  async create() {
+    throw new Error("not used");
+  },
+  async findLatestByUserId() {
+    return latest;
+  },
+});
+
+test("provisions all provider bank accounts for an eligible user", async () => {
+  let submittedIdentity: string | undefined;
+  const storedAccount = createSalaryAccount();
+  const provider = createProvider(async (input) => {
+    submittedIdentity = input.identity.number;
+    assert.equal(input.identity.type, "BVN");
+    assert.equal(input.customer.externalId, user.id);
+    assert.equal(input.reference.startsWith("salary-user-1-"), true);
+    assert.equal(input.idempotencyKey.startsWith("salary-provision-"), true);
+    return {
+      providerAccountId: "provider-account-1",
+      reference: "salary-reference",
+      status: "ACTIVE",
+      failureReason: null,
+      accounts: [
+        {
+          bankCode: "50515",
+          bankName: "Test Bank",
+          accountNumber: "1234567890",
+        },
+        {
+          bankCode: "99999",
+          bankName: "Second Test Bank",
+          accountNumber: "9876543210",
+        },
+      ],
+    };
+  });
+  let saved: SalaryAccount[] = [];
+  const salaryAccountRepository: SalaryAccountRepository = {
+    async findByUserId() {
+      return saved;
+    },
+    async createMany(accounts) {
+      saved = accounts.map((account, index) => ({
+        ...account,
+        id: `salary-account-${index + 1}`,
+        createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+      }));
+      return saved;
+    },
+  };
+  const service = new SalaryAccountService(
+    provider,
+    salaryAccountRepository,
+    createKycRepository(createKycVerification()),
+    fingerprintSecret,
+  );
+
+  const result = await service.provisionForUser(user, "BVN", identifier);
+  assert.equal(result.created, true);
+  assert.equal(result.accounts.length, 2);
+  assert.equal(result.accounts[0].bankName, "Test Bank");
+  assert.equal(result.accounts[1].bankName, "Second Test Bank");
+  assert.equal(submittedIdentity, identifier);
+  assert.equal(JSON.stringify(saved).includes(identifier), false);
+});
+
+test("rejects identity values that do not exactly match the verified fingerprint", async () => {
+  let providerCalled = false;
+  const provider = createProvider(async () => {
+    providerCalled = true;
+    throw new Error("should not be called");
+  });
+  const repository: SalaryAccountRepository = {
+    async findByUserId() {
+      return [];
+    },
+    async createMany() {
+      return [];
+    },
+  };
+  const service = new SalaryAccountService(
+    provider,
+    repository,
+    createKycRepository(createKycVerification()),
+    fingerprintSecret,
+  );
+
+  await assert.rejects(
+    service.provisionForUser(user, "BVN", "98765432101"),
+    (error: unknown) =>
+      error instanceof HttpError &&
+      error.status === 403 &&
+      error.message.includes("does not match"),
+  );
+  assert.equal(providerCalled, false);
+});
+
+test("returns an existing account without provisioning a duplicate", async () => {
+  let providerCalled = false;
+  const provider = createProvider(async () => {
+    providerCalled = true;
+    throw new Error("should not be called");
+  });
+  const existing = createSalaryAccount();
+  const repository: SalaryAccountRepository = {
+    async findByUserId() {
+      return [existing];
+    },
+    async createMany() {
+      return [];
+    },
+  };
+  const service = new SalaryAccountService(
+    provider,
+    repository,
+    createKycRepository(createKycVerification()),
+    fingerprintSecret,
+  );
+
+  const result = await service.provisionForUser(user, "BVN", identifier);
+  assert.deepEqual(result, { accounts: [existing], created: false });
+  assert.equal(providerCalled, false);
+});
+
+test("requires KYC records to have a fingerprint before provisioning", async () => {
+  const provider = createProvider(async () => {
+    throw new Error("should not be called");
+  });
+  const repository: SalaryAccountRepository = {
+    async findByUserId() {
+      return [];
+    },
+    async createMany() {
+      return [];
+    },
+  };
+  const service = new SalaryAccountService(
+    provider,
+    repository,
+    createKycRepository(createKycVerification({ identifierFingerprint: null })),
+    fingerprintSecret,
+  );
+
+  await assert.rejects(
+    service.provisionForUser(user, "BVN", identifier),
+    (error: unknown) => error instanceof HttpError && error.status === 409,
+  );
+});

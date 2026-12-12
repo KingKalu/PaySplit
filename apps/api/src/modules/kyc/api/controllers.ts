@@ -52,7 +52,11 @@ export const submitKycController: RequestHandler = async (req, res) => {
       identifier,
       selfieImage,
     );
-    res.status(201).json({ verification });
+    const {
+      identifierFingerprint: _identifierFingerprint,
+      ...publicVerification
+    } = verification;
+    res.status(201).json({ verification: publicVerification });
   } catch (error) {
     if (error instanceof IdentityVerificationProviderError) {
       console.error("KYC provider request failed", {

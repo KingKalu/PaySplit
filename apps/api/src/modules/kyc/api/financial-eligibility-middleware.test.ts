@@ -22,6 +22,7 @@ const verification = (status: KycVerification["status"]): KycVerification => ({
   provider: "mock",
   providerReference: null,
   identifierLast4: null,
+  identifierFingerprint: null,
   verifiedAt: status === "VERIFIED" ? new Date() : null,
   createdAt: new Date(),
   updatedAt: new Date(),

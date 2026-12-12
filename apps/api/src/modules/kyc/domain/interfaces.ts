@@ -12,6 +12,7 @@ export type KycVerification = {
   provider: string;
   providerReference: string | null;
   identifierLast4: string | null;
+  identifierFingerprint: string | null;
   verifiedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
