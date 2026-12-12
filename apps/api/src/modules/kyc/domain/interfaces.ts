@@ -23,4 +23,11 @@ export type CreateKycVerification = Omit<
 
 export interface KycRepository {
   create(verification: CreateKycVerification): Promise<KycVerification>;
+  findLatestByUserId(userId: string): Promise<KycVerification | null>;
+  updateStatusByProviderReference(input: {
+    provider: string;
+    providerReference: string;
+    status: IdentityVerificationStatus;
+    method?: IdentityDocumentType;
+  }): Promise<boolean>;
 }

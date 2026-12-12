@@ -1,5 +1,7 @@
-import type { IIdentityVerificationProvider } from "../../../shared/domain/identity-verification-provider.js";
-import type { IdentityDocumentType } from "../../../shared/domain/identity-verification-provider.js";
+import type {
+  IIdentityVerificationProvider,
+  IdentityDocumentType,
+} from "../../../shared/domain/identity-verification-provider.js";
 import type { KycRepository, KycVerification } from "../domain/interfaces.js";
 
 export class KycService {
@@ -23,6 +25,22 @@ export class KycService {
       providerReference: result.providerReference,
       identifierLast4: identifier.slice(-4),
       verifiedAt: result.status === "VERIFIED" ? new Date() : null,
+    });
+  }
+
+  getLatestStatus(userId: string): Promise<KycVerification | null> {
+    return this.repository.findLatestByUserId(userId);
+  }
+
+  async processWebhook(
+    rawBody: Buffer,
+    signature: string | undefined,
+  ): Promise<boolean> {
+    const event = this.provider.parseWebhook(rawBody, signature);
+
+    return this.repository.updateStatusByProviderReference({
+      provider: this.provider.name,
+      ...event,
     });
   }
 }

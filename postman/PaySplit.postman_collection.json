@@ -177,6 +177,16 @@
       "response": []
     },
     {
+      "name": "Get KYC status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/kyc/status",
+        "description": "Authenticated. Returns the current user's latest verification status, or NOT_SUBMITTED."
+      },
+      "response": []
+    },
+    {
       "name": "Sign out",
       "request": {
         "method": "POST",

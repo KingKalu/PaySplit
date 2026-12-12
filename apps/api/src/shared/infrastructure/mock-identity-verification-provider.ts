@@ -4,6 +4,7 @@ import type {
   IdentityVerificationInput,
   IdentityVerificationResult,
 } from "../domain/identity-verification-provider.js";
+import { IdentityVerificationWebhookError } from "../domain/identity-verification-provider.js";
 
 export class MockIdentityVerificationProvider implements IIdentityVerificationProvider {
   readonly name = "mock";
@@ -15,5 +16,12 @@ export class MockIdentityVerificationProvider implements IIdentityVerificationPr
       status: "VERIFIED",
       providerReference: `mock-${randomUUID()}`,
     };
+  }
+
+  parseWebhook(_rawBody: Buffer, _signature: string | undefined): never {
+    throw new IdentityVerificationWebhookError(
+      501,
+      "The mock KYC provider does not support webhooks",
+    );
   }
 }

@@ -4,10 +4,16 @@ import {
   currentUser,
 } from "../../../core/http/authentication.js";
 import { authProvider } from "../../auth/api/dependencies.js";
-import { submitKycController } from "./controllers.js";
+import { getKycStatusController, submitKycController } from "./controllers.js";
 
 const router = Router();
 
 router.post("/", authenticate(authProvider), currentUser, submitKycController);
+router.get(
+  "/status",
+  authenticate(authProvider),
+  currentUser,
+  getKycStatusController,
+);
 
 export default router;
