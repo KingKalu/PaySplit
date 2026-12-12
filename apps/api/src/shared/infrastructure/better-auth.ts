@@ -1,9 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { Resend } from "resend";
 import { prisma } from "../../core/prisma.js";
 import { settings } from "../../core/settings.js";
 import type { IAuthProvider } from "../domain/interfaces.js";
+
+const resolveCallbackURL = (callbackURL?: string): string =>
+  new URL(callbackURL ?? "/", settings.frontendUrl).toString();
 
 const createBetterAuth = (baseURL: string, secret: string) => {
   let resendClient: Resend | undefined;
@@ -12,6 +16,13 @@ const createBetterAuth = (baseURL: string, secret: string) => {
     basePath: "/auth",
     baseURL,
     secret,
+    trustedOrigins: [
+      ...new Set([
+        new URL(baseURL).origin,
+        new URL(settings.frontendUrl).origin,
+        ...settings.corsOrigins.map((origin) => new URL(origin).origin),
+      ]),
+    ],
 
     emailAndPassword: {
       enabled: true,
@@ -31,7 +42,7 @@ const createBetterAuth = (baseURL: string, secret: string) => {
         const verificationUrl = new URL("/api/v1/auth/verify-email", baseURL);
         verificationUrl.search = generatedUrl.search;
 
-        const { error } = await resendClient.emails.send({
+        const email = {
           from: settings.emailFrom,
           to: user.email,
           subject: "Verify your PaySplit email",
@@ -43,11 +54,32 @@ const createBetterAuth = (baseURL: string, secret: string) => {
             "",
             "If you did not create this account, you can ignore this email.",
           ].join("\n"),
-        });
+        };
+        const idempotencyKey = randomUUID();
 
-        if (error) {
-          throw new Error(
-            `Resend failed to send verification email: ${error.message}`,
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          const { error } = await resendClient.emails.send(email, {
+            idempotencyKey,
+          });
+
+          if (!error) {
+            return;
+          }
+
+          if (error.statusCode !== null && error.statusCode < 500) {
+            throw new Error(
+              `Resend failed to send verification email: ${error.message}`,
+            );
+          }
+
+          if (attempt === 3) {
+            throw new Error(
+              `Resend failed to send verification email after retries: ${error.message}`,
+            );
+          }
+
+          await new Promise((resolve) =>
+            setTimeout(resolve, 500 * 2 ** attempt),
           );
         }
       },
@@ -95,7 +127,12 @@ export class BetterAuthProvider implements IAuthProvider {
 
   signUp(name: string, email: string, password: string): Promise<Response> {
     return this.auth.api.signUpEmail({
-      body: { name, email, password },
+      body: {
+        name,
+        email,
+        password,
+        callbackURL: resolveCallbackURL(settings.frontendUrl),
+      },
       asResponse: true,
     });
   }
@@ -126,14 +163,14 @@ export class BetterAuthProvider implements IAuthProvider {
     callbackURL?: string,
   ): Promise<Response> {
     return this.auth.api.sendVerificationEmail({
-      body: { email, callbackURL },
+      body: { email, callbackURL: resolveCallbackURL(callbackURL) },
       asResponse: true,
     });
   }
 
   verifyEmail(token: string, callbackURL?: string): Promise<Response> {
     return this.auth.api.verifyEmail({
-      query: { token, callbackURL },
+      query: { token, callbackURL: resolveCallbackURL(callbackURL) },
       asResponse: true,
     });
   }
