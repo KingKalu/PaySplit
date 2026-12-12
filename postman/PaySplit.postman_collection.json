@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "1c97d0a6-6b62-4cef-a93f-e902d97beac0",
     "name": "PaySplit API",
-    "description": "Requests for all currently available PaySplit API endpoints. Configure RESEND_API_KEY and EMAIL_FROM in the API environment to receive verification emails. Postman stores Better Auth cookies automatically.",
+    "description": "Requests for all currently available PaySplit API endpoints. Configure EMAIL_PROVIDER, its credentials, and EMAIL_FROM in the API environment to receive verification emails. Postman stores Better Auth cookies automatically.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -51,7 +51,7 @@
       "response": []
     },
     {
-      "name": "Resend verification email",
+      "name": "Request another verification email",
       "request": {
         "method": "POST",
         "header": [
@@ -217,6 +217,40 @@
         "header": [],
         "url": "{{baseUrl}}{{apiPrefix}}/salary-accounts",
         "description": "Authenticated. Returns only the current user's salary accounts, including bank details and provisioning status. Returns an empty list if no account has been provisioned."
+      },
+      "response": []
+    },
+    {
+      "name": "List supported beneficiary banks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{apiPrefix}}/beneficiaries/banks",
+        "description": "Authenticated. Lists NGN banks supported by the payment provider. Select a bank by name and use its code in the account lookup request."
+      },
+      "response": []
+    },
+    {
+      "name": "Verify beneficiary bank account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bankCode\": \"044\",\n  \"accountNumber\": \"0123456789\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}{{apiPrefix}}/beneficiaries/account-name",
+        "description": "Authenticated. Submit the selected bank's code with the account number to verify the Nigerian bank account and return its account name. Does not create a Beneficiary."
       },
       "response": []
     },

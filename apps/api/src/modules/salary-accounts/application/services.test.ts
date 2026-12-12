@@ -73,6 +73,12 @@ const createProvider = (
   async verifyPayment() {
     throw new Error("not used");
   },
+  async listSupportedBanks() {
+    return [];
+  },
+  async resolveBankAccount() {
+    throw new Error("not used");
+  },
 });
 
 const createKycRepository = (

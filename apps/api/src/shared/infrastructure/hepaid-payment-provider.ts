@@ -5,6 +5,9 @@ import type {
   CreatePaymentInput,
   PaymentProvider,
   PaymentResult,
+  ResolveBankAccountInput,
+  ResolvedBankAccount,
+  SupportedBank,
   VirtualAccountProvisioningInput,
   VirtualAccountProvisioningResult,
 } from "../domain/payment-provider.js";
@@ -41,6 +44,19 @@ const paymentResponseSchema = z.object({
   currency: z.string(),
   checkoutUrl: z.string().url().nullable(),
   failureReason: z.string().nullable(),
+});
+
+const supportedBankSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  logoUrl: z.string().url().nullable(),
+});
+
+const resolvedBankAccountSchema = z.object({
+  bankCode: z.string(),
+  accountNumber: z.string(),
+  accountName: z.string(),
+  bankName: z.string().nullable(),
 });
 
 const getSafeProviderCode = (code: unknown): string | null =>
@@ -157,6 +173,22 @@ export class HePaidPaymentProvider implements PaymentProvider {
     return this.toPaymentResult(data);
   }
 
+  listSupportedBanks(): Promise<SupportedBank[]> {
+    const query = new URLSearchParams({ currency: "NGN" });
+    return this.get(`banks?${query}`, z.array(supportedBankSchema));
+  }
+
+  resolveBankAccount(
+    input: ResolveBankAccountInput,
+  ): Promise<ResolvedBankAccount> {
+    const query = new URLSearchParams({
+      currency: "NGN",
+      bankCode: input.bankCode,
+      accountNumber: input.accountNumber,
+    });
+    return this.get(`banks/resolve?${query}`, resolvedBankAccountSchema);
+  }
+
   private toPaymentResult(data: z.infer<typeof paymentResponseSchema>) {
     return {
       reference: data.reference,
@@ -175,27 +207,50 @@ export class HePaidPaymentProvider implements PaymentProvider {
     body: unknown,
     dataSchema: T,
   ): Promise<z.infer<T>> {
-    if (!this.secretKey) {
-      throw new PaymentProviderError("HEPAID_SECRET_KEY is not configured");
-    }
-
     if (!idempotencyKey.trim()) {
       throw new PaymentProviderError("An idempotency key is required");
     }
 
+    return this.request(
+      path,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      },
+      dataSchema,
+    );
+  }
+
+  private get<T extends z.ZodType>(
+    path: string,
+    dataSchema: T,
+  ): Promise<z.infer<T>> {
+    return this.request(path, { method: "GET" }, dataSchema);
+  }
+
+  private async request<T extends z.ZodType>(
+    path: string,
+    init: RequestInit,
+    dataSchema: T,
+  ): Promise<z.infer<T>> {
+    if (!this.secretKey) {
+      throw new PaymentProviderError("HEPAID_SECRET_KEY is not configured");
+    }
+
     let response: Response;
     try {
+      const headers = new Headers(init.headers);
+      headers.set("Authorization", `Bearer ${this.secretKey}`);
+      headers.set("Accept", "application/json");
       response = await fetch(
         `${this.baseUrl.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`,
         {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${this.secretKey}`,
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            "Idempotency-Key": idempotencyKey,
-          },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          ...init,
+          headers,
           signal: AbortSignal.timeout(30_000),
         },
       );

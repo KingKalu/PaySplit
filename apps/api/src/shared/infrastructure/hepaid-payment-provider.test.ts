@@ -159,6 +159,84 @@ test("creates and verifies HePaid transactions", async () => {
   );
 });
 
+test("lists HePaid supported banks for NGN", async () => {
+  await withMockFetch(
+    async (input, init) => {
+      assert.equal(
+        input.toString(),
+        "https://hepaid.test/v1/banks?currency=NGN",
+      );
+      assert.equal(init?.method, "GET");
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get("authorization"), "Bearer test-secret-key");
+      return Response.json({
+        success: true,
+        data: [
+          { code: "044", name: "Access Bank", logoUrl: null },
+          {
+            code: "070",
+            name: "Fidelity Bank",
+            logoUrl: "https://example.com/fidelity.png",
+          },
+        ],
+        error: null,
+      });
+    },
+    async () => {
+      assert.deepEqual(await provider.listSupportedBanks(), [
+        { code: "044", name: "Access Bank", logoUrl: null },
+        {
+          code: "070",
+          name: "Fidelity Bank",
+          logoUrl: "https://example.com/fidelity.png",
+        },
+      ]);
+    },
+  );
+});
+
+test("resolves account names using the HePaid name-enquiry endpoint", async () => {
+  await withMockFetch(
+    async (input, init) => {
+      const url = new URL(input.toString());
+      assert.equal(
+        url.origin + url.pathname,
+        "https://hepaid.test/v1/banks/resolve",
+      );
+      assert.equal(url.searchParams.get("currency"), "NGN");
+      assert.equal(url.searchParams.get("bankCode"), "044");
+      assert.equal(url.searchParams.get("accountNumber"), "0123456789");
+      assert.equal(init?.method, "GET");
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get("authorization"), "Bearer test-secret-key");
+      return Response.json({
+        success: true,
+        data: {
+          bankCode: "044",
+          accountNumber: "0123456789",
+          accountName: "JANE DOE",
+          bankName: "Access Bank",
+        },
+        error: null,
+      });
+    },
+    async () => {
+      assert.deepEqual(
+        await provider.resolveBankAccount({
+          bankCode: "044",
+          accountNumber: "0123456789",
+        }),
+        {
+          bankCode: "044",
+          accountNumber: "0123456789",
+          accountName: "JANE DOE",
+          bankName: "Access Bank",
+        },
+      );
+    },
+  );
+});
+
 test("surfaces HePaid error codes without including raw provider details", async () => {
   await withMockFetch(
     async () =>

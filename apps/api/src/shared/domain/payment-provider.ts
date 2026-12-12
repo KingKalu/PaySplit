@@ -54,6 +54,22 @@ export type PaymentResult = {
   failureReason: string | null;
 };
 
+export type SupportedBank = {
+  code: string;
+  name: string;
+  logoUrl: string | null;
+};
+
+export type ResolveBankAccountInput = {
+  bankCode: string;
+  accountNumber: string;
+};
+
+export type ResolvedBankAccount = ResolveBankAccountInput & {
+  accountName: string;
+  bankName: string | null;
+};
+
 export class PaymentProviderError extends Error {
   constructor(
     message: string,
@@ -74,4 +90,8 @@ export interface PaymentProvider {
     reference: string,
     idempotencyKey: string,
   ): Promise<PaymentResult>;
+  listSupportedBanks(): Promise<SupportedBank[]>;
+  resolveBankAccount(
+    input: ResolveBankAccountInput,
+  ): Promise<ResolvedBankAccount>;
 }

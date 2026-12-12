@@ -6,6 +6,7 @@ import { rateLimit } from "express-rate-limit";
 import { settings } from "./core/settings.js";
 import { errorHandler, notFoundHandler } from "./core/http/error-handler.js";
 import authRouter from "./modules/auth/api/routes.js";
+import beneficiariesRouter from "./modules/beneficiaries/api/routes.js";
 import healthRouter from "./modules/health/api/routes.js";
 import kycRouter from "./modules/kyc/api/routes.js";
 import salaryAccountsRouter from "./modules/salary-accounts/api/routes.js";
@@ -51,6 +52,7 @@ app.get("/", (_req, res) => {
 app.use("/api/v1", healthRouter);
 app.use("/api/v1", authRouter);
 app.use("/api/v1/kyc", kycRouter);
+app.use("/api/v1/beneficiaries", beneficiariesRouter);
 app.use("/api/v1/salary-accounts", salaryAccountsRouter);
 app.use("/api/v1/transactions", transactionsRouter);
 app.use("/api/v1/users", usersRouter);

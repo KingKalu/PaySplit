@@ -41,6 +41,16 @@ enum WalletCategory {
   OTHER
 }
 
+enum BeneficiaryCategory {
+  FAMILY
+  PERSONAL
+  RENT
+  UTILITIES
+  EDUCATION
+  BILLS
+  OTHER
+}
+
 enum LedgerAccountType {
   WALLET
   SALARY_ACCOUNT
@@ -88,6 +98,7 @@ model User {
   kycVerifications  KycVerification[]
   salaryAccounts    SalaryAccount[]
   wallets           Wallet[]
+  beneficiaries     Beneficiary[]
   ledgerAccounts    LedgerAccount[]
   transactions      LedgerTransaction[]
 }
@@ -144,6 +155,24 @@ model Wallet {
   updatedAt     DateTime       @updatedAt
   user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
   ledgerAccount LedgerAccount?
+
+  @@index([userId, deletedAt, createdAt])
+}
+
+model Beneficiary {
+  id               String              @id @default(uuid()) @db.Uuid
+  userId           String              @db.Uuid
+  name             String              @db.VarChar(100)
+  category         BeneficiaryCategory
+  bankCode         String?             @db.VarChar(20)
+  bankName         String              @db.VarChar(100)
+  accountNumber    String              @db.VarChar(20)
+  accountName      String              @db.VarChar(100)
+  paymentNarration String?             @db.VarChar(200)
+  deletedAt        DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  user             User                @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId, deletedAt, createdAt])
 }
