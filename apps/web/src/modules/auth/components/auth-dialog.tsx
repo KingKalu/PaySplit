@@ -7,6 +7,7 @@ import {
   useResendVerificationEmailMutation,
   useSignInMutation,
   useSignUpMutation,
+  useVerifyEmailMutation,
 } from "../mutations/use-auth-mutations";
 import { useCurrentUserQuery } from "../queries/use-current-user-query";
 import { getAuthErrorMessage } from "../utils/get-auth-error-message";
@@ -365,7 +366,8 @@ function SignUpForm({
             </button>
           </span>
           <span className={styles.fieldHint}>
-            Use 12+ characters with uppercase, lowercase, number and special character.
+            Use 12+ characters with uppercase, lowercase, number and special
+            character.
           </span>
         </div>
 
@@ -394,7 +396,8 @@ function SignUpForm({
         )}
         {passwordTooWeak && (
           <p className={styles.errorMessage} role="alert">
-            Use 12+ characters with uppercase, lowercase, number and special character.
+            Use 12+ characters with uppercase, lowercase, number and special
+            character.
           </p>
         )}
         {signUp.error && (
@@ -429,6 +432,13 @@ function VerificationMessage({
   onSignIn: () => void;
 }) {
   const resend = useResendVerificationEmailMutation();
+  const verify = useVerifyEmailMutation();
+  const [otp, setOtp] = useState("");
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    verify.mutate({ email, otp });
+  };
 
   return (
     <div className={styles.verificationContent}>
@@ -437,39 +447,101 @@ function VerificationMessage({
         Please check your email
       </h2>
       <p className={styles.dialogSubtitle}>
-        We sent a verification link to <strong>{email}</strong>. Open it to
-        verify your address and then sign in.
+        We sent a code to <strong>{email}</strong>
       </p>
 
-      {resend.isSuccess && (
-        <p className={styles.successMessage} role="status">
-          A new verification link has been sent.
-        </p>
-      )}
-      {resend.error && (
-        <p className={styles.errorMessage} role="alert">
-          {getAuthErrorMessage(
-            resend.error,
-            "Unable to resend the verification link.",
+      {verify.isSuccess ? (
+        <>
+          <p className={styles.successMessage} role="status">
+            Your email is verified. You can now sign in.
+          </p>
+          <button className={styles.primaryButton} onClick={onSignIn}>
+            Go to sign in
+          </button>
+        </>
+      ) : (
+        <>
+          <form className={styles.verificationForm} onSubmit={submit}>
+            <label className={styles.otpLabel}>
+              <span className={styles.visuallyHidden}>Verification code</span>
+              <span className={styles.otpInput}>
+                <span className={styles.otpDigits} aria-hidden="true">
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <span
+                      className={`${styles.otpDigit} ${
+                        index === otp.length && otp.length < 6
+                          ? styles.otpDigitActive
+                          : ""
+                      }`}
+                      key={index}
+                    >
+                      {otp[index] ?? ""}
+                    </span>
+                  ))}
+                </span>
+                <input
+                  autoComplete="one-time-code"
+                  aria-label="6-digit email verification code"
+                  className={styles.otpInputControl}
+                  inputMode="numeric"
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  value={otp}
+                  onChange={(event) => {
+                    setOtp(event.target.value.replace(/\D/g, "").slice(0, 6));
+                    verify.reset();
+                  }}
+                  required
+                />
+              </span>
+            </label>
+
+            {verify.error && (
+              <p className={styles.errorMessage} role="alert">
+                {getAuthErrorMessage(
+                  verify.error,
+                  "That code is invalid or expired. Please try again.",
+                )}
+              </p>
+            )}
+            <button
+              className={styles.primaryButton}
+              disabled={otp.length !== 6 || verify.isPending}
+            >
+              {verify.isPending ? "Verifying..." : "Verify email"}
+            </button>
+          </form>
+
+          {resend.isSuccess && (
+            <p className={styles.successMessage} role="status">
+              A new verification code has been sent.
+            </p>
           )}
-        </p>
+          {resend.error && (
+            <p className={styles.errorMessage} role="alert">
+              {getAuthErrorMessage(
+                resend.error,
+                "Unable to resend the verification code.",
+              )}
+            </p>
+          )}
+          <p className={styles.resendPrompt}>
+            Didn’t get a code?{" "}
+            <button
+              className={styles.textButton}
+              type="button"
+              disabled={resend.isPending}
+              onClick={() => {
+                setOtp("");
+                verify.reset();
+                resend.mutate(email);
+              }}
+            >
+              {resend.isPending ? "Sending..." : "Click to resend"}
+            </button>
+          </p>
+        </>
       )}
-
-      <p className={styles.resendPrompt}>
-        Didn’t get a link?{" "}
-        <button
-          className={styles.textButton}
-          type="button"
-          disabled={resend.isPending}
-          onClick={() => resend.mutate(email)}
-        >
-          {resend.isPending ? "Sending..." : "Click to resend"}
-        </button>
-      </p>
-
-      <button className={styles.primaryButton} onClick={onSignIn}>
-        Go to sign in
-      </button>
     </div>
   );
 }

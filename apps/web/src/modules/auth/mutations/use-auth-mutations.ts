@@ -47,7 +47,8 @@ export const useVerifyEmailMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (token: string) => verifyEmail(token),
+    mutationFn: ({ email, otp }: { email: string; otp: string }) =>
+      verifyEmail(email, otp),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: authQueryKeys.currentUser }),
   });

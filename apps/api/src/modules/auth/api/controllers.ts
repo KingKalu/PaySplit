@@ -74,17 +74,14 @@ export const resendVerificationController: RequestHandler = async (
   );
 };
 
-const verifyEmailQuerySchema = z.object({
-  token: z.string().min(1),
-  callbackURL: z.string().optional(),
+const verifyEmailSchema = z.object({
+  email: z.email(),
+  otp: z.string().regex(/^\d{6}$/, "Verification code must be 6 digits"),
 });
 
 export const verifyEmailController: RequestHandler = async (req, res) => {
-  const { token, callbackURL } = verifyEmailQuerySchema.parse(req.query);
-  await forwardAuthResponse(
-    await authService.verifyEmail(token, callbackURL),
-    res,
-  );
+  const { email, otp } = verifyEmailSchema.parse(req.body);
+  await forwardAuthResponse(await authService.verifyEmail(email, otp), res);
 };
 
 export const currentUserController: RequestHandler = (_req, res) => {

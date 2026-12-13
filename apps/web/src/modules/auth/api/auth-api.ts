@@ -8,8 +8,7 @@ type CurrentUserResponse = {
 
 export const getCurrentUser = async (): Promise<AuthUser | null> => {
   try {
-    const { data } =
-      await apiClient.get<CurrentUserResponse>("/auth/me");
+    const { data } = await apiClient.get<CurrentUserResponse>("/auth/me");
     return data.user;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
@@ -38,14 +37,13 @@ export const signOut = async (): Promise<void> => {
   await apiClient.post("/auth/sign-out");
 };
 
-export const resendVerificationEmail = async (
-  email: string,
-): Promise<void> => {
+export const resendVerificationEmail = async (email: string): Promise<void> => {
   await apiClient.post("/auth/resend-verification", { email });
 };
 
-export const verifyEmail = async (token: string): Promise<void> => {
-  await apiClient.get("/auth/verify-email", {
-    params: { token },
-  });
+export const verifyEmail = async (
+  email: string,
+  otp: string,
+): Promise<void> => {
+  await apiClient.post("/auth/verify-email", { email, otp });
 };

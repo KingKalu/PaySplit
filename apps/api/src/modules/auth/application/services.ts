@@ -28,8 +28,8 @@ export class AuthService {
     return this.provider.sendVerificationEmail(email, callbackURL);
   }
 
-  verifyEmail(token: string, callbackURL?: string): Promise<Response> {
-    return this.provider.verifyEmail(token, callbackURL);
+  verifyEmail(email: string, otp: string): Promise<Response> {
+    return this.provider.verifyEmail(email, otp);
   }
 
   createSession(session: Session): Promise<Session> {

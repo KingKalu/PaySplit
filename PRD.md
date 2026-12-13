@@ -128,7 +128,7 @@ A user wants to configure salary allocations in advance, track the next expected
 The main journey should feel connected from registration through everyday salary management.
 
 - **Create an account:** The user enters first name, last name, email address, password and confirm password.
-- **Verify email:** PaySplit sends an email verification link or code. The user must successfully verify their email before proceeding.
+- **Verify email:** PaySplit sends a six-digit email verification code. The user must successfully verify their email before proceeding.
 - **Access dashboard or continue onboarding:** After email verification, the user can access the dashboard or continue with profile setup and identity verification. The dashboard should clearly prompt the user to complete remaining onboarding steps.
 - **Set up profile:** The user selects their country and enters their phone number.
 - **Complete identity verification:** If the selected country is Nigeria, the user chooses either BVN or NIN and completes the applicable verification process. Users in other supported countries follow the configured regional process.
@@ -167,11 +167,11 @@ This section is the single consolidated location for functional requirements, us
 - Password — required.
 - Confirm password — required.
 - Email addresses must be validated. Password requirements must be displayed and enforced. Password and confirm password must match. Required fields must be validated before submission. Duplicate registration attempts must be handled safely.
-- After successful registration, PaySplit sends an email verification link or code.
+- After successful registration, PaySplit sends a six-digit email verification code that expires after five minutes.
 
 **Email verification**
 
-- The user can verify their email using a valid, unexpired link or code. Invalid or expired verification attempts do not verify the email. The user can request another verification message, subject to rate limits. The user cannot proceed to profile setup until their email is verified.
+- The user verifies their email by entering a valid, unexpired six-digit code. Invalid or expired codes do not verify the email. The user can request another code, subject to rate limits. The user cannot proceed to profile setup until their email is verified.
 
 #### FR-02 — Access the dashboard and continue onboarding
 
