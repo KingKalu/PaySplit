@@ -20,10 +20,16 @@ directory with `pnpm dev`.
   and mutations for sign-in, sign-up, sign-out, and email verification.
 - `src/modules/kyc` contains the profile, identity-document, liveness, and KYC
   status flows. Dojah supports Nigerian BVN/NIN and international passport or
-  driver’s-license verification.
+  driver’s-license verification. Dojah sandbox BVN/NIN examples are shown only
+  when the API is configured with the Dojah sandbox URL
+  ([test data](https://docs.dojah.io/api-reference/get-started/sandbox-test-data));
+  they must never be used for real verification.
 - `src/modules/dashboard` contains the post-KYC salary setup wizard. Salary
   details, Wallets, Beneficiaries, and split-rule drafts are stored through
-  feature APIs and React Query. Split rules remain drafts and are not executed.
+  feature APIs and React Query. Salary-account status drives the onboarding
+  checklist, pending provisioning is refreshed automatically, and failed setup
+  can be retried from the KYC page without repeating identity verification.
+  Split rules remain drafts and are not executed.
 - `src/modules/wallets`, `src/modules/beneficiaries`, and
   `src/modules/split-rules` contain the setup flow's server-state API and query
   hooks.

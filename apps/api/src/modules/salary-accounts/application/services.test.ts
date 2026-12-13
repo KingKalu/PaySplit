@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HttpError } from "../../../core/http/error-handler.js";
+import { PaymentProviderError } from "../../../shared/domain/payment-provider.js";
 import type {
   KycRepository,
   KycVerification,
@@ -101,13 +102,28 @@ const createKycRepository = (
 
 test("provisions all provider bank accounts for an eligible user", async () => {
   let submittedIdentity: string | undefined;
+  let providerCalls = 0;
   const storedAccount = createSalaryAccount();
   const provider = createProvider(async (input) => {
+    providerCalls += 1;
     submittedIdentity = input.identity.number;
     assert.equal(input.identity.type, "BVN");
     assert.equal(input.customer.externalId, user.id);
     assert.equal(input.reference.startsWith("salary-user-1-"), true);
-    assert.equal(input.idempotencyKey.startsWith("salary-provision-"), true);
+    assert.equal(
+      input.idempotencyKey,
+      `salary-provision-${user.id}-${createKycIdentifierFingerprint(
+        "BVN",
+        identifier,
+        fingerprintSecret,
+      )}`,
+    );
+    if (providerCalls <= 3) {
+      throw new PaymentProviderError(
+        "HePaid returned HTTP 503 (temporarily_unavailable)",
+        "temporarily_unavailable",
+      );
+    }
     return {
       providerAccountId: "provider-account-1",
       reference: "salary-reference",
@@ -161,7 +177,147 @@ test("provisions all provider bank accounts for an eligible user", async () => {
   assert.equal(result.accounts[0].bankName, "Test Bank");
   assert.equal(result.accounts[1].bankName, "Second Test Bank");
   assert.equal(submittedIdentity, identifier);
+  assert.equal(providerCalls, 4);
   assert.equal(JSON.stringify(saved).includes(identifier), false);
+});
+
+test("does not retry idempotency conflicts", async () => {
+  let providerCalls = 0;
+  const service = new SalaryAccountService(
+    createProvider(async () => {
+      providerCalls += 1;
+      throw new PaymentProviderError(
+        "HePaid returned HTTP 422 (idempotency_key_reused)",
+        "idempotency_key_reused",
+      );
+    }),
+    {
+      async findByUserId() {
+        return [];
+      },
+      async findByUserIdWithBalances() {
+        return [];
+      },
+      async createMany() {
+        return [];
+      },
+      async recordWebhookEvent() {
+        return false;
+      },
+    },
+    createKycRepository(createKycVerification()),
+    fingerprintSecret,
+  );
+
+  await assert.rejects(
+    service.provisionForUser(user, "BVN", identifier),
+    (error: unknown) =>
+      error instanceof PaymentProviderError &&
+      error.providerCode === "idempotency_key_reused",
+  );
+  assert.equal(providerCalls, 1);
+});
+
+test("retries provider-declared failures three times before returning failed status", async () => {
+  let providerCalls = 0;
+  const idempotencyKeys: string[] = [];
+  const service = new SalaryAccountService(
+    createProvider(async (input) => {
+      providerCalls += 1;
+      idempotencyKeys.push(input.idempotencyKey);
+      return {
+        providerAccountId: `provider-account-${providerCalls}`,
+        reference: input.reference,
+        status: "FAILED",
+        failureReason: "Temporary provider failure",
+        accounts: [
+          {
+            bankCode: "50515",
+            bankName: "Test Bank",
+            accountNumber: "1234567890",
+          },
+        ],
+      };
+    }),
+    {
+      async findByUserId() {
+        return [];
+      },
+      async findByUserIdWithBalances() {
+        return [];
+      },
+      async createMany(accounts) {
+        return accounts.map((account) => ({
+          ...account,
+          id: "failed-salary-account",
+          createdAt: new Date("2026-01-02T00:00:00.000Z"),
+          updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+        }));
+      },
+      async recordWebhookEvent() {
+        return false;
+      },
+    },
+    createKycRepository(createKycVerification()),
+    fingerprintSecret,
+  );
+
+  const result = await service.provisionForUser(user, "BVN", identifier);
+
+  assert.equal(providerCalls, 4);
+  assert.equal(new Set(idempotencyKeys).size, 4);
+  assert.equal(result.accounts[0].provisioningStatus, "FAILED");
+});
+
+test("scopes virtual-account idempotency keys to the PaySplit user", async () => {
+  const idempotencyKeys: string[] = [];
+  const provider = createProvider(async (input) => {
+    idempotencyKeys.push(input.idempotencyKey);
+    return {
+      providerAccountId: "provider-account-1",
+      reference: input.reference,
+      status: "ACTIVE",
+      failureReason: null,
+      accounts: [
+        {
+          bankCode: "50515",
+          bankName: "Test Bank",
+          accountNumber: "1234567890",
+        },
+      ],
+    };
+  });
+  const createService = (userId: string) =>
+    new SalaryAccountService(
+      provider,
+      {
+        async findByUserId() {
+          return [];
+        },
+        async findByUserIdWithBalances() {
+          return [];
+        },
+        async createMany() {
+          return [];
+        },
+        async recordWebhookEvent() {
+          return false;
+        },
+      },
+      createKycRepository(createKycVerification({ userId })),
+      fingerprintSecret,
+    );
+
+  const anotherUser = { ...user, id: "another-user" };
+  await createService(user.id).provisionForUser(user, "BVN", identifier);
+  await createService(anotherUser.id).provisionForUser(
+    anotherUser,
+    "BVN",
+    identifier,
+  );
+
+  assert.equal(idempotencyKeys.length, 2);
+  assert.notEqual(idempotencyKeys[0], idempotencyKeys[1]);
 });
 
 test("rejects identity values that do not exactly match the verified fingerprint", async () => {
@@ -348,6 +504,60 @@ test("returns an existing account without provisioning a duplicate", async () =>
   const result = await service.provisionForUser(user, "BVN", identifier);
   assert.deepEqual(result, { accounts: [existing], created: false });
   assert.equal(providerCalled, false);
+});
+
+test("retries provisioning when previous salary accounts have failed", async () => {
+  const failedAccount = createSalaryAccount({ provisioningStatus: "FAILED" });
+  let submittedIdempotencyKey = "";
+  let submittedReference = "";
+  const provider = createProvider(async (input) => {
+    submittedIdempotencyKey = input.idempotencyKey;
+    submittedReference = input.reference;
+    return {
+      providerAccountId: "provider-account-retry",
+      reference: input.reference,
+      status: "ACTIVE",
+      failureReason: null,
+      accounts: [
+        {
+          bankCode: "50515",
+          bankName: "Test Bank",
+          accountNumber: "1234567890",
+        },
+      ],
+    };
+  });
+  const service = new SalaryAccountService(
+    provider,
+    {
+      async findByUserId() {
+        return [failedAccount];
+      },
+      async findByUserIdWithBalances() {
+        return [];
+      },
+      async createMany(accounts) {
+        return accounts.map((account) => ({
+          ...account,
+          id: "salary-account-retry",
+          createdAt: new Date("2026-01-02T00:00:00.000Z"),
+          updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+        }));
+      },
+      async recordWebhookEvent() {
+        return false;
+      },
+    },
+    createKycRepository(createKycVerification()),
+    fingerprintSecret,
+  );
+
+  const result = await service.provisionForUser(user, "BVN", identifier);
+
+  assert.equal(result.created, true);
+  assert.equal(result.accounts[0].provisioningStatus, "ACTIVE");
+  assert.equal(submittedIdempotencyKey.endsWith("-1"), true);
+  assert.equal(submittedReference.endsWith("-1"), true);
 });
 
 test("retrieves salary accounts for the requested user", async () => {

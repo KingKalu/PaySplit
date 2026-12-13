@@ -26,6 +26,7 @@ type SalaryAccountProvisioner = {
     user: Pick<KycUser, "id" | "email" | "name">,
     method: "BVN" | "NIN",
     identifier: string,
+    requestId?: string,
   ): Promise<{
     accounts: Array<{ provisioningStatus: VirtualAccountProvisioningStatus }>;
   }>;
@@ -34,6 +35,7 @@ type SalaryAccountProvisioner = {
     method: "BVN" | "NIN",
     identifier: string,
     verification: SalaryAccountIdentityVerification,
+    requestId?: string,
   ): Promise<{
     accounts: Array<{ provisioningStatus: VirtualAccountProvisioningStatus }>;
   }>;
@@ -126,6 +128,7 @@ export class KycService {
         user,
         input.method,
         input.identifier,
+        verification.id,
       );
       const statuses = provisioning.accounts.map(
         (account) => account.provisioningStatus,
@@ -212,6 +215,7 @@ export class KycService {
           input.method,
           identifier,
           verification,
+          verification.id,
         );
       const statuses = provisioning.accounts.map(
         (account) => account.provisioningStatus,

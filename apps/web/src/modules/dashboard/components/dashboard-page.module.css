@@ -1859,7 +1859,9 @@
 }
 
 .onboardingList li:first-child .onboardingStepIcon,
-.doneTag {
+.doneTag,
+.pendingTag,
+.upcomingTag {
   border-color: #cdebd9;
   background: #ecf8f1;
   color: #208f59;
@@ -1884,6 +1886,22 @@
   padding: 5px 8px;
   border-radius: 999px;
   font-size: 8px;
+}
+
+.pendingTag,
+.upcomingTag {
+  padding: 5px 8px;
+  border: 1px solid #e8dfbd;
+  border-radius: 999px;
+  background: #fff9e8;
+  color: #85691f;
+  font-size: 8px;
+}
+
+.upcomingTag {
+  border-color: #dce2e8;
+  background: #f5f7f9;
+  color: #778393;
 }
 
 .startButton {

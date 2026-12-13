@@ -9,6 +9,10 @@ export type KycStatus = {
   method: IdentityDocumentType | null;
   verifiedAt: string | null;
   updatedAt: string | null;
+  sandboxTestIdentifiers?: {
+    BVN: string;
+    NIN: string;
+  } | null;
   salaryAccountIdentityVerification?: {
     method: "BVN" | "NIN";
     status: Exclude<KycStatusValue, "NOT_SUBMITTED">;
