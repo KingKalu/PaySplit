@@ -4,6 +4,8 @@ import {
   type PaymentIdentityDocumentType,
   PaymentProviderError,
   type PaymentProvider,
+  type VirtualAccountProvisioningInput,
+  type VirtualAccountProvisioningResult,
 } from "../../../shared/domain/payment-provider.js";
 import { createKycIdentifierFingerprint } from "../../../shared/infrastructure/kyc-identifier-fingerprint.js";
 import type {
@@ -21,6 +23,46 @@ type SalaryAccountOwner = {
   id: string;
   email: string;
   name: string;
+};
+
+const maxProvisioningRetries = 3;
+
+const isRetryableProvisioningError = (error: PaymentProviderError): boolean =>
+  error.message.includes("request failed") ||
+  /HTTP (408|429|5\d\d)/.test(error.message);
+
+const provisionVirtualAccountWithRetry = async (
+  provider: PaymentProvider,
+  input: VirtualAccountProvisioningInput,
+): Promise<VirtualAccountProvisioningResult> => {
+  let request = input;
+  for (let retry = 0; ; retry += 1) {
+    try {
+      const result = await provider.provisionVirtualAccount(request);
+      if (result.status !== "FAILED" && result.status !== "DEALLOCATED") {
+        return result;
+      }
+      if (retry >= maxProvisioningRetries) {
+        return result;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** retry));
+      request = {
+        ...input,
+        reference: `${input.reference}-retry-${retry + 1}`,
+        idempotencyKey: `${input.idempotencyKey}-retry-${retry + 1}`,
+      };
+    } catch (error) {
+      if (
+        !(error instanceof PaymentProviderError) ||
+        !isRetryableProvisioningError(error) ||
+        retry >= maxProvisioningRetries
+      ) {
+        throw error;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** retry));
+    }
+  }
 };
 
 const isSameFingerprint = (left: string, right: string): boolean => {
@@ -61,6 +103,7 @@ export class SalaryAccountService {
     user: SalaryAccountOwner,
     method: PaymentIdentityDocumentType,
     identifier: string,
+    requestId?: string,
   ): Promise<{ accounts: SalaryAccount[]; created: boolean }> {
     const latestVerification = await this.kycRepository.findLatestByUserId(
       user.id,
@@ -86,6 +129,7 @@ export class SalaryAccountService {
             method,
             identifier,
             supplementaryVerification,
+            requestId,
           );
         }
       }
@@ -121,6 +165,7 @@ export class SalaryAccountService {
       method,
       identifier,
       fingerprint,
+      requestId,
     );
   }
 
@@ -129,6 +174,7 @@ export class SalaryAccountService {
     method: PaymentIdentityDocumentType,
     identifier: string,
     verification: SalaryAccountIdentityVerification,
+    requestId?: string,
   ): Promise<{ accounts: SalaryAccount[]; created: boolean }> {
     const latestKyc = await this.kycRepository.findLatestByUserId(user.id);
     if (latestKyc?.status !== "VERIFIED") {
@@ -171,6 +217,7 @@ export class SalaryAccountService {
       method,
       identifier,
       fingerprint,
+      requestId,
     );
   }
 
@@ -179,28 +226,41 @@ export class SalaryAccountService {
     method: PaymentIdentityDocumentType,
     identifier: string,
     fingerprint: string,
+    requestId?: string,
   ): Promise<{ accounts: SalaryAccount[]; created: boolean }> {
     const existingAccounts = await this.salaryAccountRepository.findByUserId(
       user.id,
     );
-    if (existingAccounts.length > 0) {
+    if (
+      existingAccounts.some(
+        (account) =>
+          account.provisioningStatus === "ACTIVE" ||
+          account.provisioningStatus === "PENDING",
+      )
+    ) {
       return { accounts: existingAccounts, created: false };
     }
 
-    const providerReference = `salary-${user.id}-${fingerprint.slice(0, 12)}`;
-    const result = await this.paymentProvider.provisionVirtualAccount({
-      reference: providerReference,
-      idempotencyKey: `salary-provision-${fingerprint}`,
-      customer: {
-        email: user.email,
-        name: user.name,
-        externalId: user.id,
+    const retrySuffix =
+      existingAccounts.length > 0 ? `-${existingAccounts.length}` : "";
+    const requestSuffix = requestId ? `-${requestId}` : "";
+    const providerReference = `salary-${user.id}-${fingerprint.slice(0, 12)}${requestSuffix}${retrySuffix}`;
+    const result = await provisionVirtualAccountWithRetry(
+      this.paymentProvider,
+      {
+        reference: providerReference,
+        idempotencyKey: `salary-provision-${user.id}-${fingerprint}${requestSuffix}${retrySuffix}`,
+        customer: {
+          email: user.email,
+          name: user.name,
+          externalId: user.id,
+        },
+        identity: {
+          type: method,
+          number: identifier,
+        },
       },
-      identity: {
-        type: method,
-        number: identifier,
-      },
-    });
+    );
 
     if (result.accounts.length === 0) {
       throw new PaymentProviderError(

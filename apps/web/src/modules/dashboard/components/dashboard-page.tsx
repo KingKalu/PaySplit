@@ -26,6 +26,7 @@ import type { WalletCategory } from "../../wallets/api/wallets-api";
 import { useCreateSplitRuleMutation } from "../../split-rules/mutations/use-create-split-rule-mutation";
 import { useSplitRulesQuery } from "../../split-rules/queries/use-split-rules-query";
 import { useSalaryAccountsQuery } from "../../salary-accounts/queries/use-salary-accounts-query";
+import { getSalaryAccountProvisioningStatus } from "../../salary-accounts/api/salary-accounts-api";
 import { useTransactionsQuery } from "../../transactions/queries/use-transactions-query";
 import type { Transaction } from "../../transactions/api/transactions-api";
 import styles from "./dashboard-page.module.css";
@@ -235,19 +236,26 @@ export function DashboardPage() {
 
     if (rules.data.length > 0) return;
 
+    const inferredStep: SetupStep =
+      wallets.data.length && beneficiaries.data.length
+        ? "rules"
+        : wallets.data.length
+          ? "recipient"
+          : beneficiaries.data.length
+            ? "rules"
+            : profile.data.salaryEmployer && profile.data.monthlySalaryAmount
+              ? "wallet"
+              : "income";
     const storedStep = window.localStorage.getItem(setupStorageKey(userId));
-    if (storedStep && stepOrder.includes(storedStep as SetupStep)) {
-      setStep(storedStep as SetupStep);
-      return;
-    }
-
-    if (wallets.data.length && beneficiaries.data.length) {
-      setStep("rules");
-    } else if (wallets.data.length) {
-      setStep("recipient");
-    } else if (profile.data.salaryEmployer && profile.data.monthlySalaryAmount) {
-      setStep("wallet");
-    }
+    const resumableStep =
+      storedStep && stepOrder.includes(storedStep as SetupStep)
+        ? (storedStep as SetupStep)
+        : null;
+    setStep(
+      resumableStep && getStepIndex(resumableStep) > getStepIndex(inferredStep)
+        ? resumableStep
+        : inferredStep,
+    );
   }, [
     beneficiaries.data,
     currentUser.data?.id,
@@ -467,11 +475,23 @@ export function DashboardPage() {
   const setupComplete = (rules.data?.length ?? 0) > 0;
   const hasDraftRules = rules.data?.some((rule) => rule.status === "DRAFT");
   const isKycVerified = kyc.data?.status === "VERIFIED";
+  const salaryAccountProvisioningStatus = getSalaryAccountProvisioningStatus(
+    salaryAccounts.data,
+  );
   const stepIndex = getStepIndex(step);
-  const activeSalaryAccount =
-    salaryAccounts.data?.find(
-      (account) => account.provisioningStatus === "ACTIVE",
-    );
+  const hasActiveSalaryAccount = salaryAccountProvisioningStatus === "ACTIVE";
+  const activeSalaryAccount = salaryAccounts.data?.find(
+    (account) => account.provisioningStatus === "ACTIVE",
+  );
+  const hasVerifiedSalaryIdentity =
+    isKycVerified &&
+    (kyc.data?.method === "BVN" ||
+      kyc.data?.method === "NIN" ||
+      kyc.data?.salaryAccountIdentityVerification?.status === "VERIFIED");
+  const canRetrySalaryAccountProvisioning =
+    hasVerifiedSalaryIdentity && currentUser.data.emailVerified;
+  const isOnboardingComplete =
+    isKycVerified && hasActiveSalaryAccount && setupComplete;
   const walletBalance = wallets.data?.reduce(
     (total, wallet) => total + Number(wallet.balance),
     0,
@@ -498,8 +518,24 @@ export function DashboardPage() {
     totalAllocated > 0 ? (walletAllocations / totalAllocated) * 100 : 50;
   const greetingName = currentUser.data.name.trim().split(/\s+/)[0];
   const onboardingDoneCount =
-    1 + Number(isKycVerified) + Number(setupComplete);
-  const onboardingProgress = Math.ceil((onboardingDoneCount / 3) * 100);
+    1 +
+    Number(isKycVerified) +
+    Number(hasActiveSalaryAccount) +
+    Number(setupComplete);
+  const onboardingProgress = Math.ceil((onboardingDoneCount / 4) * 100);
+  const onboardingNextStep = !isKycVerified
+    ? kyc.data?.status === "PENDING"
+      ? "Your identity verification is pending. Check its status to continue."
+      : "Verify your account to unlock splitting and request a dedicated salary account."
+    : !hasActiveSalaryAccount
+      ? salaryAccountProvisioningStatus === "PENDING"
+        ? "Your salary account is being provisioned."
+        : !currentUser.data.emailVerified
+          ? "Verify your email before setting up a salary account."
+          : canRetrySalaryAccountProvisioning
+            ? "Salary account setup needs attention. Retry provisioning to continue."
+            : "Verify a BVN or NIN to set up your salary account."
+      : "Add your salary details and create your first split rule.";
   const greetingPeriod =
     new Date().getHours() < 12
       ? "Morning"
@@ -696,18 +732,14 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {!isKycVerified || !setupComplete ? (
+      {!isOnboardingComplete ? (
         <section className={styles.onboardingBanner}>
           <span className={styles.onboardingBannerIcon} aria-hidden="true">
             <Image src={assets.kycProfileIcon} alt="" width={18} height={18} />
           </span>
           <span className={styles.onboardingBannerText}>
             <strong>Complete Onboarding</strong>
-            <small>
-              {isKycVerified
-                ? "Add your salary source and set your first rule."
-                : "Verify your account to unlock splitting and get a dedicated account number."}
-            </small>
+            <small>{onboardingNextStep}</small>
           </span>
           <button
             className={styles.onboardingBannerButton}
@@ -740,9 +772,17 @@ export function DashboardPage() {
             </span>
           ) : (
             <small>
-              {salaryAccounts.data?.[0]?.provisioningStatus === "PENDING"
+              {salaryAccountProvisioningStatus === "PENDING"
                 ? "Salary account setup is pending"
-                : "A salary account has not been provisioned"}
+                : salaryAccountProvisioningStatus === "FAILED"
+                  ? "Salary account setup needs attention"
+                  : !currentUser.data.emailVerified
+                    ? "Verify your email before provisioning"
+                    : !hasVerifiedSalaryIdentity && isKycVerified
+                      ? "Verified BVN or NIN required"
+                      : canRetrySalaryAccountProvisioning
+                        ? "Salary account setup needs attention"
+                      : "A salary account has not been provisioned"}
             </small>
           )}
         </article>
@@ -1094,14 +1134,11 @@ export function DashboardPage() {
               Cancel
             </button>
           </div>
-          {setupComplete && isKycVerified ? (
+          {isOnboardingComplete ? (
             <p>You’re all caught up. New account updates will appear here.</p>
           ) : (
             <>
-              <p>
-                Welcome to PaySplit. Your next step is to complete onboarding and
-                set up your salary account.
-              </p>
+              <p>Welcome to PaySplit. {onboardingNextStep}</p>
               <button
                 className={styles.popoverLink}
                 onClick={() => {
@@ -1283,11 +1320,7 @@ export function DashboardPage() {
             <div className={styles.onboardingProgressHeading}>
               <div>
                 <strong>Complete your account setup</strong>
-                <p>
-                  {isKycVerified
-                    ? "Add your salary details and create your first split rule."
-                    : "Verify your account to upgrade to Tier 2 and unlock splitting."}
-                </p>
+                <p>{onboardingNextStep}</p>
               </div>
               <span>{onboardingProgress}%</span>
             </div>
@@ -1324,15 +1357,64 @@ export function DashboardPage() {
                     onClick={() => router.push("/kyc")}
                     type="button"
                   >
-                    {kyc.data?.status === "PENDING" ? "Continue" : "Start"}
+                    {kyc.data?.status === "PENDING"
+                      ? "Check status"
+                      : kyc.data?.status === "FAILED"
+                        ? "Retry"
+                        : "Start"}
                   </button>
                 )}
               </li>
               <li>
                 <span className={styles.onboardingStepIcon}>3</span>
                 <span>
-                  <strong>Setup Checklist</strong>
-                  <small>Add salary source and set your first rule</small>
+                  <strong>Salary Account</strong>
+                  <small>
+                    {salaryAccountProvisioningStatus === "PENDING"
+                      ? "Provisioning in progress"
+                      : salaryAccountProvisioningStatus === "FAILED"
+                        ? "Setup needs attention"
+                        : canRetrySalaryAccountProvisioning
+                          ? "Not provisioned; retry available"
+                        : !isKycVerified
+                          ? "Available after KYC"
+                          : !currentUser.data.emailVerified
+                            ? "Email verification required"
+                            : !hasVerifiedSalaryIdentity
+                              ? "BVN or NIN verification required"
+                              : "Dedicated account for salary"}
+                  </small>
+                </span>
+                {hasActiveSalaryAccount ? (
+                  <span className={styles.doneTag}>Done</span>
+                ) : salaryAccountProvisioningStatus === "PENDING" ? (
+                  <span className={styles.pendingTag}>Pending</span>
+                ) : canRetrySalaryAccountProvisioning ? (
+                  <button
+                    aria-label="Retry salary account provisioning"
+                    className={styles.startButton}
+                    onClick={() => router.push("/kyc")}
+                    type="button"
+                  >
+                    Retry
+                  </button>
+                ) : isKycVerified ? (
+                  <button
+                    className={styles.startButton}
+                    onClick={() => router.push("/kyc")}
+                    type="button"
+                  >
+                    Continue
+                  </button>
+                ) : (
+                  <span className={styles.upcomingTag}>After KYC</span>
+                )}
+              </li>
+              <li>
+                <span className={styles.onboardingStepIcon}>4</span>
+                <span>
+                  <strong>Create a split rule</strong>
+                  <small>Set how salary should be allocated</small>
                 </span>
                 {setupComplete ? (
                   <span className={styles.doneTag}>Done</span>

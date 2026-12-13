@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
 import { PaymentProviderError } from "../../../shared/domain/payment-provider.js";
@@ -47,6 +48,7 @@ export const provisionSalaryAccountController: RequestHandler = async (
       { id: user.id, email: user.email, name: user.name },
       method,
       identifier,
+      randomUUID(),
     );
     res.status(result.created ? 201 : 200).json({
       accounts: result.accounts.map((account) => ({

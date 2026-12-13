@@ -17,6 +17,11 @@ import {
 import { useKycStatusQuery } from "../queries/use-kyc-status-query";
 import { kycQueryKeys } from "../queries/kyc-query-keys";
 import { salaryAccountQueryKeys } from "../../salary-accounts/queries/salary-account-query-keys";
+import {
+  getSalaryAccountProvisioningStatus,
+  provisionSalaryAccount,
+} from "../../salary-accounts/api/salary-accounts-api";
+import { useSalaryAccountsQuery } from "../../salary-accounts/queries/use-salary-accounts-query";
 import type {
   IdentityDocumentType,
   KycStatus,
@@ -103,6 +108,19 @@ const statusFromVerification = (
   updatedAt: verification.updatedAt,
 });
 
+const getVerifiedSalaryIdentityMethod = (
+  status: KycStatus | undefined,
+): "BVN" | "NIN" | null => {
+  if (status?.status !== "VERIFIED") {
+    return null;
+  }
+  if (status.method === "BVN" || status.method === "NIN") {
+    return status.method;
+  }
+  const supplementary = status.salaryAccountIdentityVerification;
+  return supplementary?.status === "VERIFIED" ? supplementary.method : null;
+};
+
 export function KycPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -110,6 +128,7 @@ export function KycPage() {
   const hasSession = Boolean(currentUser.data);
   const profile = useProfileQuery(hasSession);
   const status = useKycStatusQuery(hasSession);
+  const salaryAccounts = useSalaryAccountsQuery(hasSession);
   const updateProfile = useUpdateProfileMutation();
 
   const [step, setStep] = useState<KycStep>("profile");
@@ -134,8 +153,22 @@ export function KycPage() {
     string | null
   >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isProvisioningSalaryAccount, setIsProvisioningSalaryAccount] =
+    useState(false);
   const [showAuth, setShowAuth] = useState(true);
-  const [showVerifiedResult, setShowVerifiedResult] = useState(true);
+  const [showVerifiedResult, setShowVerifiedResult] = useState(false);
+
+  useEffect(() => {
+    setStep("profile");
+    setIdentifier("");
+    setDocumentImage(null);
+    setSelfieImage(null);
+    setSalaryIdentityNumber("");
+    setSalaryIdentitySelfie(null);
+    setSalaryAccountProvisioningStatus("NOT_STARTED");
+    setSubmissionError(null);
+    setShowVerifiedResult(false);
+  }, [currentUser.data?.id]);
 
   useEffect(() => {
     if (profile.data) {
@@ -263,18 +296,18 @@ export function KycPage() {
       setSalaryAccountProvisioningStatus(
         submission.salaryAccountProvisioningStatus,
       );
-      if (
-        submission.salaryAccountProvisioningStatus === "ACTIVE" ||
-        submission.salaryAccountProvisioningStatus === "PENDING"
-      ) {
-        await queryClient.invalidateQueries({
+      queryClient.setQueryData<KycStatus>(kycQueryKeys.status, (current) => ({
+        ...(current ?? {}),
+        ...statusFromVerification(verification),
+      }));
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: kycQueryKeys.status,
+        }),
+        queryClient.invalidateQueries({
           queryKey: salaryAccountQueryKeys.list,
-        });
-      }
-      queryClient.setQueryData(
-        kycQueryKeys.status,
-        statusFromVerification(verification),
-      );
+        }),
+      ]);
       setIdentifier("");
       setDocumentImage(null);
       setSelfieImage(null);
@@ -297,7 +330,10 @@ export function KycPage() {
       setSubmissionError(error);
       setStep("identity");
 
-      const refreshedStatus = await status.refetch();
+      const [refreshedStatus] = await Promise.all([
+        status.refetch(),
+        salaryAccounts.refetch(),
+      ]);
       if (refreshedStatus.data?.status === "VERIFIED") {
         const accountIdentity =
           refreshedStatus.data.salaryAccountIdentityVerification;
@@ -342,14 +378,6 @@ export function KycPage() {
       setSalaryAccountProvisioningStatus(
         submission.salaryAccountProvisioningStatus,
       );
-      if (
-        submission.salaryAccountProvisioningStatus === "ACTIVE" ||
-        submission.salaryAccountProvisioningStatus === "PENDING"
-      ) {
-        await queryClient.invalidateQueries({
-          queryKey: salaryAccountQueryKeys.list,
-        });
-      }
       const verification = submission.verification;
       queryClient.setQueryData<KycStatus>(kycQueryKeys.status, (current) =>
         current
@@ -365,6 +393,14 @@ export function KycPage() {
             }
           : current,
       );
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: kycQueryKeys.status,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: salaryAccountQueryKeys.list,
+        }),
+      ]);
       setSalaryIdentityNumber("");
       setSalaryIdentitySelfie(null);
       setStep(
@@ -382,13 +418,51 @@ export function KycPage() {
       setSalaryIdentitySelfie(null);
       setSubmissionError(error);
       setStep("salary-identity");
+      await Promise.all([status.refetch(), salaryAccounts.refetch()]);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleRetrySalaryAccountProvisioning = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    const method = getVerifiedSalaryIdentityMethod(status.data);
+    if (!method || !/^\d{11}$/.test(salaryIdentityNumber)) {
+      setSubmissionError(
+        "Enter the 11-digit BVN or NIN that was verified for your account.",
+      );
+      return;
+    }
+
+    setIsProvisioningSalaryAccount(true);
+    setSubmissionError(null);
+    try {
+      const provisioningStatus = await provisionSalaryAccount({
+        method,
+        identifier: salaryIdentityNumber,
+      });
+      setSalaryAccountProvisioningStatus(provisioningStatus);
+      setSalaryIdentityNumber("");
+      await queryClient.invalidateQueries({
+        queryKey: salaryAccountQueryKeys.list,
+      });
+    } catch (error) {
+      setSalaryIdentityNumber("");
+      setSubmissionError(error);
+      await salaryAccounts.refetch();
+    } finally {
+      setIsProvisioningSalaryAccount(false);
+    }
+  };
+
   const handleRetryQueries = () => {
-    void Promise.all([profile.refetch(), status.refetch()]);
+    void Promise.all([
+      profile.refetch(),
+      status.refetch(),
+      salaryAccounts.refetch(),
+    ]);
   };
 
   if (currentUser.isPending) {
@@ -442,7 +516,7 @@ export function KycPage() {
     );
   }
 
-  if (profile.isPending || status.isPending) {
+  if (profile.isPending || status.isPending || salaryAccounts.isPending) {
     return (
       <KycShell>
         <LoadingPanel message="Loading your verification status..." />
@@ -466,6 +540,21 @@ export function KycPage() {
     );
   }
 
+  const effectiveSalaryAccountProvisioningStatus = salaryAccounts.isError
+    ? null
+    : salaryAccounts.data?.length
+      ? getSalaryAccountProvisioningStatus(salaryAccounts.data)
+      : salaryAccountProvisioningStatus;
+  const verifiedSalaryIdentityMethod = getVerifiedSalaryIdentityMethod(
+    status.data,
+  );
+  const canRetrySalaryAccountProvisioning =
+    status.data.status === "VERIFIED" &&
+    currentUser.data.emailVerified &&
+    verifiedSalaryIdentityMethod !== null &&
+    effectiveSalaryAccountProvisioningStatus !== null &&
+    effectiveSalaryAccountProvisioningStatus !== "ACTIVE" &&
+    effectiveSalaryAccountProvisioningStatus !== "PENDING";
   const activeStepIndex =
     step === "profile"
       ? 0
@@ -476,12 +565,11 @@ export function KycPage() {
           : step === "salary-identity" || step === "salary-pending"
             ? 3
             : step === "verified" &&
-                (status.data.method === "PASSPORT" ||
-                  status.data.method === "DRIVING_LICENSE") &&
-                status.data.salaryAccountIdentityVerification?.status ===
-                  "VERIFIED"
+                effectiveSalaryAccountProvisioningStatus === "ACTIVE"
               ? 4
-              : 3;
+              : step === "pending"
+                ? 1
+                : 3;
 
   return (
     <KycShell userName={currentUser.data.name}>
@@ -507,7 +595,8 @@ export function KycPage() {
           />
           <ol className={styles.stepsList}>
             {steps.map((item, index) => {
-              const isActive = index === Math.min(activeStepIndex, 2);
+              const isActive =
+                activeStepIndex < steps.length && index === activeStepIndex;
               const isComplete = index < activeStepIndex;
 
               return (
@@ -533,7 +622,10 @@ export function KycPage() {
           </p>
         </aside>
 
-        <section className={styles.formPanel} aria-busy={isSubmitting}>
+        <section
+          className={styles.formPanel}
+          aria-busy={isSubmitting || isProvisioningSalaryAccount}
+        >
           {step === "profile" && (
             <ProfileBasics
               country={country}
@@ -562,6 +654,7 @@ export function KycPage() {
               region={identityRegion}
               method={identityMethod}
               identifier={identifier}
+              sandboxTestIdentifiers={status.data.sandboxTestIdentifiers}
               documentImage={documentImage}
               formError={identityFormError}
               failureReason={
@@ -610,6 +703,7 @@ export function KycPage() {
             <SupplementaryIdentityDetails
               method={salaryIdentityMethod}
               identifier={salaryIdentityNumber}
+              sandboxTestIdentifiers={status.data.sandboxTestIdentifiers}
               selfieImage={salaryIdentitySelfie}
               failureReason={
                 status.data.salaryAccountIdentityVerification?.status ===
@@ -658,7 +752,81 @@ export function KycPage() {
                 ✓
               </span>
               <h2>Identity approved</h2>
-              <p>Your verification is complete.</p>
+              <p>Your identity verification is complete.</p>
+              {effectiveSalaryAccountProvisioningStatus === "ACTIVE" && (
+                <p>Your dedicated salary account is ready.</p>
+              )}
+              {effectiveSalaryAccountProvisioningStatus === "PENDING" && (
+                <p>Your salary account is still being provisioned.</p>
+              )}
+              {(effectiveSalaryAccountProvisioningStatus === "FAILED" ||
+                effectiveSalaryAccountProvisioningStatus === "NOT_STARTED") && (
+                <p>
+                  {effectiveSalaryAccountProvisioningStatus === "FAILED"
+                    ? "Salary account setup did not complete."
+                    : "A salary account has not been created yet."}
+                </p>
+              )}
+              {effectiveSalaryAccountProvisioningStatus === null && (
+                <p role="alert">
+                  We couldn’t load your salary account status.
+                  <button
+                    className={styles.inlineLink}
+                    onClick={() => void salaryAccounts.refetch()}
+                    type="button"
+                  >
+                    Try again
+                  </button>
+                </p>
+              )}
+              {canRetrySalaryAccountProvisioning && (
+                <form
+                  className={styles.form}
+                  onSubmit={(event) =>
+                    void handleRetrySalaryAccountProvisioning(event)
+                  }
+                >
+                  <label className={styles.field}>
+                    <span>Verified {verifiedSalaryIdentityMethod} number</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={11}
+                      pattern="[0-9]{11}"
+                      value={salaryIdentityNumber}
+                      onChange={(event) =>
+                        setSalaryIdentityNumber(
+                          event.target.value.replace(/\D/g, "").slice(0, 11),
+                        )
+                      }
+                      required
+                    />
+                    <small>
+                      Re-enter the same number used for your approved
+                      verification. We’ll retry account setup without repeating
+                      KYC.
+                    </small>
+                  </label>
+                  {Boolean(submissionError) && (
+                    <p className={styles.errorMessage} role="alert">
+                      {getAuthErrorMessage(
+                        submissionError,
+                        "We couldn’t set up your salary account. Please try again.",
+                      )}
+                    </p>
+                  )}
+                  <button
+                    className={styles.primaryButton}
+                    type="submit"
+                    disabled={isProvisioningSalaryAccount}
+                  >
+                    {isProvisioningSalaryAccount
+                      ? "Setting up account..."
+                      : "Retry salary account setup"}
+                  </button>
+                </form>
+              )}
             </div>
           )}
 
@@ -680,7 +848,9 @@ export function KycPage() {
         <VerifiedResult
           name={currentUser.data.name}
           method={status.data.method}
-          salaryAccountProvisioningStatus={salaryAccountProvisioningStatus}
+          salaryAccountProvisioningStatus={
+            effectiveSalaryAccountProvisioningStatus
+          }
           onCancel={() => setShowVerifiedResult(false)}
           onContinue={() => router.push("/dashboard")}
         />
@@ -892,6 +1062,7 @@ function IdentityDetails({
   region,
   method,
   identifier,
+  sandboxTestIdentifiers,
   documentImage,
   formError,
   failureReason,
@@ -907,6 +1078,7 @@ function IdentityDetails({
   region: IdentityRegion;
   method: IdentityDocumentType;
   identifier: string;
+  sandboxTestIdentifiers: KycStatus["sandboxTestIdentifiers"];
   documentImage: string | null;
   formError: string;
   failureReason: string | null;
@@ -1022,6 +1194,13 @@ function IdentityDetails({
                 Dial *565*0# on your registered mobile number to check BVN. Your
                 identifier is securely transmitted to the verification provider.
               </small>
+              {sandboxTestIdentifiers && (
+                <small className={styles.privacyHint} role="note">
+                  Dojah sandbox test IDs only: BVN {sandboxTestIdentifiers.BVN},
+                  NIN {sandboxTestIdentifiers.NIN}. Never use these for real
+                  verification.
+                </small>
+              )}
             </label>
           </>
         ) : (
@@ -1094,6 +1273,7 @@ function IdentityDetails({
 function SupplementaryIdentityDetails({
   method,
   identifier,
+  sandboxTestIdentifiers,
   selfieImage,
   failureReason,
   error,
@@ -1105,6 +1285,7 @@ function SupplementaryIdentityDetails({
 }: {
   method: "BVN" | "NIN";
   identifier: string;
+  sandboxTestIdentifiers: KycStatus["sandboxTestIdentifiers"];
   selfieImage: string | null;
   failureReason: string | null;
   error: unknown;
@@ -1167,6 +1348,13 @@ function SupplementaryIdentityDetails({
             Your identifier is sent securely to Dojah for verification and is
             not stored as plain text.
           </small>
+          {sandboxTestIdentifiers && (
+            <small className={styles.privacyHint} role="note">
+              Dojah sandbox test IDs only: BVN {sandboxTestIdentifiers.BVN}, NIN{" "}
+              {sandboxTestIdentifiers.NIN}. Never use these for real
+              verification.
+            </small>
+          )}
         </label>
         <div className={styles.field}>
           <span>Selfie verification</span>
@@ -1296,7 +1484,8 @@ function VerifiedResult({
 }: {
   name: string;
   method: IdentityDocumentType | null;
-  salaryAccountProvisioningStatus: KycSubmission["salaryAccountProvisioningStatus"];
+  salaryAccountProvisioningStatus:
+    KycSubmission["salaryAccountProvisioningStatus"] | null;
   onCancel: () => void;
   onContinue: () => void;
 }) {
@@ -1306,19 +1495,22 @@ function VerifiedResult({
       : method === "PASSPORT"
         ? "passport"
         : (method ?? "identity");
-  const accountMessage = {
-    NOT_STARTED:
-      "Check your dashboard for the latest salary account provisioning status.",
-    ACTIVE: "Your dedicated salary account is ready to receive salary.",
-    PENDING:
-      "Your salary account is being provisioned. Check your dashboard for updates.",
-    FAILED:
-      "Your identity is approved, but salary account setup could not be completed. Please contact support.",
-    BVN_NIN_REQUIRED:
-      "An additional BVN or NIN verification is required to set up your salary account.",
-    EMAIL_VERIFICATION_REQUIRED:
-      "Verify your email address before your salary account can be provisioned.",
-  }[salaryAccountProvisioningStatus];
+  const accountMessage =
+    salaryAccountProvisioningStatus === null
+      ? "We couldn’t load your salary account status. Check it again from the dashboard."
+      : {
+          NOT_STARTED:
+            "No salary account is available yet. You can retry setup from this page.",
+          ACTIVE: "Your dedicated salary account is ready to receive salary.",
+          PENDING:
+            "Your salary account is being provisioned. Check your dashboard for updates.",
+          FAILED:
+            "Your identity is approved, but salary account setup did not complete. You can retry it from this page.",
+          BVN_NIN_REQUIRED:
+            "An additional BVN or NIN verification is required to set up your salary account.",
+          EMAIL_VERIFICATION_REQUIRED:
+            "Verify your email address before your salary account can be provisioned.",
+        }[salaryAccountProvisioningStatus];
 
   return (
     <div

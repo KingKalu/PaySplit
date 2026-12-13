@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
+import { settings } from "../../../core/settings.js";
 import { IdentityVerificationProviderError } from "../../../shared/domain/identity-verification-provider.js";
 import { PaymentProviderError } from "../../../shared/domain/payment-provider.js";
 import { kycService } from "./dependencies.js";
@@ -209,6 +210,9 @@ export const getKycStatusController: RequestHandler = async (req, res) => {
           updatedAt: salaryAccountIdentityVerification.updatedAt,
         }
       : null;
+  const isDojahSandbox =
+    settings.kycProvider === "dojah" &&
+    /^https?:\/\/sandbox\.dojah\.io(?:\/|$)/i.test(settings.dojahBaseUrl);
 
   res.json({
     status: verification?.status ?? "NOT_SUBMITTED",
@@ -217,5 +221,8 @@ export const getKycStatusController: RequestHandler = async (req, res) => {
     verifiedAt: verification?.verifiedAt ?? null,
     updatedAt: verification?.updatedAt ?? null,
     salaryAccountIdentityVerification: publicSalaryAccountIdentityVerification,
+    sandboxTestIdentifiers: isDojahSandbox
+      ? { BVN: "22222222222", NIN: "70123456789" }
+      : null,
   });
 };
