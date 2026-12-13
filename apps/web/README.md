@@ -18,6 +18,9 @@ directory with `pnpm dev`.
   client-only state.
 - `src/modules/auth` contains cookie-session auth API calls, user/session query,
   and mutations for sign-in, sign-up, sign-out, and email verification.
+- `src/modules/kyc` contains the profile, identity-document, liveness, and KYC
+  status flows. Dojah supports Nigerian BVN/NIN and international passport or
+  driver’s-license verification.
 - `src/modules/landing` contains the public landing page and auth dialog entry
   points.
 - `src/config/assets.ts` is the central registry for replaceable public images;
@@ -28,6 +31,10 @@ directory with `pnpm dev`.
 
 Keep API data in React Query rather than copying it into Zustand. Use Zustand
 for transient interface state, such as navigation state.
+KYC identifiers, uploaded identity documents, and selfie data stay in component
+memory only and are sent directly to the API; they are not persisted in Zustand
+or browser storage. The API retains only a masked identifier and a keyed
+fingerprint after successful verification.
 
 The current-user query treats `401` as a signed-out session (`null`) and lets
 other API errors surface. Auth mutations expose their pending and error state

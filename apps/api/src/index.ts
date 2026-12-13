@@ -40,7 +40,7 @@ app.use(
   express.raw({ type: "application/json", limit: "1mb" }),
   hepaidWebhookRouter,
 );
-app.use("/api/v1/kyc", express.json({ limit: "8mb" }));
+app.use("/api/v1/kyc", express.json({ limit: "12mb" }));
 app.use(express.json());
 
 app.get("/", (_req, res) => {

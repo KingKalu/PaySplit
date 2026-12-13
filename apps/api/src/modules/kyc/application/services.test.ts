@@ -51,7 +51,11 @@ test("forwards the selfie for matching without persisting the image", async () =
 
   const service = new KycService(provider, repository, fingerprintSecret);
   const selfieImage = "base64-selfie";
-  await service.submitIdentity("user-id", "NIN", "12345678901", selfieImage);
+  await service.submitIdentity("user-id", {
+    method: "NIN",
+    identifier: "12345678901",
+    selfieImage,
+  });
 
   assert.equal(submittedInput?.selfieImage, selfieImage);
   assert.equal(createdInput?.identifierLast4, "8901");
@@ -87,7 +91,11 @@ test("stores a keyed fingerprint for verified KYC without storing the identifier
 
   const service = new KycService(provider, repository, fingerprintSecret);
   const identifier = "12345678901";
-  await service.submitIdentity("user-id", "NIN", identifier, "base64-selfie");
+  await service.submitIdentity("user-id", {
+    method: "NIN",
+    identifier,
+    selfieImage: "base64-selfie",
+  });
 
   assert.equal(
     createdInput?.identifierFingerprint,
@@ -97,6 +105,50 @@ test("stores a keyed fingerprint for verified KYC without storing the identifier
     createdInput?.identifierFingerprint?.includes(identifier),
     false,
   );
+});
+
+test("stores only a fingerprint for a verified international document", async () => {
+  let createdInput: Parameters<KycRepository["create"]>[0] | undefined;
+  const repository = {
+    async create(input: Parameters<KycRepository["create"]>[0]) {
+      createdInput = input;
+      return { ...createVerification(), ...input };
+    },
+    async findLatestByUserId() {
+      return createVerification();
+    },
+  } satisfies KycRepository;
+  const provider = {
+    name: "dojah",
+    async verifyIdentity() {
+      return {
+        status: "VERIFIED",
+        failureReason: null,
+        providerReference: "dojah-reference",
+        verifiedIdentifier: "P1234567",
+      };
+    },
+  } satisfies IIdentityVerificationProvider;
+
+  const service = new KycService(provider, repository, fingerprintSecret);
+  await service.submitIdentity("user-id", {
+    method: "PASSPORT",
+    documentImage: "base64-document",
+    selfieImage: "base64-selfie",
+  });
+
+  assert.equal(createdInput?.method, "PASSPORT");
+  assert.equal(createdInput?.identifierLast4, "4567");
+  assert.equal(
+    createdInput?.identifierFingerprint,
+    createKycIdentifierFingerprint(
+      "PASSPORT",
+      "P1234567",
+      fingerprintSecret,
+    ),
+  );
+  assert.equal("documentImage" in (createdInput ?? {}), false);
+  assert.equal("selfieImage" in (createdInput ?? {}), false);
 });
 
 test("returns the latest verification for status retrieval", async () => {

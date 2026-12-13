@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { HttpError } from "../../../core/http/error-handler.js";
-import type { IdentityDocumentType } from "../../../shared/domain/identity-verification-provider.js";
 import {
+  type PaymentIdentityDocumentType,
   PaymentProviderError,
   type PaymentProvider,
 } from "../../../shared/domain/payment-provider.js";
@@ -51,7 +51,7 @@ export class SalaryAccountService {
 
   async provisionForUser(
     user: SalaryAccountOwner,
-    method: IdentityDocumentType,
+    method: PaymentIdentityDocumentType,
     identifier: string,
   ): Promise<{ accounts: SalaryAccount[]; created: boolean }> {
     const latestVerification = await this.kycRepository.findLatestByUserId(

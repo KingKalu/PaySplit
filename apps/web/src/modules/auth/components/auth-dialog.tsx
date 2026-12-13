@@ -17,11 +17,16 @@ export type AuthDialogView = "sign-in" | "sign-up";
 type Props = {
   initialView: AuthDialogView;
   onClose: () => void;
+  onContinue?: () => void;
 };
 
 type InternalView = AuthDialogView | "verification" | "welcome";
 
-export function AuthDialog({ initialView, onClose }: Props) {
+export function AuthDialog({
+  initialView,
+  onClose,
+  onContinue,
+}: Props) {
   const [view, setView] = useState<InternalView>(initialView);
   const [verificationEmail, setVerificationEmail] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
@@ -90,7 +95,9 @@ export function AuthDialog({ initialView, onClose }: Props) {
             onSignIn={() => setView("sign-in")}
           />
         )}
-        {view === "welcome" && <WelcomeMessage onContinue={onClose} />}
+        {view === "welcome" && (
+          <WelcomeMessage onContinue={onContinue ?? onClose} />
+        )}
       </section>
     </div>
   );
@@ -442,7 +449,7 @@ function WelcomeMessage({ onContinue }: { onContinue: () => void }) {
         </article>
       </div>
       <button className={styles.primaryButton} onClick={onContinue}>
-        Continue to PaySplit
+        Continue to KYC
       </button>
     </div>
   );

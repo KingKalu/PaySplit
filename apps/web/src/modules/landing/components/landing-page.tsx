@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { assets } from "../../../config/assets";
 import { AuthDialog, type AuthDialogView } from "../../auth/components/auth-dialog";
@@ -9,6 +11,7 @@ import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import styles from "../../../../app/page.module.css";
 
 export function LandingPage() {
+  const router = useRouter();
   const [authView, setAuthView] = useState<AuthDialogView | null>(null);
   const { data: user } = useCurrentUserQuery();
   const signOut = useSignOutMutation();
@@ -40,6 +43,9 @@ export function LandingPage() {
               <span className={styles.userGreeting}>
                 Hi, {user.name.trim().split(/\s+/)[0]}
               </span>
+              <Link className={styles.loginButton} href="/kyc">
+                Complete KYC
+              </Link>
               <button
                 type="button"
                 className={styles.loginButton}
@@ -134,7 +140,11 @@ export function LandingPage() {
       </div>
 
       {authView && (
-        <AuthDialog initialView={authView} onClose={closeDialog} />
+        <AuthDialog
+          initialView={authView}
+          onClose={closeDialog}
+          onContinue={() => router.push("/kyc")}
+        />
       )}
     </main>
   );

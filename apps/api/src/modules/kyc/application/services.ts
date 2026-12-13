@@ -1,6 +1,6 @@
 import type {
   IIdentityVerificationProvider,
-  IdentityDocumentType,
+  IdentityVerificationInput,
 } from "../../../shared/domain/identity-verification-provider.js";
 import { createKycIdentifierFingerprint } from "../../../shared/infrastructure/kyc-identifier-fingerprint.js";
 import type { KycRepository, KycVerification } from "../domain/interfaces.js";
@@ -14,31 +14,31 @@ export class KycService {
 
   async submitIdentity(
     userId: string,
-    method: IdentityDocumentType,
-    identifier: string,
-    selfieImage: string,
+    input: IdentityVerificationInput,
   ): Promise<KycVerification> {
-    const identifierFingerprint = createKycIdentifierFingerprint(
-      method,
-      identifier,
-      this.identifierFingerprintSecret,
-    );
-    const result = await this.provider.verifyIdentity({
-      method,
-      identifier,
-      selfieImage,
-    });
+    const result = await this.provider.verifyIdentity(input);
+    const identifier =
+      "identifier" in input
+        ? input.identifier
+        : result.verifiedIdentifier ?? null;
+    const identifierFingerprint =
+      result.status === "VERIFIED" && identifier
+        ? createKycIdentifierFingerprint(
+            input.method,
+            identifier,
+            this.identifierFingerprintSecret,
+          )
+        : null;
 
     return this.repository.create({
       userId,
-      method,
+      method: input.method,
       status: result.status,
       failureReason: result.failureReason,
       provider: this.provider.name,
       providerReference: result.providerReference,
-      identifierLast4: identifier.slice(-4),
-      identifierFingerprint:
-        result.status === "VERIFIED" ? identifierFingerprint : null,
+      identifierLast4: identifier?.slice(-4) ?? null,
+      identifierFingerprint,
       verifiedAt: result.status === "VERIFIED" ? new Date() : null,
     });
   }

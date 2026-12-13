@@ -76,6 +76,109 @@ const getProviderReference = (
   return response.headers.get("x-request-id");
 };
 
+const stripImageDataUrl = (image: string): string =>
+  image.replace(/^data:image\/(?:jpeg|png|webp);base64,/i, "");
+
+const requestDojah = async ({
+  appId,
+  secretKey,
+  baseUrl,
+  path,
+  body,
+}: {
+  appId: string;
+  secretKey: string;
+  baseUrl: string;
+  path: string;
+  body: Record<string, unknown>;
+}): Promise<{ response: Response; payload: unknown }> => {
+  const url = new URL(path, baseUrl);
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: secretKey,
+        AppId: appId,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (error) {
+    throw new IdentityVerificationProviderError(getFetchFailureReason(error));
+  }
+
+  try {
+    return { response, payload: await response.json() };
+  } catch {
+    if (response.ok) {
+      throw new IdentityVerificationProviderError(
+        "Dojah returned an invalid response",
+      );
+    }
+    return { response, payload: null };
+  }
+};
+
+const throwForProviderError = (
+  response: Response,
+  payload: unknown,
+  sensitiveValues: string[],
+): void => {
+  if (response.ok) {
+    return;
+  }
+
+  const detail = getProviderErrorDetail(payload);
+  const safeDetail = detail
+    ? sanitizeProviderErrorDetail(detail, sensitiveValues)
+    : null;
+  const requestId = response.headers
+    .get("x-request-id")
+    ?.replace(/[^A-Za-z0-9._-]/g, "")
+    .slice(0, 100);
+
+  throw new IdentityVerificationProviderError(
+    [
+      `Dojah identity verification returned HTTP ${response.status}`,
+      safeDetail && `provider message: ${safeDetail}`,
+      requestId && `request ID: ${requestId}`,
+    ]
+      .filter(Boolean)
+      .join("; "),
+  );
+};
+
+const getEntity = (payload: unknown): Record<string, unknown> | null =>
+  isRecord(payload) && isRecord(payload.entity) ? payload.entity : null;
+
+const getDocumentIdentifier = (entity: Record<string, unknown>): string | null => {
+  if (!Array.isArray(entity.text_data)) {
+    return null;
+  }
+
+  const identifier = entity.text_data.find(
+    (field) =>
+      isRecord(field) &&
+      [
+        "document_number",
+        "passport_number",
+        "license_number",
+        "driver_license_number",
+        "id_number",
+      ].includes(String(field.field_key)) &&
+      field.status === 1 &&
+      typeof field.value === "string",
+  );
+
+  return isRecord(identifier) && typeof identifier.value === "string"
+    ? identifier.value
+    : null;
+};
+
 export class DojahIdentityVerificationProvider implements IIdentityVerificationProvider {
   readonly name = "dojah";
   private readonly appId: string;
@@ -101,38 +204,68 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
   async verifyIdentity(
     input: IdentityVerificationInput,
   ): Promise<IdentityVerificationResult> {
-    const path =
-      input.method === "BVN"
-        ? "/api/v1/kyc/bvn/verify"
-        : "/api/v1/kyc/nin/verify";
-    const url = new URL(path, this.baseUrl);
-    const selfieImage = input.selfieImage.replace(
-      /^data:image\/(?:jpeg|png|webp);base64,/i,
-      "",
-    );
-
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        method: "POST",
-        headers: {
-          Authorization: this.secretKey,
-          AppId: this.appId,
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          [input.method.toLowerCase()]: input.identifier,
-          selfie_image: selfieImage,
-        }),
-        signal: AbortSignal.timeout(30_000),
-      });
-    } catch (error) {
-      throw new IdentityVerificationProviderError(getFetchFailureReason(error));
+    if ("identifier" in input) {
+      return this.verifyNigerianIdentity(input);
     }
 
-    const providerReference = response.headers.get("x-request-id");
-    if (response.status === 404) {
+    return this.verifyInternationalDocument(input);
+  }
+
+  private async checkLiveness(selfieImage: string): Promise<boolean> {
+    const image = stripImageDataUrl(selfieImage);
+    const { response, payload } = await requestDojah({
+      appId: this.appId,
+      secretKey: this.secretKey,
+      baseUrl: this.baseUrl,
+      path: "/api/v1/ml/liveness",
+      body: { image },
+    });
+    throwForProviderError(response, payload, [selfieImage, image]);
+
+    const liveness = getEntity(payload)?.liveness;
+    if (!isRecord(liveness) || typeof liveness.liveness_check !== "boolean") {
+      throw new IdentityVerificationProviderError(
+        "Dojah returned an invalid liveness response",
+      );
+    }
+
+    return liveness.liveness_check;
+  }
+
+  private async verifyNigerianIdentity(
+    input: Extract<IdentityVerificationInput, { identifier: string }>,
+  ): Promise<IdentityVerificationResult> {
+    const livenessPassed = await this.checkLiveness(input.selfieImage);
+    if (!livenessPassed) {
+      return {
+        status: "FAILED",
+        failureReason: "The selfie liveness check did not pass.",
+        providerReference: null,
+      };
+    }
+
+    const image = stripImageDataUrl(input.selfieImage);
+    const { response, payload } = await requestDojah({
+      appId: this.appId,
+      secretKey: this.secretKey,
+      baseUrl: this.baseUrl,
+      path: `/api/v1/kyc/${input.method.toLowerCase()}/verify`,
+      body: {
+        [input.method.toLowerCase()]: input.identifier,
+        selfie_image: image,
+      },
+    });
+    const providerReference = getProviderReference(payload, response);
+    const notFoundDetail = getProviderErrorDetail(payload);
+
+    if (
+      response.status === 404 ||
+      (response.status === 400 &&
+        notFoundDetail
+          ?.trim()
+          .replace(/[.!?]+$/, "")
+          .toLowerCase() === `${input.method.toLowerCase()} not found`)
+    ) {
       return {
         status: "FAILED",
         failureReason: `No matching ${input.method} record was found.`,
@@ -140,79 +273,22 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
       };
     }
 
-    if (!response.ok) {
-      let errorPayload: unknown;
-      try {
-        errorPayload = await response.json();
-      } catch {
-        errorPayload = null;
-      }
+    throwForProviderError(response, payload, [
+      input.identifier,
+      input.selfieImage,
+      image,
+      this.appId,
+      this.secretKey,
+    ]);
 
-      const detail = getProviderErrorDetail(errorPayload);
-      if (
-        response.status === 400 &&
-        detail
-          ?.trim()
-          .replace(/[.!?]+$/, "")
-          .toLowerCase() === `${input.method.toLowerCase()} not found`
-      ) {
-        return {
-          status: "FAILED",
-          failureReason: `No matching ${input.method} record was found.`,
-          providerReference,
-        };
-      }
-
-      const safeDetail = detail
-        ? sanitizeProviderErrorDetail(detail, [
-            input.identifier,
-            input.selfieImage,
-            selfieImage,
-            this.appId,
-            this.secretKey,
-          ])
-        : null;
-      const requestId = response.headers
-        .get("x-request-id")
-        ?.replace(/[^A-Za-z0-9._-]/g, "")
-        .slice(0, 100);
-
-      throw new IdentityVerificationProviderError(
-        [
-          `Dojah identity verification returned HTTP ${response.status}`,
-          safeDetail && `provider message: ${safeDetail}`,
-          requestId && `request ID: ${requestId}`,
-        ]
-          .filter(Boolean)
-          .join("; "),
-      );
-    }
-
-    let payload: unknown;
-    try {
-      payload = await response.json();
-    } catch {
-      throw new IdentityVerificationProviderError(
-        "Dojah returned an invalid response",
-      );
-    }
-
-    if (!isRecord(payload)) {
-      return {
-        status: "FAILED",
-        failureReason: "The provider returned an invalid identity response.",
-        providerReference,
-      };
-    }
-
-    if (typeof payload.verification_status === "string") {
+    if (isRecord(payload) && typeof payload.verification_status === "string") {
       switch (payload.verification_status.trim().toLowerCase()) {
         case "ongoing":
         case "pending":
           return {
             status: "PENDING",
             failureReason: null,
-            providerReference: getProviderReference(payload, response),
+            providerReference,
           };
         case "failed":
         case "abandoned":
@@ -220,20 +296,21 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
             status: "FAILED",
             failureReason:
               "The provider reported that identity verification failed.",
-            providerReference: getProviderReference(payload, response),
+            providerReference,
           };
       }
     }
 
-    if (!isRecord(payload.entity)) {
+    const entity = getEntity(payload);
+    if (!entity) {
       return {
         status: "FAILED",
-        failureReason: "The provider did not return identity data.",
-        providerReference: getProviderReference(payload, response),
+        failureReason: "The provider returned an invalid identity response.",
+        providerReference,
       };
     }
 
-    const selfieVerification = payload.entity.selfie_verification;
+    const selfieVerification = entity.selfie_verification;
     if (
       !isRecord(selfieVerification) ||
       typeof selfieVerification.match !== "boolean"
@@ -241,7 +318,7 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
       return {
         status: "FAILED",
         failureReason: "The provider did not return a selfie-match result.",
-        providerReference: getProviderReference(payload, response),
+        providerReference,
       };
     }
 
@@ -250,7 +327,128 @@ export class DojahIdentityVerificationProvider implements IIdentityVerificationP
       failureReason: selfieVerification.match
         ? null
         : `The selfie did not match the ${input.method} identity photo.`,
-      providerReference: getProviderReference(payload, response),
+      providerReference,
+    };
+  }
+
+  private async verifyInternationalDocument(
+    input: Extract<IdentityVerificationInput, { documentImage: string }>,
+  ): Promise<IdentityVerificationResult> {
+    const documentImage = stripImageDataUrl(input.documentImage);
+    const selfieImage = stripImageDataUrl(input.selfieImage);
+    const sensitiveValues = [
+      input.documentImage,
+      documentImage,
+      input.selfieImage,
+      selfieImage,
+      this.appId,
+      this.secretKey,
+    ];
+    const analysis = await requestDojah({
+      appId: this.appId,
+      secretKey: this.secretKey,
+      baseUrl: this.baseUrl,
+      path: "/api/v1/document/analysis",
+      body: {
+        input_type: "base64",
+        imagefrontside: documentImage,
+        document_type:
+          input.method === "PASSPORT" ? "PASSPORT" : "DRIVING_LICENSE",
+      },
+    });
+
+    if ([400, 404, 422].includes(analysis.response.status)) {
+      return {
+        status: "FAILED",
+        failureReason: "The uploaded identity document could not be verified.",
+        providerReference: getProviderReference(
+          analysis.payload,
+          analysis.response,
+        ),
+      };
+    }
+    throwForProviderError(
+      analysis.response,
+      analysis.payload,
+      sensitiveValues,
+    );
+
+    const entity = getEntity(analysis.payload);
+    const status = entity?.status;
+    const detectedType = entity?.document_type;
+    if (!entity || !isRecord(status) || !isRecord(detectedType)) {
+      throw new IdentityVerificationProviderError(
+        "Dojah returned an invalid document analysis response",
+      );
+    }
+
+    const documentName =
+      typeof detectedType.document_name === "string"
+        ? detectedType.document_name.toLowerCase()
+        : "";
+    const expectedType =
+      input.method === "PASSPORT"
+        ? documentName.includes("passport")
+        : /\b(?:driving|driver(?:['’]?s)?) licen[cs]e\b/.test(documentName);
+    if (
+      status.overall_status !== 1 ||
+      status.document_type !== "Yes" ||
+      !expectedType
+    ) {
+      return {
+        status: "FAILED",
+        failureReason:
+          "The uploaded document is invalid or does not match the selected type.",
+        providerReference: getProviderReference(
+          analysis.payload,
+          analysis.response,
+        ),
+      };
+    }
+
+    if (!(await this.checkLiveness(input.selfieImage))) {
+      return {
+        status: "FAILED",
+        failureReason: "The selfie liveness check did not pass.",
+        providerReference: getProviderReference(
+          analysis.payload,
+          analysis.response,
+        ),
+      };
+    }
+
+    const comparison = await requestDojah({
+      appId: this.appId,
+      secretKey: this.secretKey,
+      baseUrl: this.baseUrl,
+      path: "/api/v1/face/compare/document",
+      body: {
+        face: { image: selfieImage, image_type: "base64" },
+        document: { image: documentImage, image_type: "base64" },
+      },
+    });
+    throwForProviderError(
+      comparison.response,
+      comparison.payload,
+      sensitiveValues,
+    );
+
+    const faceResult = getEntity(comparison.payload)?.selfie;
+    if (!isRecord(faceResult) || typeof faceResult.match !== "boolean") {
+      throw new IdentityVerificationProviderError(
+        "Dojah returned an invalid document face-match response",
+      );
+    }
+
+    return {
+      status: faceResult.match ? "VERIFIED" : "FAILED",
+      failureReason: faceResult.match
+        ? null
+        : "The selfie did not match the photo on the uploaded document.",
+      providerReference:
+        getProviderReference(comparison.payload, comparison.response) ??
+        getProviderReference(analysis.payload, analysis.response),
+      verifiedIdentifier: getDocumentIdentifier(entity),
     };
   }
 }

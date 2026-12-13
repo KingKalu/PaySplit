@@ -1,0 +1,2 @@
+ALTER TYPE "IdentityDocumentType" ADD VALUE 'PASSPORT';
+ALTER TYPE "IdentityDocumentType" ADD VALUE 'DRIVING_LICENSE';
