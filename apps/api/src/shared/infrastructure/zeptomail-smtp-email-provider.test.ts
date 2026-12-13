@@ -5,8 +5,8 @@ import { ZeptoMailSmtpEmailProvider } from "./zeptomail-smtp-email-provider.js";
 
 const message: EmailMessage = {
   to: "user@example.com",
-  subject: "Verify your PaySplit email",
-  text: "Open the verification link.",
+  subject: "Your PaySplit verification code",
+  text: "Your verification code is 123456.",
 };
 
 test("sends through ZeptoMail using authenticated SSL on port 465", async () => {

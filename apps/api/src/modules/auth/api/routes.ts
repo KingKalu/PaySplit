@@ -25,7 +25,7 @@ authRouter.post(
   resendVerificationRateLimit,
   resendVerificationController,
 );
-authRouter.get("/verify-email", verifyEmailController);
+authRouter.post("/verify-email", verifyEmailController);
 authRouter.get(
   "/me",
   authenticate(authProvider),

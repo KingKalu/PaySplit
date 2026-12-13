@@ -9,5 +9,5 @@ export interface IAuthProvider {
 
   sendVerificationEmail(email: string, callbackURL?: string): Promise<Response>;
 
-  verifyEmail(token: string, callbackURL?: string): Promise<Response>;
+  verifyEmail(email: string, otp: string): Promise<Response>;
 }

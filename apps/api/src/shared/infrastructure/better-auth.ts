@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { emailOTP } from "better-auth/plugins";
 import { prisma } from "../../core/prisma.js";
 import { settings } from "../../core/settings.js";
 import type { IEmailProvider } from "../domain/email-provider.js";
@@ -34,25 +35,30 @@ const createBetterAuth = (
 
     emailVerification: {
       sendOnSignUp: true,
-      sendVerificationEmail: async ({ user, url }) => {
-        const generatedUrl = new URL(url, baseURL);
-        const verificationUrl = new URL("/api/v1/auth/verify-email", baseURL);
-        verificationUrl.search = generatedUrl.search;
-
-        await emailProvider.send({
-          to: user.email,
-          subject: "Verify your PaySplit email",
-          text: [
-            `Hello ${user.name},`,
-            "",
-            "Verify your email address by opening this link:",
-            verificationUrl.toString(),
-            "",
-            "If you did not create this account, you can ignore this email.",
-          ].join("\n"),
-        });
-      },
     },
+
+    plugins: [
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 300,
+        allowedAttempts: 5,
+        storeOTP: "hashed",
+        overrideDefaultEmailVerification: true,
+        rateLimit: { window: 60, max: 3 },
+        async sendVerificationOTP({ email, otp }) {
+          await emailProvider.send({
+            to: email,
+            subject: "Your PaySplit verification code",
+            text: [
+              `Your PaySplit verification code is: ${otp}`,
+              "",
+              "Enter this code in PaySplit to verify your email address.",
+              "This code expires in 5 minutes. If you did not create this account, you can ignore this email.",
+            ].join("\n"),
+          });
+        },
+      }),
+    ],
 
     user: {
       additionalFields: {
@@ -70,6 +76,10 @@ const createBetterAuth = (
     }),
 
     advanced: {
+      defaultCookieAttributes:
+        new URL(baseURL).protocol === "https:"
+          ? { sameSite: "none", secure: true }
+          : { sameSite: "lax" },
       database: {
         generateId: "uuid",
       },
@@ -141,9 +151,9 @@ export class BetterAuthProvider implements IAuthProvider {
     });
   }
 
-  verifyEmail(token: string, callbackURL?: string): Promise<Response> {
-    return this.auth.api.verifyEmail({
-      query: { token, callbackURL: resolveCallbackURL(callbackURL) },
+  verifyEmail(email: string, otp: string): Promise<Response> {
+    return this.auth.api.verifyEmailOTP({
+      body: { email, otp },
       asResponse: true,
     });
   }
