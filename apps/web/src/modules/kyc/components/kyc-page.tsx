@@ -134,6 +134,7 @@ export function KycPage() {
   >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAuth, setShowAuth] = useState(true);
+  const [showVerifiedResult, setShowVerifiedResult] = useState(true);
 
   useEffect(() => {
     if (profile.data) {
@@ -277,6 +278,9 @@ export function KycPage() {
             ? "pending"
             : "identity",
       );
+      if (verification.status === "VERIFIED") {
+        setShowVerifiedResult(true);
+      }
     } catch (error) {
       setIdentifier("");
       setDocumentImage(null);
@@ -353,6 +357,9 @@ export function KycPage() {
             ? "salary-pending"
             : "salary-identity",
       );
+      if (verification.status === "VERIFIED") {
+        setShowVerifiedResult(true);
+      }
     } catch (error) {
       setSalaryIdentityNumber("");
       setSalaryIdentitySelfie(null);
@@ -652,11 +659,12 @@ export function KycPage() {
           )}
         </section>
       </div>
-      {step === "verified" && (
+      {step === "verified" && showVerifiedResult && (
         <VerifiedResult
           name={currentUser.data.name}
           method={status.data.method}
           salaryAccountProvisioningStatus={salaryAccountProvisioningStatus}
+          onCancel={() => setShowVerifiedResult(false)}
           onContinue={() => router.push("/dashboard")}
         />
       )}
@@ -1266,11 +1274,13 @@ function VerifiedResult({
   name,
   method,
   salaryAccountProvisioningStatus,
+  onCancel,
   onContinue,
 }: {
   name: string;
   method: IdentityDocumentType | null;
   salaryAccountProvisioningStatus: KycSubmission["salaryAccountProvisioningStatus"];
+  onCancel: () => void;
   onContinue: () => void;
 }) {
   const documentName =
@@ -1294,9 +1304,14 @@ function VerifiedResult({
   }[salaryAccountProvisioningStatus];
 
   return (
-    <div className={styles.successOverlay}>
+    <div
+      className={styles.successOverlay}
+      onClick={onCancel}
+      role="presentation"
+    >
       <section
         className={styles.successModal}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="kyc-success-title"
@@ -1312,6 +1327,13 @@ function VerifiedResult({
         </p>
         <p>{accountMessage}</p>
         <div className={styles.successModalFooter}>
+          <button
+            className={styles.secondaryButton}
+            onClick={onCancel}
+            type="button"
+          >
+            Cancel
+          </button>
           <button className={styles.primaryButton} onClick={onContinue}>
             Continue to Setup Checklist
           </button>

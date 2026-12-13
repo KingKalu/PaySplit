@@ -1086,8 +1086,12 @@ export function DashboardPage() {
         >
           <div className={styles.popoverHeading}>
             <strong>Notification</strong>
-            <button onClick={() => setShowNotifications(false)} type="button">
-              ×
+            <button
+              className={styles.popoverCancelButton}
+              onClick={() => setShowNotifications(false)}
+              type="button"
+            >
+              Cancel
             </button>
           </div>
           {setupComplete && isKycVerified ? (
@@ -1182,6 +1186,13 @@ export function DashboardPage() {
             <div className={styles.profilePopoverActions}>
               <button
                 className={styles.secondaryButton}
+                onClick={() => setShowProfile(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className={styles.secondaryButton}
                 onClick={() => {
                   setShowProfile(false);
                   setShowSignOut(true);
@@ -1206,11 +1217,20 @@ export function DashboardPage() {
       )}
 
       {showSignOut && (
-        <div className={styles.popoverBackdrop} role="presentation">
+        <div
+          className={styles.popoverBackdrop}
+          onClick={() => {
+            if (!signOut.isPending) {
+              setShowSignOut(false);
+            }
+          }}
+          role="presentation"
+        >
           <section
             aria-labelledby="signout-title"
             aria-modal="true"
             className={styles.signOutDialog}
+            onClick={(event) => event.stopPropagation()}
             role="alertdialog"
           >
             <h2 id="signout-title">Sign out of PaySplit?</h2>
@@ -1252,8 +1272,12 @@ export function DashboardPage() {
           >
             <div className={styles.popoverHeading}>
               <strong>Complete Onboarding</strong>
-              <button onClick={() => setShowOnboarding(false)} type="button">
-                ×
+              <button
+                className={styles.popoverCancelButton}
+                onClick={() => setShowOnboarding(false)}
+                type="button"
+              >
+                Cancel
               </button>
             </div>
             <div className={styles.onboardingProgressHeading}>
@@ -1331,13 +1355,25 @@ export function DashboardPage() {
         </div>
       )}
       {showSetup && isKycVerified && (
-        <div className={styles.backdrop}>
+        <div
+          className={styles.backdrop}
+          onClick={() => setShowSetup(false)}
+          role="presentation"
+        >
           <section
             className={styles.dialog}
+            onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="setup-title"
           >
+            <button
+              className={styles.cancelSetupButton}
+              onClick={() => setShowSetup(false)}
+              type="button"
+            >
+              Cancel
+            </button>
             <header className={styles.dialogHeader}>
               <h2 id="setup-title">Configure your Salary Partitions</h2>
               <p>Complete 5 steps to activate automated payroll distribution.</p>

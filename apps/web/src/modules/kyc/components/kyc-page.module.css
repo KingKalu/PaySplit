@@ -1047,12 +1047,15 @@
 }
 
 .successModalFooter {
+  display: grid;
+  gap: 8px;
   width: 100%;
   padding: 14px 18px 17px;
   border-top: 1px solid #e8ebee;
 }
 
-.successModalFooter .primaryButton {
+.successModalFooter .primaryButton,
+.successModalFooter .secondaryButton {
   width: 100%;
   min-height: 46px;
   font-size: 12px;

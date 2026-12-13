@@ -14,6 +14,7 @@ export const settings = {
   betterAuthSecret: process.env.BETTER_AUTH_SECRET,
   emailProvider: process.env.EMAIL_PROVIDER ?? "resend",
   resendApiKey: process.env.RESEND_API_KEY,
+  brevoApiKey: process.env.BREVO_API_KEY,
   emailFrom: process.env.EMAIL_FROM,
   smtpHost: process.env.SMTP_HOST ?? "smtp.zeptomail.com",
   smtpPort: Number(process.env.SMTP_PORT ?? 465),

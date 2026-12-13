@@ -8,10 +8,12 @@
     "build": "prisma generate && tsc",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:reset": "prisma migrate reset",
     "db:deploy": "prisma migrate deploy",
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "@getbrevo/brevo": "^6.2.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@types/express": "^5.0.6",
