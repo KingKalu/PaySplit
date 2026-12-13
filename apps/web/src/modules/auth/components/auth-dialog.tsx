@@ -114,6 +114,15 @@ export function AuthDialog({
         {view === "welcome" && (
           <WelcomeMessage onContinue={onContinue ?? onClose} />
         )}
+        <div className={styles.dialogActions}>
+          <button
+            className={styles.cancelButton}
+            onClick={onClose}
+            type="button"
+          >
+            Cancel
+          </button>
+        </div>
       </section>
     </div>
   );

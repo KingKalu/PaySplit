@@ -23,6 +23,14 @@ test("creates the configured email provider", () => {
   assert.equal(created, true);
 });
 
+test("creates Brevo when selected", () => {
+  const providers: EmailProviderFactories = {
+    brevo: () => provider,
+  };
+
+  assert.equal(createEmailProvider(providers, "brevo"), provider);
+});
+
 test("rejects an unsupported email provider", () => {
   assert.throws(
     () => createEmailProvider({}, "unknown"),
