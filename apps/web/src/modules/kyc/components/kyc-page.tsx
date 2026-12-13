@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { assets } from "../../../config/assets";
+import { ModalCloseButton } from "../../../components/modal-close-button";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { getAuthErrorMessage } from "../../auth/utils/get-auth-error-message";
 import { AuthDialog } from "../../auth/components/auth-dialog";
@@ -1526,6 +1527,10 @@ function VerifiedResult({
         aria-labelledby="kyc-success-title"
         aria-describedby="kyc-success-description"
       >
+        <ModalCloseButton
+          ariaLabel="Close verification confirmation"
+          onClose={onCancel}
+        />
         <div className={styles.successArtwork}>
           <Image src={assets.kycSuccessIcon} alt="" width={116} height={116} />
         </div>
@@ -1536,13 +1541,6 @@ function VerifiedResult({
         </p>
         <p>{accountMessage}</p>
         <div className={styles.successModalFooter}>
-          <button
-            className={styles.secondaryButton}
-            onClick={onCancel}
-            type="button"
-          >
-            Cancel
-          </button>
           <button className={styles.primaryButton} onClick={onContinue}>
             Continue to Setup Checklist
           </button>

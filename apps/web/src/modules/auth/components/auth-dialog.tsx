@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { assets } from "../../../config/assets";
+import { ModalCloseButton } from "../../../components/modal-close-button";
 import {
   useResendVerificationEmailMutation,
   useSignInMutation,
@@ -79,14 +80,7 @@ export function AuthDialog({
         aria-modal="true"
         aria-labelledby="auth-dialog-title"
       >
-        <button
-          className={styles.closeButton}
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-        >
-          ×
-        </button>
+        <ModalCloseButton ariaLabel="Close dialog" onClose={onClose} />
 
         {view === "sign-in" && (
           <SignInForm
@@ -123,15 +117,6 @@ export function AuthDialog({
         {view === "welcome" && (
           <WelcomeMessage onContinue={onContinue ?? onClose} />
         )}
-        <div className={styles.dialogActions}>
-          <button
-            className={styles.cancelButton}
-            onClick={onClose}
-            type="button"
-          >
-            Cancel
-          </button>
-        </div>
       </section>
     </div>
   );

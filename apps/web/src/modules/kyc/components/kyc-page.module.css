@@ -1008,6 +1008,7 @@
 }
 
 .successModal {
+  position: relative;
   display: grid;
   width: min(335px, 100%);
   justify-items: center;
