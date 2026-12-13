@@ -28,6 +28,8 @@ const createBetterAuth = (
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
+      minPasswordLength: 12,
+      maxPasswordLength: 128,
     },
 
     emailVerification: {

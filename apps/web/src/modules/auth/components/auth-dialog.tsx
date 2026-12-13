@@ -23,6 +23,14 @@ type Props = {
 
 type InternalView = AuthDialogView | "verification" | "welcome";
 
+const isStrongPassword = (password: string): boolean =>
+  password.length >= 12 &&
+  password.length <= 128 &&
+  /[a-z]/.test(password) &&
+  /[A-Z]/.test(password) &&
+  /\d/.test(password) &&
+  /[^A-Za-z0-9]/.test(password);
+
 const kycPromptKey = (email: string) =>
   `paysplit:signup-kyc-prompt:${email.trim().toLowerCase()}`;
 
@@ -258,15 +266,23 @@ function SignUpForm({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [passwordMismatch, setPasswordMismatch] = useState(false);
+  const [passwordTooWeak, setPasswordTooWeak] = useState(false);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (password !== confirmPassword) {
       setPasswordMismatch(true);
+      setPasswordTooWeak(false);
+      return;
+    }
+    if (!isStrongPassword(password)) {
+      setPasswordMismatch(false);
+      setPasswordTooWeak(true);
       return;
     }
 
     setPasswordMismatch(false);
+    setPasswordTooWeak(false);
     signUp.mutate(
       { firstName, lastName, email, password },
       { onSuccess: () => onEmailSent(email) },
@@ -328,10 +344,15 @@ function SignUpForm({
               autoComplete="new-password"
               type={showPassword ? "text" : "password"}
               name="password"
-              placeholder="At least 8 characters"
-              minLength={8}
+              placeholder="At least 12 characters"
+              minLength={12}
+              maxLength={128}
+              pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,128}"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setPasswordTooWeak(false);
+              }}
               required
             />
             <button
@@ -343,7 +364,9 @@ function SignUpForm({
               {showPassword ? "Hide" : "Show"}
             </button>
           </span>
-          <span className={styles.fieldHint}>Use at least 8 characters.</span>
+          <span className={styles.fieldHint}>
+            Use 12+ characters with uppercase, lowercase, number and special character.
+          </span>
         </div>
 
         <label className={styles.field}>
@@ -353,7 +376,8 @@ function SignUpForm({
             type={showPassword ? "text" : "password"}
             name="confirmPassword"
             placeholder="Re-enter your password"
-            minLength={8}
+            minLength={12}
+            maxLength={128}
             value={confirmPassword}
             onChange={(event) => {
               setConfirmPassword(event.target.value);
@@ -366,6 +390,11 @@ function SignUpForm({
         {passwordMismatch && (
           <p className={styles.errorMessage} role="alert">
             Your passwords do not match.
+          </p>
+        )}
+        {passwordTooWeak && (
+          <p className={styles.errorMessage} role="alert">
+            Use 12+ characters with uppercase, lowercase, number and special character.
           </p>
         )}
         {signUp.error && (
