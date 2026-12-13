@@ -6,6 +6,7 @@ import { settings } from "../../../core/settings.js";
 import { KycService } from "../application/services.js";
 import { PrismaKycRepository } from "../infrastructure/prisma_kyc_repository.js";
 import { createFinancialEligibilityMiddleware } from "./financial-eligibility-middleware.js";
+import { salaryAccountService } from "../../salary-accounts/api/dependencies.js";
 
 const identityVerificationProvider = createIdentityVerificationProvider({
   mock: () => new MockIdentityVerificationProvider(),
@@ -20,4 +21,5 @@ export const kycService = new KycService(
   identityVerificationProvider,
   kycRepository,
   settings.kycIdentifierHmacSecret,
+  salaryAccountService,
 );

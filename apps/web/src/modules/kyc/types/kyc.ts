@@ -1,9 +1,7 @@
 export type IdentityDocumentType =
-  | "BVN"
-  | "NIN"
-  | "PASSPORT"
-  | "DRIVING_LICENSE";
-export type KycStatusValue = "NOT_SUBMITTED" | "PENDING" | "VERIFIED" | "FAILED";
+  "BVN" | "NIN" | "PASSPORT" | "DRIVING_LICENSE";
+export type KycStatusValue =
+  "NOT_SUBMITTED" | "PENDING" | "VERIFIED" | "FAILED";
 
 export type KycStatus = {
   status: KycStatusValue;
@@ -11,6 +9,13 @@ export type KycStatus = {
   method: IdentityDocumentType | null;
   verifiedAt: string | null;
   updatedAt: string | null;
+  salaryAccountIdentityVerification?: {
+    method: "BVN" | "NIN";
+    status: Exclude<KycStatusValue, "NOT_SUBMITTED">;
+    failureReason: string | null;
+    verifiedAt: string | null;
+    updatedAt: string;
+  } | null;
 };
 
 export type KycVerification = {
@@ -38,3 +43,9 @@ export type SubmitKycInput =
       documentImage: string;
       selfieImage: string;
     };
+
+export type SubmitSalaryAccountIdentityInput = {
+  method: "BVN" | "NIN";
+  identifier: string;
+  selfieImage: string;
+};

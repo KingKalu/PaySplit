@@ -83,12 +83,19 @@ const createProvider = (
 
 const createKycRepository = (
   latest: KycVerification | null,
+  supplementary: KycVerification | null = null,
 ): KycRepository => ({
   async create() {
     throw new Error("not used");
   },
+  async createSalaryAccountIdentityVerification() {
+    throw new Error("not used");
+  },
   async findLatestByUserId() {
     return latest;
+  },
+  async findLatestSalaryAccountIdentityVerificationByUserId() {
+    return supplementary;
   },
 });
 
@@ -124,6 +131,9 @@ test("provisions all provider bank accounts for an eligible user", async () => {
   const salaryAccountRepository: SalaryAccountRepository = {
     async findByUserId() {
       return saved;
+    },
+    async findByUserIdWithBalances() {
+      return [];
     },
     async createMany(accounts) {
       saved = accounts.map((account, index) => ({
@@ -164,6 +174,9 @@ test("rejects identity values that do not exactly match the verified fingerprint
     async findByUserId() {
       return [];
     },
+    async findByUserIdWithBalances() {
+      return [];
+    },
     async createMany() {
       return [];
     },
@@ -188,6 +201,122 @@ test("rejects identity values that do not exactly match the verified fingerprint
   assert.equal(providerCalled, false);
 });
 
+test("provisions with a verified supplementary NIN for an international KYC", async () => {
+  let submittedIdentity: string | undefined;
+  const primaryKyc = createKycVerification({
+    method: "PASSPORT",
+    identifierFingerprint: null,
+  });
+  const supplementaryVerification = createKycVerification({
+    id: "supplementary-kyc-1",
+    method: "NIN",
+    identifierFingerprint: createKycIdentifierFingerprint(
+      "NIN",
+      identifier,
+      fingerprintSecret,
+    ),
+  });
+  const storedAccount = createSalaryAccount();
+  const provider = createProvider(async (input) => {
+    submittedIdentity = input.identity.number;
+    assert.equal(input.identity.type, "NIN");
+    return {
+      providerAccountId: "provider-account-1",
+      reference: "salary-reference",
+      status: "ACTIVE",
+      failureReason: null,
+      accounts: [
+        {
+          bankCode: "50515",
+          bankName: "Test Bank",
+          accountNumber: "1234567890",
+        },
+      ],
+    };
+  });
+  const service = new SalaryAccountService(
+    provider,
+    {
+      async findByUserId() {
+        return [];
+      },
+      async findByUserIdWithBalances() {
+        return [];
+      },
+      async createMany(accounts) {
+        assert.equal(accounts[0].userId, user.id);
+        return [storedAccount];
+      },
+      async recordWebhookEvent() {
+        return false;
+      },
+    },
+    createKycRepository(primaryKyc, supplementaryVerification),
+    fingerprintSecret,
+  );
+
+  const result = await service.provisionForUser(user, "NIN", identifier);
+
+  assert.equal(result.created, true);
+  assert.equal(submittedIdentity, identifier);
+  assert.equal(result.accounts[0], storedAccount);
+  assert.equal(primaryKyc.method, "PASSPORT");
+  assert.equal(primaryKyc.status, "VERIFIED");
+});
+
+test("rejects supplementary identifiers that differ from their verified proof", async () => {
+  let providerCalled = false;
+  const repository: SalaryAccountRepository = {
+    async findByUserId() {
+      return [];
+    },
+    async findByUserIdWithBalances() {
+      return [];
+    },
+    async createMany() {
+      return [];
+    },
+    async recordWebhookEvent() {
+      return false;
+    },
+  };
+  const service = new SalaryAccountService(
+    createProvider(async () => {
+      providerCalled = true;
+      throw new Error("should not be called");
+    }),
+    repository,
+    createKycRepository(
+      createKycVerification({
+        method: "PASSPORT",
+        identifierFingerprint: null,
+      }),
+    ),
+    fingerprintSecret,
+  );
+
+  await assert.rejects(
+    service.provisionForVerifiedIdentity(
+      user,
+      "NIN",
+      "98765432101",
+      createKycVerification({
+        method: "NIN",
+        identifierFingerprint: createKycIdentifierFingerprint(
+          "NIN",
+          identifier,
+          fingerprintSecret,
+        ),
+      }),
+    ),
+    (error: unknown) =>
+      error instanceof HttpError &&
+      error.status === 403 &&
+      error.message.includes("does not match"),
+  );
+  assert.equal(providerCalled, false);
+});
+
 test("returns an existing account without provisioning a duplicate", async () => {
   let providerCalled = false;
   const provider = createProvider(async () => {
@@ -198,6 +327,9 @@ test("returns an existing account without provisioning a duplicate", async () =>
   const repository: SalaryAccountRepository = {
     async findByUserId() {
       return [existing];
+    },
+    async findByUserIdWithBalances() {
+      return [];
     },
     async createMany() {
       return [];
@@ -225,6 +357,9 @@ test("retrieves salary accounts for the requested user", async () => {
     async findByUserId(userId) {
       requestedUserId = userId;
       return [existing];
+    },
+    async findByUserIdWithBalances() {
+      return [];
     },
     async createMany() {
       return [];
@@ -269,6 +404,9 @@ test("records provider webhook events through the repository", async () => {
     async findByUserId() {
       return [];
     },
+    async findByUserIdWithBalances() {
+      return [];
+    },
     async createMany() {
       return [];
     },
@@ -296,6 +434,9 @@ test("requires KYC records to have a fingerprint before provisioning", async () 
   });
   const repository: SalaryAccountRepository = {
     async findByUserId() {
+      return [];
+    },
+    async findByUserIdWithBalances() {
       return [];
     },
     async createMany() {

@@ -18,14 +18,19 @@ type Props = {
   initialView: AuthDialogView;
   onClose: () => void;
   onContinue?: () => void;
+  onSignInSuccess?: () => void;
 };
 
 type InternalView = AuthDialogView | "verification" | "welcome";
+
+const kycPromptKey = (email: string) =>
+  `paysplit:signup-kyc-prompt:${email.trim().toLowerCase()}`;
 
 export function AuthDialog({
   initialView,
   onClose,
   onContinue,
+  onSignInSuccess,
 }: Props) {
   const [view, setView] = useState<InternalView>(initialView);
   const [verificationEmail, setVerificationEmail] = useState("");
@@ -77,13 +82,24 @@ export function AuthDialog({
         {view === "sign-in" && (
           <SignInForm
             onCreateAccount={() => setView("sign-up")}
-            onSuccess={() => setView("welcome")}
+            onSuccess={(email) => {
+              const key = kycPromptKey(email);
+              if (window.localStorage.getItem(key) === "pending") {
+                window.localStorage.removeItem(key);
+                setView("welcome");
+                return;
+              }
+
+              onClose();
+              onSignInSuccess?.();
+            }}
           />
         )}
         {view === "sign-up" && (
           <SignUpForm
             onSignIn={() => setView("sign-in")}
             onEmailSent={(email) => {
+              window.localStorage.setItem(kycPromptKey(email), "pending");
               setVerificationEmail(email);
               setView("verification");
             }}
@@ -120,7 +136,7 @@ function SignInForm({
   onSuccess,
 }: {
   onCreateAccount: () => void;
-  onSuccess: () => void;
+  onSuccess: (email: string) => void;
 }) {
   const signIn = useSignInMutation();
   const [email, setEmail] = useState("");
@@ -130,7 +146,7 @@ function SignInForm({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    signIn.mutate({ email, password }, { onSuccess });
+    signIn.mutate({ email, password }, { onSuccess: () => onSuccess(email) });
   };
 
   return (

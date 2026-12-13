@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { assets } from "../../../config/assets";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
+import { useSignOutMutation } from "../../auth/mutations/use-auth-mutations";
 import {
   resolveBankAccount,
   type BeneficiaryCategory,
@@ -24,11 +25,15 @@ import { useWalletsQuery } from "../../wallets/queries/use-wallets-query";
 import type { WalletCategory } from "../../wallets/api/wallets-api";
 import { useCreateSplitRuleMutation } from "../../split-rules/mutations/use-create-split-rule-mutation";
 import { useSplitRulesQuery } from "../../split-rules/queries/use-split-rules-query";
+import { useSalaryAccountsQuery } from "../../salary-accounts/queries/use-salary-accounts-query";
+import { useTransactionsQuery } from "../../transactions/queries/use-transactions-query";
+import type { Transaction } from "../../transactions/api/transactions-api";
 import styles from "./dashboard-page.module.css";
 
 type SetupStep = "income" | "wallet" | "recipient" | "rules";
 type RuleDestination = "WALLET" | "BENEFICIARY";
 type AllocationMethod = "FIXED_AMOUNT" | "PERCENTAGE";
+type ActivityFilter = "ALL" | "WALLETS" | "BENEFICIARIES";
 
 const setupSteps: Array<{
   id: SetupStep;
@@ -113,6 +118,35 @@ const formatMoney = (value: string | null | undefined): string => {
     : "—";
 };
 
+const formatDate = (value: string | Date | null | undefined): string => {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : new Intl.DateTimeFormat("en-NG", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }).format(date);
+};
+
+const getTransactionTitle = (transaction: Transaction): string =>
+  transaction.description ??
+  ({
+    SALARY_RECEIPT: "Salary received",
+    WALLET_ALLOCATION: "Wallet allocation",
+    WALLET_RETURN: "Wallet return",
+    BENEFICIARY_TRANSFER: "Beneficiary transfer",
+    FEE: "Transaction fee",
+    REVERSAL: "Transaction reversal",
+    OTHER: "Account activity",
+  }[transaction.type] ?? "Account activity");
+
+const getTransactionDestination = (transaction: Transaction): string =>
+  transaction.destinations.map((destination) => destination.name).join(", ") ||
+  transaction.sources.map((source) => source.name).join(", ") ||
+  transaction.reference;
+
 const ordinal = (day: number) => {
   const suffix =
     day % 100 >= 11 && day % 100 <= 13
@@ -130,11 +164,24 @@ export function DashboardPage() {
   const wallets = useWalletsQuery(isSignedIn);
   const beneficiaries = useBeneficiariesQuery(isSignedIn);
   const rules = useSplitRulesQuery(isSignedIn);
+  const salaryAccounts = useSalaryAccountsQuery(isSignedIn);
+  const transactions = useTransactionsQuery(isSignedIn);
   const updateProfile = useUpdateProfileMutation();
   const createWallet = useCreateWalletMutation();
   const createBeneficiary = useCreateBeneficiaryMutation();
   const createRule = useCreateSplitRuleMutation();
+  const signOut = useSignOutMutation();
   const [step, setStep] = useState<SetupStep>("income");
+  const [showSetup, setShowSetup] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [showSignOut, setShowSignOut] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [showAccountNumber, setShowAccountNumber] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [activityFilter, setActivityFilter] = useState<ActivityFilter>("ALL");
+  const [signOutError, setSignOutError] = useState("");
   const [salaryEmployer, setSalaryEmployer] = useState("");
   const [monthlySalaryAmount, setMonthlySalaryAmount] = useState("");
   const [expectedSalaryDay, setExpectedSalaryDay] = useState("28");
@@ -359,6 +406,7 @@ export function DashboardPage() {
       await createRule.mutateAsync(ruleInput);
       const userId = currentUser.data?.id;
       if (userId) window.localStorage.removeItem(setupStorageKey(userId));
+      setShowSetup(false);
     } catch (error) {
       setFormError(apiErrorMessage(error, "We couldn’t save this split rule."));
     }
@@ -388,7 +436,15 @@ export function DashboardPage() {
     );
   }
 
-  const dataQueries = [profile, kyc, wallets, beneficiaries, rules];
+  const dataQueries = [
+    profile,
+    kyc,
+    wallets,
+    beneficiaries,
+    rules,
+    salaryAccounts,
+    transactions,
+  ];
   const failedQuery = dataQueries.find((query) => query.isError);
   if (failedQuery) {
     return (
@@ -412,10 +468,109 @@ export function DashboardPage() {
   const hasDraftRules = rules.data?.some((rule) => rule.status === "DRAFT");
   const isKycVerified = kyc.data?.status === "VERIFIED";
   const stepIndex = getStepIndex(step);
+  const activeSalaryAccount =
+    salaryAccounts.data?.find(
+      (account) => account.provisioningStatus === "ACTIVE",
+    );
   const walletBalance = wallets.data?.reduce(
     (total, wallet) => total + Number(wallet.balance),
     0,
+  ) ?? 0;
+  const transactionRows = transactions.data?.transactions ?? [];
+  const settledSplits = transactionRows.filter(
+    (transaction) =>
+      transaction.status === "POSTED" &&
+      (transaction.type === "WALLET_ALLOCATION" ||
+        transaction.type === "BENEFICIARY_TRANSFER"),
   );
+  const splitTotal = settledSplits.reduce(
+    (total, transaction) => total + Number(transaction.amount ?? 0),
+    0,
+  );
+  const walletAllocations = settledSplits
+    .filter((transaction) => transaction.type === "WALLET_ALLOCATION")
+    .reduce((total, transaction) => total + Number(transaction.amount ?? 0), 0);
+  const beneficiaryAllocations = settledSplits
+    .filter((transaction) => transaction.type === "BENEFICIARY_TRANSFER")
+    .reduce((total, transaction) => total + Number(transaction.amount ?? 0), 0);
+  const totalAllocated = walletAllocations + beneficiaryAllocations;
+  const walletShare =
+    totalAllocated > 0 ? (walletAllocations / totalAllocated) * 100 : 50;
+  const greetingName = currentUser.data.name.trim().split(/\s+/)[0];
+  const onboardingDoneCount =
+    1 + Number(isKycVerified) + Number(setupComplete);
+  const onboardingProgress = Math.ceil((onboardingDoneCount / 3) * 100);
+  const greetingPeriod =
+    new Date().getHours() < 12
+      ? "Morning"
+      : new Date().getHours() < 17
+        ? "Afternoon"
+        : "Evening";
+  const todayLabel = new Intl.DateTimeFormat("en-NG", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+  const chartMonths = Array.from({ length: 10 }, (_, index) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - 9 + index);
+    return {
+      key: `${date.getFullYear()}-${date.getMonth()}`,
+      label: new Intl.DateTimeFormat("en-NG", { month: "short" }).format(date),
+      salary: 0,
+      allocated: 0,
+    };
+  });
+  const monthsByKey = new Map(chartMonths.map((month) => [month.key, month]));
+  for (const transaction of transactionRows) {
+    if (transaction.status !== "POSTED") continue;
+    const date = new Date(transaction.createdAt);
+    const month = monthsByKey.get(`${date.getFullYear()}-${date.getMonth()}`);
+    if (!month) continue;
+    const amount = Number(transaction.amount ?? 0);
+    if (transaction.type === "SALARY_RECEIPT") month.salary += amount;
+    if (
+      transaction.type === "WALLET_ALLOCATION" ||
+      transaction.type === "BENEFICIARY_TRANSFER"
+    ) {
+      month.allocated += amount;
+    }
+  }
+  const chartMax = Math.max(
+    ...chartMonths.flatMap((month) => [month.salary, month.allocated]),
+    1,
+  );
+  const filteredTransactions = transactionRows.filter((transaction) => {
+    const isWallet =
+      transaction.type === "WALLET_ALLOCATION" ||
+      transaction.type === "WALLET_RETURN";
+    const isBeneficiary = transaction.type === "BENEFICIARY_TRANSFER";
+    const matchesType =
+      activityFilter === "ALL" ||
+      (activityFilter === "WALLETS" && isWallet) ||
+      (activityFilter === "BENEFICIARIES" && isBeneficiary);
+    const search = searchText.trim().toLowerCase();
+    const matchesSearch =
+      !search ||
+      [transaction.description, transaction.reference, getTransactionDestination(transaction)]
+        .filter((value): value is string => Boolean(value))
+        .some((value) => value.toLowerCase().includes(search));
+    return matchesType && matchesSearch;
+  });
+  const handleSignOut = async () => {
+    setSignOutError("");
+    try {
+      await signOut.mutateAsync();
+      setShowSignOut(false);
+      router.push("/");
+    } catch (error) {
+      setSignOutError(
+        apiErrorMessage(error, "We couldn’t sign you out. Please try again."),
+      );
+    }
+  };
 
   return (
     <main className={styles.page}>
@@ -425,74 +580,442 @@ export function DashboardPage() {
           <span>Paysplit</span>
         </Link>
         <nav className={styles.navigation} aria-label="Main navigation">
-          <a className={styles.navActive} href="/dashboard">Dashboard</a>
-          <span>Transactions</span>
-          <span>My Wallets</span>
-          <span>Split Rules</span>
+          <a className={styles.navActive} href="/dashboard">
+            Dashboard
+          </a>
+          <a href="#activity">Transactions</a>
+          <a href="#wallets">Destination</a>
+          <a href="#split-rules">Split Rules</a>
         </nav>
-        <div className={styles.userArea}>
-          <span className={styles.avatar} aria-hidden="true">
-            {currentUser.data.name.slice(0, 1).toUpperCase()}
-          </span>
-          <span>{currentUser.data.name}</span>
+        <div className={styles.headerActions}>
+          <button
+            aria-expanded={showSearch}
+            aria-label={showSearch ? "Close search" : "Search transactions"}
+            className={styles.iconButton}
+            onClick={() => {
+              setShowSearch(!showSearch);
+              setShowNotifications(false);
+            }}
+            type="button"
+          >
+            <Image src={assets.kycSearchIcon} alt="" width={17} height={17} />
+          </button>
+          <button
+            aria-expanded={showNotifications}
+            aria-label="Notifications"
+            className={styles.iconButton}
+            onClick={() => {
+              setShowNotifications(!showNotifications);
+              setShowSearch(false);
+            }}
+            type="button"
+          >
+            <Image
+              src={assets.kycNotificationIcon}
+              alt=""
+              width={17}
+              height={17}
+            />
+            {!setupComplete && <span className={styles.notificationDot} />}
+          </button>
+          <button
+            aria-expanded={showProfile}
+            aria-label="Open account menu"
+            className={styles.profileButton}
+            onClick={() => {
+              setShowProfile(true);
+              setShowNotifications(false);
+              setShowSearch(false);
+            }}
+            type="button"
+          >
+            <span className={styles.avatar} aria-hidden="true">
+              {currentUser.data.name.slice(0, 1).toUpperCase()}
+            </span>
+            <span>{greetingName}</span>
+          </button>
         </div>
       </header>
 
+      {showSearch && (
+        <form
+          className={styles.searchBar}
+          onSubmit={(event) => event.preventDefault()}
+          role="search"
+        >
+          <Image src={assets.kycSearchIcon} alt="" width={16} height={16} />
+          <input
+            autoFocus
+            onChange={(event) => setSearchText(event.target.value)}
+            placeholder="Search transactions or references"
+            value={searchText}
+          />
+          <button
+            aria-label="Close search"
+            onClick={() => {
+              setShowSearch(false);
+              setSearchText("");
+            }}
+            type="button"
+          >
+            ×
+          </button>
+        </form>
+      )}
+
       <section className={styles.hero}>
         <div>
-          <p className={styles.eyebrow}>Your salary, your plan</p>
           <h1>
-            Good afternoon, {currentUser.data.name.trim().split(/\s+/)[0]}
+            Good {greetingPeriod}, {greetingName}!
           </h1>
-          <p>Here’s what’s happening with your salary.</p>
+          <p>{todayLabel}</p>
         </div>
-        {isKycVerified ? (
-          <span className={styles.verifiedBadge}>Identity verified</span>
-        ) : (
+        <div className={styles.heroActions}>
           <button
+            className={styles.exportButton}
+            disabled
+            title="Statements are not available yet"
             type="button"
-            className={styles.primaryButton}
-            onClick={() => router.push("/kyc")}
           >
-            Complete verification
+            Export <span aria-hidden="true">⇧</span>
           </button>
-        )}
+          <button
+            className={styles.createWalletButton}
+            onClick={() => {
+              if (!isKycVerified) {
+                setShowOnboarding(true);
+                return;
+              }
+              setStep("wallet");
+              setShowSetup(true);
+            }}
+            type="button"
+          >
+            <span aria-hidden="true">＋</span> Create Wallet
+          </button>
+        </div>
       </section>
 
-      <section className={styles.overview} aria-label="Financial overview">
-        <article className={styles.summaryCard}>
-          <span>Monthly salary</span>
-          <strong>{formatMoney(profile.data?.monthlySalaryAmount)}</strong>
-          <small>{profile.data?.salaryEmployer ?? "Salary details not set"}</small>
-        </article>
-        <article className={styles.summaryCard}>
-          <span>Total Wallet balance</span>
-          <strong>{formatMoney(String(walletBalance ?? 0))}</strong>
-          <small>{wallets.data?.length ?? 0} Wallets</small>
-        </article>
-        <article className={styles.summaryCard}>
-          <span>Next expected payday</span>
+      {!isKycVerified || !setupComplete ? (
+        <section className={styles.onboardingBanner}>
+          <span className={styles.onboardingBannerIcon} aria-hidden="true">
+            <Image src={assets.kycProfileIcon} alt="" width={18} height={18} />
+          </span>
+          <span className={styles.onboardingBannerText}>
+            <strong>Complete Onboarding</strong>
+            <small>
+              {isKycVerified
+                ? "Add your salary source and set your first rule."
+                : "Verify your account to unlock splitting and get a dedicated account number."}
+            </small>
+          </span>
+          <button
+            className={styles.onboardingBannerButton}
+            onClick={() => setShowOnboarding(true)}
+            type="button"
+          >
+            Complete Onboarding <span aria-hidden="true">→</span>
+          </button>
+        </section>
+      ) : null}
+
+      <section className={styles.metrics} aria-label="Financial overview">
+        <article className={styles.salaryBalance}>
+          <span>Salary Account Balance</span>
           <strong>
-            {profile.data?.expectedSalaryDay
-              ? ordinal(profile.data.expectedSalaryDay)
+            {activeSalaryAccount
+              ? formatMoney(activeSalaryAccount.balance)
               : "Not set"}
           </strong>
-          <small>Expected date, not a confirmed payment</small>
+          {activeSalaryAccount ? (
+            <span className={styles.accountDetails}>
+              •••••••{activeSalaryAccount.accountNumber.slice(-4)}
+              <button
+                className={styles.inlineLink}
+                onClick={() => setShowProfile(true)}
+                type="button"
+              >
+                View Account Details
+              </button>
+            </span>
+          ) : (
+            <small>
+              {salaryAccounts.data?.[0]?.provisioningStatus === "PENDING"
+                ? "Salary account setup is pending"
+                : "A salary account has not been provisioned"}
+            </small>
+          )}
+        </article>
+        <article className={styles.metricCard}>
+          <a href="#activity">
+            <span>Split Allocation</span>
+            <span aria-hidden="true">›</span>
+          </a>
+          <strong>{formatMoney(String(splitTotal))}</strong>
+          <small>
+            {settledSplits.length} posted allocation
+            {settledSplits.length === 1 ? "" : "s"} in recent activity
+          </small>
+        </article>
+        <article className={styles.metricCard}>
+          <a href="#wallets">
+            <span>Total in Wallets</span>
+            <span aria-hidden="true">›</span>
+          </a>
+          <strong>{formatMoney(String(walletBalance))}</strong>
+          <small>
+            {wallets.data?.length ?? 0} active Wallet
+            {wallets.data?.length === 1 ? "" : "s"}
+          </small>
+        </article>
+        <article className={styles.metricCard}>
+          <a href="#split-rules">
+            <span>Expected Next Split Run</span>
+            <span aria-hidden="true">›</span>
+          </a>
+          <strong>
+            {profile.data?.nextExpectedSalaryDate
+              ? formatDate(profile.data.nextExpectedSalaryDate)
+              : "Not set"}
+          </strong>
+          <small>
+            Split execution:{" "}
+            <b className={styles.unavailable}>
+              Unavailable
+            </b>
+          </small>
         </article>
       </section>
 
-      <section className={styles.lowerGrid}>
-        <article className={styles.panel}>
+      <section className={styles.dashboardGrid}>
+        <article className={`${styles.panel} ${styles.chartPanel}`}>
           <div className={styles.panelHeading}>
-            <h2>My Wallets</h2>
-            <span>{wallets.data?.length ?? 0} total</span>
+            <div>
+              <h2>Salary Allocation &amp; Split Cash Flow</h2>
+            <p>
+              Posted salary receipts and allocations by month, based on the latest
+              100 transactions
+            </p>
+            </div>
+            <div className={styles.chartLegend}>
+              <span>
+                <i className={styles.walletLegend} /> Salary
+              </span>
+              <span>
+                <i className={styles.beneficiaryLegend} /> Allocations
+              </span>
+            </div>
+          </div>
+          {transactionRows.some(
+            (transaction) =>
+              transaction.status === "POSTED" &&
+              (transaction.type === "SALARY_RECEIPT" ||
+                transaction.type === "WALLET_ALLOCATION" ||
+                transaction.type === "BENEFICIARY_TRANSFER"),
+          ) ? (
+            <div
+              aria-label="Posted salary receipts and allocations from the latest 100 transactions for the last ten months"
+              className={styles.chart}
+              role="img"
+            >
+              <div className={styles.chartScale} aria-hidden="true">
+                <span>₦{Math.round(chartMax).toLocaleString("en-NG")}</span>
+                <span>₦{Math.round(chartMax / 2).toLocaleString("en-NG")}</span>
+                <span>₦0</span>
+              </div>
+              <div className={styles.chartPlot}>
+                {chartMonths.map((month) => (
+                  <div className={styles.chartMonth} key={month.key}>
+                    <div className={styles.chartBars}>
+                      <span
+                        className={styles.salaryBar}
+                        style={{
+                          height: `${(month.salary / chartMax) * 100}%`,
+                        }}
+                        title={`Salary received ${formatMoney(String(month.salary))}`}
+                      />
+                      <span
+                        className={styles.allocationBar}
+                        style={{
+                          height: `${(month.allocated / chartMax) * 100}%`,
+                        }}
+                        title={`Allocated ${formatMoney(String(month.allocated))}`}
+                      />
+                    </div>
+                    <small>{month.label}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className={styles.chartEmpty}>
+              <span>No salary or split activity yet</span>
+              <small>Confirmed transactions will appear here.</small>
+            </div>
+          )}
+        </article>
+
+        <article
+          className={`${styles.panel} ${styles.partitionPanel}`}
+          id="split-rules"
+        >
+          <div className={styles.panelHeading}>
+            <div>
+              <h2>Salary Partition</h2>
+              <p>Recent allocation breakdown</p>
+            </div>
+            <a className={styles.inlineLink} href="#rules-list">
+              See rules <span aria-hidden="true">›</span>
+            </a>
+          </div>
+          <div className={styles.partitionGraphic}>
+            <div
+              aria-label={`${Math.round(walletShare)}% allocated to Wallets`}
+              className={styles.partitionRing}
+              role="img"
+              style={{
+                background:
+                  totalAllocated > 0
+                    ? `conic-gradient(#34a8f4 ${walletShare}%, #1b2b35 ${walletShare}% 100%)`
+                    : undefined,
+              }}
+            >
+              <div>
+                <small>Salary Account</small>
+                <strong>
+                  {activeSalaryAccount
+                    ? formatMoney(activeSalaryAccount.balance)
+                    : "—"}
+                </strong>
+                <span>current balance</span>
+              </div>
+            </div>
+          </div>
+          <div className={styles.partitionStats}>
+            <div>
+              <b className={styles.walletLegend} />
+              <span>Wallets</span>
+              <strong>{formatMoney(String(walletAllocations))}</strong>
+            </div>
+            <div>
+              <b className={styles.beneficiaryLegend} />
+              <span>Beneficiaries</span>
+              <strong>{formatMoney(String(beneficiaryAllocations))}</strong>
+            </div>
+          </div>
+        </article>
+
+        <article className={`${styles.panel} ${styles.activityPanel}`} id="activity">
+          <div className={styles.panelHeading}>
+            <div>
+              <h2>Recent Activity &amp; Splits</h2>
+              <p>Latest {Math.min(transactions.data?.total ?? 0, 100)} transactions</p>
+            </div>
+            <div className={styles.activityFilters} aria-label="Transaction filters">
+              {(
+                [
+                  ["ALL", "All Transactions"],
+                  ["WALLETS", "Wallets"],
+                  ["BENEFICIARIES", "Beneficiaries"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  aria-pressed={activityFilter === value}
+                  key={value}
+                  onClick={() => setActivityFilter(value)}
+                  type="button"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {filteredTransactions.length ? (
+            <div className={styles.activityTable}>
+              <div className={styles.activityTableHeader}>
+                <span>Destination / Rule</span>
+                <span>Category</span>
+                <span>Date</span>
+                <span>Status</span>
+                <span>Amount</span>
+              </div>
+              {filteredTransactions.slice(0, 5).map((transaction) => (
+                <div className={styles.activityRow} key={transaction.id}>
+                  <span className={styles.transactionName}>
+                    <i aria-hidden="true">
+                      {transaction.type === "SALARY_RECEIPT" ? "↓" : "↗"}
+                    </i>
+                    <span>
+                      <strong>{getTransactionDestination(transaction)}</strong>
+                      <small>{getTransactionTitle(transaction)}</small>
+                    </span>
+                  </span>
+                  <span>{transaction.type.replaceAll("_", " ").toLowerCase()}</span>
+                  <span>{formatDate(transaction.createdAt)}</span>
+                  <span>
+                    <i
+                      className={`${styles.statusBadge} ${
+                        transaction.status === "POSTED"
+                          ? styles.statusPosted
+                          : transaction.status === "PENDING"
+                            ? styles.statusPending
+                            : styles.statusFailed
+                      }`}
+                    >
+                      {transaction.status === "POSTED"
+                        ? "Success"
+                        : transaction.status.toLowerCase()}
+                    </i>
+                  </span>
+                  <strong className={styles.transactionAmount}>
+                    {transaction.type === "SALARY_RECEIPT" ? "+" : "−"}
+                    {formatMoney(transaction.amount)}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.activityEmpty}>
+              <strong>
+                {searchText || activityFilter !== "ALL"
+                  ? "No matching transactions"
+                  : "No activity yet"}
+              </strong>
+              <span>
+                {searchText || activityFilter !== "ALL"
+                  ? "Try another search or filter."
+                  : "Transactions will be displayed here."}
+              </span>
+            </div>
+          )}
+          {transactions.data?.total ? (
+            <a className={styles.ledgerLink} href="#activity">
+              View Full Ledger <span aria-hidden="true">›</span>
+            </a>
+          ) : null}
+        </article>
+
+        <article className={`${styles.panel} ${styles.walletPanel}`} id="wallets">
+          <div className={styles.panelHeading}>
+            <h2>Wallets</h2>
+            <a
+              className={styles.inlineLink}
+              href="#wallets"
+              aria-label="View all Wallets"
+            >
+              ›
+            </a>
           </div>
           {wallets.data?.length ? (
-            <ul className={styles.destinationList}>
-              {wallets.data.map((wallet) => (
-                <li key={wallet.id}>
-                  <span className={styles.destinationMark}>W</span>
-                  <span>
+            <ul className={styles.walletList}>
+              {wallets.data.slice(0, 5).map((wallet, index) => (
+                <li className={styles.walletItem} key={wallet.id}>
+                  <span
+                    className={`${styles.walletIcon} ${styles[`walletColor${index % 4}`]}`}
+                  >
+                    {wallet.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className={styles.walletName}>
                     <strong>{wallet.name}</strong>
                     <small>{wallet.category.toLowerCase()}</small>
                   </span>
@@ -501,27 +1024,313 @@ export function DashboardPage() {
               ))}
             </ul>
           ) : (
-            <p className={styles.emptyState}>Your Wallets will appear here.</p>
+            <div className={styles.walletEmpty}>
+              <strong>No Wallet yet</strong>
+              <span>You have no Wallet to display yet.</span>
+              <button
+                className={styles.smallPrimaryButton}
+                onClick={() => {
+                  setStep("wallet");
+                  setShowSetup(true);
+                }}
+                type="button"
+              >
+                Create a Wallet
+              </button>
+            </div>
           )}
         </article>
-        <article className={styles.panel}>
+
+        <article className={`${styles.panel} ${styles.rulesPanel}`} id="rules-list">
           <div className={styles.panelHeading}>
-            <h2>Recent activity</h2>
-            <span>Transactions</span>
+            <h2>Split Rules</h2>
+            <span>{rules.data?.length ?? 0} total</span>
           </div>
-          <p className={styles.emptyState}>
-            Transactions will appear here after salary is received.
-          </p>
+          {rules.data?.length ? (
+            <ul className={styles.ruleList}>
+              {rules.data.slice(0, 4).map((rule) => {
+                const destination =
+                  rule.destinationType === "WALLET"
+                    ? wallets.data?.find((wallet) => wallet.id === rule.walletId)
+                        ?.name
+                    : beneficiaries.data?.find(
+                        (beneficiary) => beneficiary.id === rule.beneficiaryId,
+                      )?.name;
+                return (
+                  <li key={rule.id}>
+                    <span>
+                      <strong>{rule.name}</strong>
+                      <small>{destination ?? "Destination unavailable"}</small>
+                    </span>
+                    <b>
+                      {rule.allocationMethod === "PERCENTAGE"
+                        ? `${rule.allocationValue}%`
+                        : formatMoney(rule.allocationValue)}
+                    </b>
+                    <i>{rule.status.toLowerCase()}</i>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className={styles.emptyState}>Your split rules will appear here.</p>
+          )}
         </article>
       </section>
 
-      {!isKycVerified && (
-        <div className={styles.notice} role="status">
-          Complete identity verification to unlock financial features.
+      {showNotifications && (
+        <div
+          className={styles.notificationPopover}
+          role="dialog"
+          aria-label="Notifications"
+        >
+          <div className={styles.popoverHeading}>
+            <strong>Notification</strong>
+            <button onClick={() => setShowNotifications(false)} type="button">
+              ×
+            </button>
+          </div>
+          {setupComplete && isKycVerified ? (
+            <p>You’re all caught up. New account updates will appear here.</p>
+          ) : (
+            <>
+              <p>
+                Welcome to PaySplit. Your next step is to complete onboarding and
+                set up your salary account.
+              </p>
+              <button
+                className={styles.popoverLink}
+                onClick={() => {
+                  setShowNotifications(false);
+                  setShowOnboarding(true);
+                }}
+                type="button"
+              >
+                View onboarding <span aria-hidden="true">›</span>
+              </button>
+            </>
+          )}
         </div>
       )}
 
-      {isKycVerified && !setupComplete && (
+      {showProfile && (
+        <div
+          className={styles.popoverBackdrop}
+          onClick={() => setShowProfile(false)}
+          role="presentation"
+        >
+          <section
+            aria-label="Account details"
+            className={styles.profilePopover}
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+          >
+            <div className={styles.profilePopoverHeading}>
+              <span className={styles.avatar}>
+                {currentUser.data.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span>
+                <strong>{currentUser.data.name}</strong>
+                <small>PaySplit account</small>
+              </span>
+              <button
+                aria-label="Close account details"
+                onClick={() => setShowProfile(false)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+            <dl className={styles.accountDetailsList}>
+              <div>
+                <dt>Account Number</dt>
+                <dd>
+                  {activeSalaryAccount
+                    ? showAccountNumber
+                      ? activeSalaryAccount.accountNumber
+                      : `••••••${activeSalaryAccount.accountNumber.slice(-4)}`
+                    : "Not provisioned"}
+                  {activeSalaryAccount && (
+                    <button
+                      aria-label={
+                        showAccountNumber
+                          ? "Hide account number"
+                          : "Show account number"
+                      }
+                      className={styles.revealButton}
+                      onClick={() => setShowAccountNumber(!showAccountNumber)}
+                      type="button"
+                    >
+                      {showAccountNumber ? "Hide" : "Show"}
+                    </button>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Account Name</dt>
+                <dd>{currentUser.data.name}</dd>
+              </div>
+              <div>
+                <dt>Bank Name</dt>
+                <dd>
+                  {activeSalaryAccount
+                    ? activeSalaryAccount.bankName
+                    : "Salary account not available"}
+                </dd>
+              </div>
+            </dl>
+            <div className={styles.profilePopoverActions}>
+              <button
+                className={styles.secondaryButton}
+                onClick={() => {
+                  setShowProfile(false);
+                  setShowSignOut(true);
+                }}
+                type="button"
+              >
+                Log Out
+              </button>
+              <button
+                className={styles.primaryButton}
+                onClick={() => {
+                  setShowProfile(false);
+                  router.push("/kyc");
+                }}
+                type="button"
+              >
+                View Profile
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {showSignOut && (
+        <div className={styles.popoverBackdrop} role="presentation">
+          <section
+            aria-labelledby="signout-title"
+            aria-modal="true"
+            className={styles.signOutDialog}
+            role="alertdialog"
+          >
+            <h2 id="signout-title">Sign out of PaySplit?</h2>
+            <p>You’ll need to sign in again to access your account.</p>
+            {signOutError && <p className={styles.error}>{signOutError}</p>}
+            <div>
+              <button
+                className={styles.secondaryButton}
+                disabled={signOut.isPending}
+                onClick={() => setShowSignOut(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className={styles.primaryButton}
+                disabled={signOut.isPending}
+                onClick={() => void handleSignOut()}
+                type="button"
+              >
+                {signOut.isPending ? "Signing out…" : "Sign out"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {showOnboarding && (
+        <div
+          className={styles.popoverBackdrop}
+          onClick={() => setShowOnboarding(false)}
+          role="presentation"
+        >
+          <aside
+            aria-label="Complete onboarding"
+            className={styles.onboardingPopover}
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+          >
+            <div className={styles.popoverHeading}>
+              <strong>Complete Onboarding</strong>
+              <button onClick={() => setShowOnboarding(false)} type="button">
+                ×
+              </button>
+            </div>
+            <div className={styles.onboardingProgressHeading}>
+              <div>
+                <strong>Complete your account setup</strong>
+                <p>
+                  {isKycVerified
+                    ? "Add your salary details and create your first split rule."
+                    : "Verify your account to upgrade to Tier 2 and unlock splitting."}
+                </p>
+              </div>
+              <span>{onboardingProgress}%</span>
+            </div>
+            <div
+              aria-label={`${onboardingProgress}% complete`}
+              aria-valuenow={onboardingProgress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className={styles.progressTrack}
+              role="progressbar"
+            >
+              <span style={{ width: `${onboardingProgress}%` }} />
+            </div>
+            <ol className={styles.onboardingList}>
+              <li>
+                <span className={styles.onboardingStepIcon}>✓</span>
+                <span>
+                  <strong>Signup Account</strong>
+                  <small>Create your PaySplit account</small>
+                </span>
+                <span className={styles.doneTag}>Done</span>
+              </li>
+              <li>
+                <span className={styles.onboardingStepIcon}>2</span>
+                <span>
+                  <strong>Complete KYC</strong>
+                  <small>Verify using a government-issued ID</small>
+                </span>
+                {isKycVerified ? (
+                  <span className={styles.doneTag}>Done</span>
+                ) : (
+                  <button
+                    className={styles.startButton}
+                    onClick={() => router.push("/kyc")}
+                    type="button"
+                  >
+                    {kyc.data?.status === "PENDING" ? "Continue" : "Start"}
+                  </button>
+                )}
+              </li>
+              <li>
+                <span className={styles.onboardingStepIcon}>3</span>
+                <span>
+                  <strong>Setup Checklist</strong>
+                  <small>Add salary source and set your first rule</small>
+                </span>
+                {setupComplete ? (
+                  <span className={styles.doneTag}>Done</span>
+                ) : (
+                  <button
+                    className={styles.startButton}
+                    disabled={!isKycVerified}
+                    onClick={() => {
+                      setShowOnboarding(false);
+                      setShowSetup(true);
+                    }}
+                    type="button"
+                  >
+                    Start
+                  </button>
+                )}
+              </li>
+            </ol>
+          </aside>
+        </div>
+      )}
+      {showSetup && isKycVerified && (
         <div className={styles.backdrop}>
           <section
             className={styles.dialog}

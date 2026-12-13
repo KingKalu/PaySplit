@@ -147,6 +147,7 @@ export function LandingPage() {
           initialView={authView}
           onClose={closeDialog}
           onContinue={() => router.push("/kyc")}
+          onSignInSuccess={() => router.push("/dashboard")}
         />
       )}
     </main>

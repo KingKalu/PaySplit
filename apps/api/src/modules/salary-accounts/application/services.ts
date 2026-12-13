@@ -6,10 +6,14 @@ import {
   type PaymentProvider,
 } from "../../../shared/domain/payment-provider.js";
 import { createKycIdentifierFingerprint } from "../../../shared/infrastructure/kyc-identifier-fingerprint.js";
-import type { KycRepository } from "../../kyc/domain/interfaces.js";
+import type {
+  KycRepository,
+  SalaryAccountIdentityVerification,
+} from "../../kyc/domain/interfaces.js";
 import type {
   CreateSalaryAccountWebhookEvent,
   SalaryAccount,
+  SalaryAccountWithBalance,
   SalaryAccountRepository,
 } from "../domain/interfaces.js";
 
@@ -45,6 +49,10 @@ export class SalaryAccountService {
     return this.salaryAccountRepository.findByUserId(userId);
   }
 
+  getForUserWithBalances(userId: string): Promise<SalaryAccountWithBalance[]> {
+    return this.salaryAccountRepository.findByUserIdWithBalances(userId);
+  }
+
   recordWebhookEvent(event: CreateSalaryAccountWebhookEvent): Promise<boolean> {
     return this.salaryAccountRepository.recordWebhookEvent(event);
   }
@@ -64,6 +72,24 @@ export class SalaryAccountService {
       );
     }
     if (latestVerification.method !== method) {
+      if (
+        latestVerification.method === "PASSPORT" ||
+        latestVerification.method === "DRIVING_LICENSE"
+      ) {
+        const supplementaryVerification =
+          await this.kycRepository.findLatestSalaryAccountIdentityVerificationByUserId(
+            user.id,
+          );
+        if (supplementaryVerification?.method === method) {
+          return this.provisionForVerifiedIdentity(
+            user,
+            method,
+            identifier,
+            supplementaryVerification,
+          );
+        }
+      }
+
       throw new HttpError(
         403,
         "The identity document must match your verified KYC document",
@@ -90,6 +116,70 @@ export class SalaryAccountService {
       );
     }
 
+    return this.provisionWithVerifiedIdentity(
+      user,
+      method,
+      identifier,
+      fingerprint,
+    );
+  }
+
+  async provisionForVerifiedIdentity(
+    user: SalaryAccountOwner,
+    method: PaymentIdentityDocumentType,
+    identifier: string,
+    verification: SalaryAccountIdentityVerification,
+  ): Promise<{ accounts: SalaryAccount[]; created: boolean }> {
+    const latestKyc = await this.kycRepository.findLatestByUserId(user.id);
+    if (latestKyc?.status !== "VERIFIED") {
+      throw new HttpError(
+        403,
+        "KYC verification is required before salary account provisioning",
+      );
+    }
+    if (
+      verification.userId !== user.id ||
+      verification.status !== "VERIFIED" ||
+      verification.method !== method
+    ) {
+      throw new HttpError(
+        403,
+        "A verified BVN or NIN is required for salary account provisioning",
+      );
+    }
+    if (!verification.identifierFingerprint) {
+      throw new HttpError(
+        409,
+        "Complete identity verification again before provisioning a salary account",
+      );
+    }
+
+    const fingerprint = createKycIdentifierFingerprint(
+      method,
+      identifier,
+      this.identifierFingerprintSecret,
+    );
+    if (!isSameFingerprint(fingerprint, verification.identifierFingerprint)) {
+      throw new HttpError(
+        403,
+        "The identity number does not match the verified provisioning identity",
+      );
+    }
+
+    return this.provisionWithVerifiedIdentity(
+      user,
+      method,
+      identifier,
+      fingerprint,
+    );
+  }
+
+  private async provisionWithVerifiedIdentity(
+    user: SalaryAccountOwner,
+    method: PaymentIdentityDocumentType,
+    identifier: string,
+    fingerprint: string,
+  ): Promise<{ accounts: SalaryAccount[]; created: boolean }> {
     const existingAccounts = await this.salaryAccountRepository.findByUserId(
       user.id,
     );

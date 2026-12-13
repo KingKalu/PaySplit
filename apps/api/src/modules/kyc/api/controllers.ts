@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
 import { IdentityVerificationProviderError } from "../../../shared/domain/identity-verification-provider.js";
+import { PaymentProviderError } from "../../../shared/domain/payment-provider.js";
 import { kycService } from "./dependencies.js";
 
 const isBase64Image = (
@@ -50,7 +51,10 @@ const submitIdentitySchema = z.discriminatedUnion("method", [
   z
     .object({
       method: z.enum(["BVN", "NIN"]),
-      identifier: z.string().trim().regex(/^\d{11}$/, "Must be 11 digits"),
+      identifier: z
+        .string()
+        .trim()
+        .regex(/^\d{11}$/, "Must be 11 digits"),
       selfieImage: selfieImageSchema,
     })
     .strict(),
@@ -63,6 +67,17 @@ const submitIdentitySchema = z.discriminatedUnion("method", [
     .strict(),
 ]);
 
+const submitSalaryAccountIdentitySchema = z
+  .object({
+    method: z.enum(["BVN", "NIN"]),
+    identifier: z
+      .string()
+      .trim()
+      .regex(/^\d{11}$/, "Must be 11 digits"),
+    selfieImage: selfieImageSchema,
+  })
+  .strict();
+
 const getAuthenticatedUserId = (userId?: string): string => {
   if (!userId) {
     throw new HttpError(401, "Authentication required");
@@ -72,16 +87,31 @@ const getAuthenticatedUserId = (userId?: string): string => {
 };
 
 export const submitKycController: RequestHandler = async (req, res) => {
-  const userId = getAuthenticatedUserId(req.user?.id);
+  const user = req.user;
+  const userId = getAuthenticatedUserId(user?.id);
+  if (!user) {
+    throw new HttpError(401, "Authentication required");
+  }
   const input = submitIdentitySchema.parse(req.body);
 
   try {
-    const verification = await kycService.submitIdentity(userId, input);
+    const submission = await kycService.submitIdentity(user, input);
     const {
       identifierFingerprint: _identifierFingerprint,
       ...publicVerification
-    } = verification;
-    res.status(201).json({ verification: publicVerification });
+    } = submission.verification;
+    if (submission.provisioningProviderError) {
+      console.error("Salary account provisioning failed after KYC approval", {
+        providerCode: submission.provisioningProviderError.providerCode,
+        reason: submission.provisioningProviderError.message,
+        userId,
+      });
+    }
+    res.status(201).json({
+      verification: publicVerification,
+      salaryAccountProvisioningStatus:
+        submission.salaryAccountProvisioningStatus,
+    });
   } catch (error) {
     if (error instanceof IdentityVerificationProviderError) {
       console.error("KYC provider request failed", {
@@ -90,6 +120,74 @@ export const submitKycController: RequestHandler = async (req, res) => {
       });
       throw new HttpError(502, "Identity verification provider is unavailable");
     }
+    if (error instanceof PaymentProviderError) {
+      console.error("Salary account provisioning failed after KYC approval", {
+        providerCode: error.providerCode,
+        reason: error.message,
+        userId,
+      });
+      throw new HttpError(502, "Salary account provider is unavailable");
+    }
+
+    throw error;
+  }
+};
+
+export const submitSalaryAccountIdentityController: RequestHandler = async (
+  req,
+  res,
+) => {
+  const user = req.user;
+  const userId = getAuthenticatedUserId(user?.id);
+  if (!user) {
+    throw new HttpError(401, "Authentication required");
+  }
+  const input = submitSalaryAccountIdentitySchema.parse(req.body);
+
+  try {
+    const submission = await kycService.submitSalaryAccountIdentity(
+      user,
+      input,
+    );
+    const {
+      identifierFingerprint: _identifierFingerprint,
+      ...publicVerification
+    } = submission.verification;
+    if (submission.provisioningProviderError) {
+      console.error(
+        "Salary account provisioning failed after supplementary identity approval",
+        {
+          providerCode: submission.provisioningProviderError.providerCode,
+          reason: submission.provisioningProviderError.message,
+          userId,
+        },
+      );
+    }
+    res.status(201).json({
+      verification: publicVerification,
+      salaryAccountProvisioningStatus:
+        submission.salaryAccountProvisioningStatus,
+    });
+  } catch (error) {
+    if (error instanceof IdentityVerificationProviderError) {
+      console.error("Supplementary identity provider request failed", {
+        method: input.method,
+        reason: error.message,
+        userId,
+      });
+      throw new HttpError(502, "Identity verification provider is unavailable");
+    }
+    if (error instanceof PaymentProviderError) {
+      console.error(
+        "Salary account provisioning failed after supplementary identity approval",
+        {
+          providerCode: error.providerCode,
+          reason: error.message,
+          userId,
+        },
+      );
+      throw new HttpError(502, "Salary account provider is unavailable");
+    }
 
     throw error;
   }
@@ -97,7 +195,20 @@ export const submitKycController: RequestHandler = async (req, res) => {
 
 export const getKycStatusController: RequestHandler = async (req, res) => {
   const userId = getAuthenticatedUserId(req.user?.id);
-  const verification = await kycService.getLatestStatus(userId);
+  const [verification, salaryAccountIdentityVerification] = await Promise.all([
+    kycService.getLatestStatus(userId),
+    kycService.getLatestSalaryAccountIdentityStatus(userId),
+  ]);
+  const publicSalaryAccountIdentityVerification =
+    salaryAccountIdentityVerification
+      ? {
+          method: salaryAccountIdentityVerification.method,
+          status: salaryAccountIdentityVerification.status,
+          failureReason: salaryAccountIdentityVerification.failureReason,
+          verifiedAt: salaryAccountIdentityVerification.verifiedAt,
+          updatedAt: salaryAccountIdentityVerification.updatedAt,
+        }
+      : null;
 
   res.json({
     status: verification?.status ?? "NOT_SUBMITTED",
@@ -105,5 +216,6 @@ export const getKycStatusController: RequestHandler = async (req, res) => {
     method: verification?.method ?? null,
     verifiedAt: verification?.verifiedAt ?? null,
     updatedAt: verification?.updatedAt ?? null,
+    salaryAccountIdentityVerification: publicSalaryAccountIdentityVerification,
   });
 };

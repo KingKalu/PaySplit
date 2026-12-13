@@ -9,13 +9,19 @@ import { assets } from "../../../config/assets";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { getAuthErrorMessage } from "../../auth/utils/get-auth-error-message";
 import { AuthDialog } from "../../auth/components/auth-dialog";
-import { submitKyc } from "../api/kyc-api";
+import {
+  submitKyc,
+  submitSalaryAccountIdentity,
+  type KycSubmission,
+} from "../api/kyc-api";
 import { useKycStatusQuery } from "../queries/use-kyc-status-query";
 import { kycQueryKeys } from "../queries/kyc-query-keys";
 import type {
   IdentityDocumentType,
+  KycStatus,
   KycStatusValue,
   KycVerification,
+  SubmitSalaryAccountIdentityInput,
   SubmitKycInput,
 } from "../types/kyc";
 import { SelfieCapture } from "./selfie-capture";
@@ -25,7 +31,14 @@ import type { UpdateProfileInput } from "../../users/api/profile-api";
 import { IdentityDocumentUpload } from "./identity-document-upload";
 import styles from "./kyc-page.module.css";
 
-type KycStep = "profile" | "identity" | "selfie" | "pending" | "verified";
+type KycStep =
+  | "profile"
+  | "identity"
+  | "selfie"
+  | "pending"
+  | "salary-identity"
+  | "salary-pending"
+  | "verified";
 type IdentityRegion = "NG" | "INTERNATIONAL";
 
 const phoneCodes = [
@@ -49,6 +62,11 @@ const steps = [
     id: "selfie",
     title: "Biometrics Liveness",
     description: "Confirm your identity",
+  },
+  {
+    id: "salary-account",
+    title: "Salary Account",
+    description: "BVN or NIN verification",
   },
 ] as const;
 
@@ -105,6 +123,15 @@ export function KycPage() {
   const [identityFormError, setIdentityFormError] = useState("");
   const [selfieImage, setSelfieImage] = useState<string | null>(null);
   const [submissionError, setSubmissionError] = useState<unknown>(null);
+  const [salaryAccountProvisioningStatus, setSalaryAccountProvisioningStatus] =
+    useState<KycSubmission["salaryAccountProvisioningStatus"]>("NOT_STARTED");
+  const [salaryIdentityMethod, setSalaryIdentityMethod] = useState<
+    "BVN" | "NIN"
+  >("BVN");
+  const [salaryIdentityNumber, setSalaryIdentityNumber] = useState("");
+  const [salaryIdentitySelfie, setSalaryIdentitySelfie] = useState<
+    string | null
+  >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAuth, setShowAuth] = useState(true);
 
@@ -127,7 +154,27 @@ export function KycPage() {
     }
 
     if (status.data.status === "VERIFIED") {
-      setStep("verified");
+      if (!currentUser.data?.emailVerified) {
+        setSalaryAccountProvisioningStatus("EMAIL_VERIFICATION_REQUIRED");
+        setStep("verified");
+        return;
+      }
+      if (
+        status.data.method === "PASSPORT" ||
+        status.data.method === "DRIVING_LICENSE"
+      ) {
+        const accountIdentity = status.data.salaryAccountIdentityVerification;
+        if (accountIdentity?.status === "VERIFIED") {
+          setStep("verified");
+        } else if (accountIdentity?.status === "PENDING") {
+          setStep("salary-pending");
+        } else {
+          setSalaryAccountProvisioningStatus("BVN_NIN_REQUIRED");
+          setStep("salary-identity");
+        }
+      } else {
+        setStep("verified");
+      }
       return;
     }
     if (status.data.status === "PENDING") {
@@ -149,7 +196,7 @@ export function KycPage() {
         ? "identity"
         : "profile",
     );
-  }, [profile.data, status.data]);
+  }, [currentUser.data, profile.data, status.data]);
 
   const handleProfileSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -168,7 +215,9 @@ export function KycPage() {
   const handleIdentityContinue = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (identityRegion === "INTERNATIONAL" && !documentImage) {
-      setIdentityFormError("Upload your passport or driver’s license to continue.");
+      setIdentityFormError(
+        "Upload your passport or driver’s license to continue.",
+      );
       return;
     }
 
@@ -191,8 +240,7 @@ export function KycPage() {
       input = { method: identityMethod, identifier, selfieImage };
     } else if (
       identityRegion === "INTERNATIONAL" &&
-      (identityMethod === "PASSPORT" ||
-        identityMethod === "DRIVING_LICENSE") &&
+      (identityMethod === "PASSPORT" || identityMethod === "DRIVING_LICENSE") &&
       documentImage
     ) {
       input = { method: identityMethod, documentImage, selfieImage };
@@ -208,7 +256,11 @@ export function KycPage() {
     setIsSubmitting(true);
     setSubmissionError(null);
     try {
-      const verification = await submitKyc(input);
+      const submission = await submitKyc(input);
+      const { verification } = submission;
+      setSalaryAccountProvisioningStatus(
+        submission.salaryAccountProvisioningStatus,
+      );
       queryClient.setQueryData(
         kycQueryKeys.status,
         statusFromVerification(verification),
@@ -218,7 +270,9 @@ export function KycPage() {
       setSelfieImage(null);
       setStep(
         verification.status === "VERIFIED"
-          ? "verified"
+          ? submission.salaryAccountProvisioningStatus === "BVN_NIN_REQUIRED"
+            ? "salary-identity"
+            : "verified"
           : verification.status === "PENDING"
             ? "pending"
             : "identity",
@@ -232,10 +286,78 @@ export function KycPage() {
 
       const refreshedStatus = await status.refetch();
       if (refreshedStatus.data?.status === "VERIFIED") {
-        setStep("verified");
+        const accountIdentity =
+          refreshedStatus.data.salaryAccountIdentityVerification;
+        setStep(
+          accountIdentity?.status === "VERIFIED"
+            ? "verified"
+            : accountIdentity?.status === "PENDING"
+              ? "salary-pending"
+              : refreshedStatus.data.method === "PASSPORT" ||
+                  refreshedStatus.data.method === "DRIVING_LICENSE"
+                ? "salary-identity"
+                : "verified",
+        );
       } else if (refreshedStatus.data?.status === "PENDING") {
         setStep("pending");
       }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSubmitSalaryIdentity = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    if (!/^\d{11}$/.test(salaryIdentityNumber) || !salaryIdentitySelfie) {
+      setSubmissionError(
+        "Enter your 11-digit BVN or NIN and capture or upload a selfie.",
+      );
+      return;
+    }
+
+    const input: SubmitSalaryAccountIdentityInput = {
+      method: salaryIdentityMethod,
+      identifier: salaryIdentityNumber,
+      selfieImage: salaryIdentitySelfie,
+    };
+    setIsSubmitting(true);
+    setSubmissionError(null);
+    try {
+      const submission = await submitSalaryAccountIdentity(input);
+      setSalaryAccountProvisioningStatus(
+        submission.salaryAccountProvisioningStatus,
+      );
+      const verification = submission.verification;
+      queryClient.setQueryData<KycStatus>(kycQueryKeys.status, (current) =>
+        current
+          ? {
+              ...current,
+              salaryAccountIdentityVerification: {
+                method: verification.method,
+                status: verification.status,
+                failureReason: verification.failureReason,
+                verifiedAt: verification.verifiedAt,
+                updatedAt: verification.updatedAt,
+              },
+            }
+          : current,
+      );
+      setSalaryIdentityNumber("");
+      setSalaryIdentitySelfie(null);
+      setStep(
+        verification.status === "VERIFIED"
+          ? "verified"
+          : verification.status === "PENDING"
+            ? "salary-pending"
+            : "salary-identity",
+      );
+    } catch (error) {
+      setSalaryIdentityNumber("");
+      setSalaryIdentitySelfie(null);
+      setSubmissionError(error);
+      setStep("salary-identity");
     } finally {
       setIsSubmitting(false);
     }
@@ -327,7 +449,15 @@ export function KycPage() {
         ? 1
         : step === "selfie"
           ? 2
-          : 3;
+          : step === "salary-identity" || step === "salary-pending"
+            ? 3
+            : step === "verified" &&
+                (status.data.method === "PASSPORT" ||
+                  status.data.method === "DRIVING_LICENSE") &&
+                status.data.salaryAccountIdentityVerification?.status ===
+                  "VERIFIED"
+              ? 4
+              : 3;
 
   return (
     <KycShell userName={currentUser.data.name}>
@@ -452,6 +582,49 @@ export function KycPage() {
             />
           )}
 
+          {step === "salary-identity" && (
+            <SupplementaryIdentityDetails
+              method={salaryIdentityMethod}
+              identifier={salaryIdentityNumber}
+              selfieImage={salaryIdentitySelfie}
+              failureReason={
+                status.data.salaryAccountIdentityVerification?.status ===
+                "FAILED"
+                  ? status.data.salaryAccountIdentityVerification.failureReason
+                  : null
+              }
+              error={submissionError}
+              isSubmitting={isSubmitting}
+              onMethodChange={setSalaryIdentityMethod}
+              onIdentifierChange={setSalaryIdentityNumber}
+              onSelfieChange={setSalaryIdentitySelfie}
+              onSubmit={(event) => void handleSubmitSalaryIdentity(event)}
+            />
+          )}
+
+          {step === "salary-pending" && (
+            <div className={styles.resultContent}>
+              <span
+                className={`${styles.resultIcon} ${styles.pendingIcon}`}
+                aria-hidden="true"
+              >
+                …
+              </span>
+              <h2>Additional verification in progress</h2>
+              <p>
+                Dojah is reviewing your BVN or NIN. Your approved passport or
+                driver’s license verification remains unchanged.
+              </p>
+              <button
+                className={styles.primaryButton}
+                type="button"
+                onClick={() => setStep("salary-identity")}
+              >
+                Try verification again
+              </button>
+            </div>
+          )}
+
           {step === "verified" && (
             <div className={styles.resultContent}>
               <span
@@ -483,6 +656,7 @@ export function KycPage() {
         <VerifiedResult
           name={currentUser.data.name}
           method={status.data.method}
+          salaryAccountProvisioningStatus={salaryAccountProvisioningStatus}
           onContinue={() => router.push("/dashboard")}
         />
       )}
@@ -522,12 +696,7 @@ function KycShell({
             />
           </span>
           <span className={styles.headerTool} aria-hidden="true">
-            <Image
-              src={assets.kycSearchIcon}
-              alt=""
-              width={16}
-              height={16}
-            />
+            <Image src={assets.kycSearchIcon} alt="" width={16} height={16} />
           </span>
           <div className={styles.account}>
             <span className={styles.avatar} aria-hidden="true">
@@ -642,9 +811,7 @@ function ProfileBasics({
               aria-label="Phone country code"
               className={styles.phoneCode}
               value={phoneCountryCode}
-              onChange={(event) =>
-                onPhoneCountryCodeChange(event.target.value)
-              }
+              onChange={(event) => onPhoneCountryCodeChange(event.target.value)}
             >
               {[...new Set(phoneCodes.map((item) => item.code))].map((code) => (
                 <option key={code} value={code}>
@@ -659,7 +826,9 @@ function ProfileBasics({
               inputMode="numeric"
               value={phoneNumber}
               onChange={(event) =>
-                onPhoneChange(event.target.value.replace(/\D/g, "").slice(0, 14))
+                onPhoneChange(
+                  event.target.value.replace(/\D/g, "").slice(0, 14),
+                )
               }
               placeholder="8034567890"
               pattern="[0-9]{7,14}"
@@ -668,8 +837,8 @@ function ProfileBasics({
             />
           </div>
           <small>
-            Enter your number without the country code. We’ll use it for
-            account messages.
+            Enter your number without the country code. We’ll use it for account
+            messages.
           </small>
         </label>
         {Boolean(error) && (
@@ -826,8 +995,7 @@ function IdentityDetails({
               />
               <small>
                 Dial *565*0# on your registered mobile number to check BVN. Your
-                identifier is securely transmitted to the verification
-                provider.
+                identifier is securely transmitted to the verification provider.
               </small>
             </label>
           </>
@@ -835,7 +1003,9 @@ function IdentityDetails({
           <>
             <fieldset className={styles.methodTabs}>
               <legend>Select Identity Verification Method *</legend>
-              <label className={method === "PASSPORT" ? styles.activeMethod : ""}>
+              <label
+                className={method === "PASSPORT" ? styles.activeMethod : ""}
+              >
                 <input
                   type="radio"
                   name="internationalDocument"
@@ -859,7 +1029,9 @@ function IdentityDetails({
               </label>
             </fieldset>
             <div className={styles.field}>
-              <span>Upload {method === "PASSPORT" ? "passport" : "driver’s license"}</span>
+              <span>
+                Upload {method === "PASSPORT" ? "passport" : "driver’s license"}
+              </span>
               <IdentityDocumentUpload
                 value={documentImage}
                 onChange={onDocumentChange}
@@ -889,6 +1061,110 @@ function IdentityDetails({
           Your identity details are sent securely to Dojah for verification and
           are not stored as plain text.
         </p>
+      </form>
+    </>
+  );
+}
+
+function SupplementaryIdentityDetails({
+  method,
+  identifier,
+  selfieImage,
+  failureReason,
+  error,
+  isSubmitting,
+  onMethodChange,
+  onIdentifierChange,
+  onSelfieChange,
+  onSubmit,
+}: {
+  method: "BVN" | "NIN";
+  identifier: string;
+  selfieImage: string | null;
+  failureReason: string | null;
+  error: unknown;
+  isSubmitting: boolean;
+  onMethodChange: (method: "BVN" | "NIN") => void;
+  onIdentifierChange: (identifier: string) => void;
+  onSelfieChange: (image: string | null) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <>
+      <div className={styles.panelHeading}>
+        <h2>Verify BVN or NIN for your salary account</h2>
+        <p>
+          Your passport or driver’s license is approved. HePaid requires a
+          verified BVN or NIN to provision your dedicated salary account, so
+          we’ll verify this separately with Dojah.
+        </p>
+      </div>
+      <form className={styles.form} onSubmit={onSubmit}>
+        <fieldset className={styles.methodTabs}>
+          <legend>Select identity verification method</legend>
+          <label className={method === "BVN" ? styles.activeMethod : ""}>
+            <input
+              type="radio"
+              name="salaryAccountIdentityMethod"
+              checked={method === "BVN"}
+              onChange={() => onMethodChange("BVN")}
+            />
+            Bank Verification Number (BVN)
+          </label>
+          <label className={method === "NIN" ? styles.activeMethod : ""}>
+            <input
+              type="radio"
+              name="salaryAccountIdentityMethod"
+              checked={method === "NIN"}
+              onChange={() => onMethodChange("NIN")}
+            />
+            National ID (NIN)
+          </label>
+        </fieldset>
+        <label className={styles.field}>
+          <span>{method} number</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={11}
+            pattern="[0-9]{11}"
+            value={identifier}
+            onChange={(event) =>
+              onIdentifierChange(
+                event.target.value.replace(/\D/g, "").slice(0, 11),
+              )
+            }
+            placeholder="Enter your 11-digit number"
+            required
+          />
+          <small>
+            Your identifier is sent securely to Dojah for verification and is
+            not stored as plain text.
+          </small>
+        </label>
+        <div className={styles.field}>
+          <span>Selfie verification</span>
+          <SelfieCapture value={selfieImage} onChange={onSelfieChange} />
+        </div>
+        {Boolean(failureReason || error) && (
+          <p className={styles.errorMessage} role="alert">
+            {failureReason ??
+              getAuthErrorMessage(
+                error,
+                "We couldn’t complete the verification request.",
+              )}
+          </p>
+        )}
+        <div className={styles.formFooter}>
+          <button
+            className={styles.primaryButton}
+            type="submit"
+            disabled={isSubmitting || !selfieImage}
+          >
+            {isSubmitting ? "Verifying..." : "Verify and set up salary account"}
+          </button>
+        </div>
       </form>
     </>
   );
@@ -947,8 +1223,8 @@ function SelfieStep({
         </button>
       </div>
       <p className={styles.privacyHint}>
-        Dojah checks that your selfie is live and compares it with your
-        identity document.
+        Dojah checks that your selfie is live and compares it with your identity
+        document.
       </p>
     </>
   );
@@ -963,7 +1239,10 @@ function PendingResult({
 }) {
   return (
     <div className={styles.resultContent}>
-      <span className={`${styles.resultIcon} ${styles.pendingIcon}`} aria-hidden="true">
+      <span
+        className={`${styles.resultIcon} ${styles.pendingIcon}`}
+        aria-hidden="true"
+      >
         …
       </span>
       <h2>Verification in progress</h2>
@@ -986,10 +1265,12 @@ function PendingResult({
 function VerifiedResult({
   name,
   method,
+  salaryAccountProvisioningStatus,
   onContinue,
 }: {
   name: string;
   method: IdentityDocumentType | null;
+  salaryAccountProvisioningStatus: KycSubmission["salaryAccountProvisioningStatus"];
   onContinue: () => void;
 }) {
   const documentName =
@@ -997,7 +1278,20 @@ function VerifiedResult({
       ? "driver’s license"
       : method === "PASSPORT"
         ? "passport"
-        : method ?? "identity";
+        : (method ?? "identity");
+  const accountMessage = {
+    NOT_STARTED:
+      "Check your dashboard for the latest salary account provisioning status.",
+    ACTIVE: "Your dedicated salary account is ready to receive salary.",
+    PENDING:
+      "Your salary account is being provisioned. Check your dashboard for updates.",
+    FAILED:
+      "Your identity is approved, but salary account setup could not be completed. Please contact support.",
+    BVN_NIN_REQUIRED:
+      "An additional BVN or NIN verification is required to set up your salary account.",
+    EMAIL_VERIFICATION_REQUIRED:
+      "Verify your email address before your salary account can be provisioned.",
+  }[salaryAccountProvisioningStatus];
 
   return (
     <div className={styles.successOverlay}>
@@ -1009,18 +1303,14 @@ function VerifiedResult({
         aria-describedby="kyc-success-description"
       >
         <div className={styles.successArtwork}>
-          <Image
-            src={assets.kycSuccessIcon}
-            alt=""
-            width={116}
-            height={116}
-          />
+          <Image src={assets.kycSuccessIcon} alt="" width={116} height={116} />
         </div>
         <h2 id="kyc-success-title">Identity Approved</h2>
         <p id="kyc-success-description">
           Your {documentName} and liveness check have been authenticated by the
           provider, {name.trim().split(/\s+/)[0] || "there"}.
         </p>
+        <p>{accountMessage}</p>
         <div className={styles.successModalFooter}>
           <button className={styles.primaryButton} onClick={onContinue}>
             Continue to Setup Checklist

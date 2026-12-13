@@ -1,9 +1,11 @@
 import { LedgerAccountType } from "../../../generated/prisma/client.js";
 import type { PrismaClient } from "../../../generated/prisma/client.js";
+import { formatMinorUnits } from "../../../shared/domain/minor-units.js";
 import type {
   CreateSalaryAccount,
   CreateSalaryAccountWebhookEvent,
   SalaryAccount,
+  SalaryAccountWithBalance,
   SalaryAccountRepository,
 } from "../domain/interfaces.js";
 
@@ -15,6 +17,50 @@ export class PrismaSalaryAccountRepository implements SalaryAccountRepository {
       where: { userId },
       orderBy: { createdAt: "asc" },
     });
+  }
+
+  async findByUserIdWithBalances(
+    userId: string,
+  ): Promise<SalaryAccountWithBalance[]> {
+    const accounts = await this.prisma.salaryAccount.findMany({
+      where: { userId },
+      include: { ledgerAccount: { select: { id: true } } },
+      orderBy: { createdAt: "asc" },
+    });
+    const accountIds = accounts.map((account) => {
+      if (!account.ledgerAccount) {
+        throw new Error(`Salary account ${account.id} has no ledger account`);
+      }
+      return account.ledgerAccount.id;
+    });
+    const groupedEntries =
+      accountIds.length === 0
+        ? []
+        : await this.prisma.ledgerEntry.groupBy({
+            by: ["ledgerAccountId", "direction"],
+            where: {
+              ledgerAccountId: { in: accountIds },
+              transaction: { is: { status: "POSTED" } },
+            },
+            _sum: { amount: true },
+          });
+    const balances = new Map<string, bigint>();
+
+    for (const entry of groupedEntries) {
+      const signedAmount =
+        entry.direction === "CREDIT"
+          ? (entry._sum.amount ?? 0n)
+          : -(entry._sum.amount ?? 0n);
+      balances.set(
+        entry.ledgerAccountId,
+        (balances.get(entry.ledgerAccountId) ?? 0n) + signedAmount,
+      );
+    }
+
+    return accounts.map((account) => ({
+      ...account,
+      balance: formatMinorUnits(balances.get(account.ledgerAccount?.id ?? "") ?? 0n),
+    }));
   }
 
   async recordWebhookEvent(

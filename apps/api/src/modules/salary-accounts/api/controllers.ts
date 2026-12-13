@@ -17,7 +17,7 @@ export const getSalaryAccountsController: RequestHandler = async (req, res) => {
     throw new HttpError(401, "Authentication required");
   }
 
-  const accounts = await salaryAccountService.getForUser(user.id);
+  const accounts = await salaryAccountService.getForUserWithBalances(user.id);
   res.json({
     accounts: accounts.map((account) => ({
       id: account.id,
@@ -26,6 +26,7 @@ export const getSalaryAccountsController: RequestHandler = async (req, res) => {
       accountNumber: account.accountNumber,
       provisioningStatus: account.provisioningStatus,
       createdAt: account.createdAt,
+      balance: account.balance,
     })),
   });
 };

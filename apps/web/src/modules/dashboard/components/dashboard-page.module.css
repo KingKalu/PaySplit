@@ -777,3 +777,1212 @@
     font-size: 10px;
   }
 }
+
+.header {
+  position: relative;
+  z-index: 4;
+}
+
+.navigation a {
+  color: inherit;
+}
+
+.navigation a:hover {
+  color: #242f40;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.iconButton,
+.profileButton,
+.searchBar button,
+.popoverHeading button,
+.profilePopoverHeading > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #596474;
+  cursor: pointer;
+}
+
+.iconButton {
+  position: relative;
+  width: 30px;
+  height: 34px;
+}
+
+.notificationDot {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e85c5c;
+}
+
+.profileButton {
+  gap: 9px;
+  color: #4a5362;
+  font-size: 12px;
+}
+
+.searchBar {
+  position: absolute;
+  z-index: 5;
+  top: 60px;
+  right: clamp(20px, 4vw, 64px);
+  display: flex;
+  width: min(390px, calc(100vw - 32px));
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e6eaf0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgb(22 37 58 / 14%);
+}
+
+.searchBar input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #252f40;
+  font: inherit;
+  font-size: 12px;
+}
+
+.searchBar button {
+  width: 22px;
+  height: 22px;
+  font-size: 20px;
+}
+
+.hero {
+  min-height: 184px;
+}
+
+.hero h1 {
+  margin-bottom: 10px;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exportButton,
+.createWalletButton,
+.onboardingBannerButton,
+.smallPrimaryButton,
+.startButton {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.exportButton {
+  border: 1px solid #3b4b55;
+  background: transparent;
+  color: #e3eaf0;
+}
+
+.exportButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.createWalletButton,
+.smallPrimaryButton {
+  border: 1px solid #34a9f3;
+  background: #34a9f3;
+  color: #fff;
+}
+
+.onboardingBanner {
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  gap: 13px;
+  margin: 0 clamp(20px, 4vw, 64px);
+  padding: 12px 18px;
+  border: 1px solid #dfeeff;
+  border-radius: 9px;
+  background: #f0f7ff;
+}
+
+.onboardingBannerIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #dfedff;
+}
+
+.onboardingBannerText {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+
+.onboardingBannerText strong {
+  color: #27374c;
+  font-size: 12px;
+}
+
+.onboardingBannerText small {
+  color: #758296;
+  font-size: 10px;
+}
+
+.onboardingBannerButton {
+  min-height: 35px;
+  border: 1px solid #32a6ef;
+  background: #32a6ef;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1.15fr repeat(3, 1fr);
+  gap: 13px;
+  padding: 20px clamp(20px, 4vw, 64px) 15px;
+}
+
+.salaryBalance,
+.metricCard {
+  min-width: 0;
+  min-height: 132px;
+  padding: 17px;
+  border: 1px solid #e7eaf0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(26 39 61 / 3%);
+}
+
+.salaryBalance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border-color: #132d3d;
+  background: #0c202c;
+  color: #d3dee6;
+}
+
+.salaryBalance > span:first-child,
+.metricCard a {
+  color: #7d8b98;
+  font-size: 11px;
+}
+
+.salaryBalance > span:first-child {
+  color: #bdc9d2;
+}
+
+.salaryBalance > strong {
+  color: #fff;
+  font-size: clamp(20px, 2.3vw, 27px);
+  letter-spacing: -0.035em;
+}
+
+.salaryBalance small {
+  color: #a7b5bf;
+  font-size: 10px;
+}
+
+.accountDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: #a7b5bf;
+  font-size: 10px;
+}
+
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #248fd1;
+  font: inherit;
+  font-size: 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.metricCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.metricCard a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #758092;
+  text-decoration: none;
+}
+
+.metricCard a > span:last-child {
+  color: #349ee0;
+  font-size: 20px;
+}
+
+.metricCard > strong {
+  overflow: hidden;
+  color: #202b3c;
+  font-size: clamp(18px, 2vw, 24px);
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metricCard small {
+  color: #818b99;
+  font-size: 10px;
+}
+
+.available {
+  color: #16975f;
+  font-style: normal;
+}
+
+.unavailable {
+  color: #bd6b35;
+  font-style: normal;
+}
+
+.dashboardGrid {
+  display: grid;
+  grid-template-areas:
+    "chart partition"
+    "activity wallets"
+    "activity rules";
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
+  align-items: start;
+  gap: 14px;
+  padding: 0 clamp(20px, 4vw, 64px) 40px;
+}
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  padding: 17px;
+  border-radius: 10px;
+}
+
+.panelHeading {
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 13px;
+}
+
+.panelHeading h2 {
+  color: #263246;
+  font-size: 13px;
+}
+
+.panelHeading p {
+  margin-top: 5px;
+  color: #8a94a2;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.panelHeading > a,
+.panelHeading > span {
+  flex: 0 0 auto;
+}
+
+.chartPanel {
+  grid-area: chart;
+}
+
+.chartLegend {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+}
+
+.chartLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #768292;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.walletLegend,
+.beneficiaryLegend {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #36a9f1;
+}
+
+.beneficiaryLegend {
+  background: #172a35;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  height: 218px;
+  padding-top: 18px;
+}
+
+.chartScale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 5px 25px 0;
+  color: #8993a0;
+  font-size: 8px;
+}
+
+.chartPlot {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-items: end;
+  border-bottom: 1px solid #e8ebf0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 49px,
+    #edf0f4 50px
+  );
+}
+
+.chartMonth {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.chartMonth small {
+  padding-bottom: 7px;
+  color: #8993a0;
+  font-size: 8px;
+}
+
+.chartBars {
+  display: flex;
+  width: min(30px, 70%);
+  height: calc(100% - 23px);
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+}
+
+.salaryBar,
+.allocationBar {
+  width: 7px;
+  min-height: 0;
+  border-radius: 3px 3px 0 0;
+  background: #36a9f1;
+}
+
+.allocationBar {
+  background: #172a35;
+}
+
+.chartEmpty,
+.activityEmpty {
+  display: grid;
+  min-height: 190px;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  color: #7e8998;
+  font-size: 11px;
+  text-align: center;
+}
+
+.chartEmpty small,
+.activityEmpty span {
+  color: #939dab;
+  font-size: 10px;
+}
+
+.partitionPanel {
+  grid-area: partition;
+}
+
+.partitionGraphic {
+  display: grid;
+  min-height: 197px;
+  place-items: center;
+}
+
+.partitionRing {
+  display: grid;
+  width: 164px;
+  height: 164px;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(#34a8f4 0 0, #1b2b35 0 100%);
+}
+
+.partitionRing > div {
+  display: flex;
+  width: 122px;
+  height: 122px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.partitionRing small,
+.partitionRing span {
+  color: #7e8998;
+  font-size: 9px;
+}
+
+.partitionRing strong {
+  max-width: 112px;
+  overflow: hidden;
+  color: #263246;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.partitionStats {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.partitionStats > div {
+  display: grid;
+  grid-template-columns: 9px 1fr auto;
+  align-items: center;
+  gap: 7px;
+  color: #707c8b;
+  font-size: 10px;
+}
+
+.partitionStats strong {
+  color: #273246;
+  font-size: 10px;
+}
+
+.activityPanel {
+  grid-area: activity;
+}
+
+.activityFilters {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 6px;
+  background: #f2f4f7;
+}
+
+.activityFilters button {
+  min-height: 25px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #7a8492;
+  font: inherit;
+  font-size: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.activityFilters button[aria-pressed="true"] {
+  background: #fff;
+  color: #243247;
+  box-shadow: 0 1px 3px rgb(20 30 48 / 9%);
+}
+
+.activityTable {
+  overflow-x: auto;
+}
+
+.activityTableHeader,
+.activityRow {
+  display: grid;
+  grid-template-columns: minmax(135px, 1.6fr) minmax(90px, 1fr) minmax(80px, 0.9fr) minmax(65px, 0.7fr) minmax(85px, 0.9fr);
+  min-width: 565px;
+  align-items: center;
+  gap: 8px;
+}
+
+.activityTableHeader {
+  padding: 12px 3px 9px;
+  color: #8993a0;
+  font-size: 9px;
+}
+
+.activityRow {
+  min-height: 59px;
+  border-top: 1px solid #eff1f4;
+  color: #768191;
+  font-size: 9px;
+}
+
+.transactionName {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.transactionName > i {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 8px;
+  background: #eaf6ff;
+  color: #299cdf;
+  font-size: 13px;
+  font-style: normal;
+}
+
+.transactionName > span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.transactionName strong {
+  overflow: hidden;
+  color: #2e394b;
+  font-size: 10px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transactionName small {
+  overflow: hidden;
+  color: #8b95a2;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusBadge {
+  display: inline-flex;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: #eff8f2;
+  color: #21975d;
+  font-size: 8px;
+  font-style: normal;
+  text-transform: capitalize;
+}
+
+.statusPending {
+  background: #fff7e8;
+  color: #ad7717;
+}
+
+.statusFailed {
+  background: #fff0ef;
+  color: #bd4d46;
+}
+
+.transactionAmount {
+  color: #263246;
+  font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.activityEmpty {
+  min-height: 250px;
+}
+
+.ledgerLink {
+  display: flex;
+  min-height: 37px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 7px;
+  border: 1px solid #e6ebf0;
+  border-radius: 7px;
+  color: #298fcf;
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.walletPanel {
+  grid-area: wallets;
+}
+
+.walletList,
+.ruleList {
+  display: grid;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+.walletItem {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  min-height: 55px;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.walletItem:last-child,
+.ruleList li:last-child {
+  border-bottom: 0;
+}
+
+.walletIcon {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 9px;
+  background: #e9f5ff;
+  color: #248fcf;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.walletColor1 {
+  background: #f0edff;
+  color: #7c66ce;
+}
+
+.walletColor2 {
+  background: #fff1e9;
+  color: #d07a43;
+}
+
+.walletColor3 {
+  background: #e9f7ef;
+  color: #319665;
+}
+
+.walletName {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.walletName strong,
+.walletItem > b {
+  overflow: hidden;
+  color: #303b4e;
+  font-size: 10px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.walletName small {
+  color: #8d97a4;
+  font-size: 9px;
+  text-transform: capitalize;
+}
+
+.walletEmpty {
+  display: grid;
+  min-height: 170px;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #788493;
+  font-size: 10px;
+}
+
+.walletEmpty strong {
+  color: #303b4e;
+  font-size: 12px;
+}
+
+.smallPrimaryButton {
+  min-height: 32px;
+  margin-top: 5px;
+  font-size: 10px;
+}
+
+.rulesPanel {
+  grid-area: rules;
+}
+
+.ruleList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  min-height: 51px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.ruleList li > span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.ruleList strong,
+.ruleList b {
+  overflow: hidden;
+  color: #303b4e;
+  font-size: 10px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ruleList small {
+  overflow: hidden;
+  color: #8d97a4;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ruleList i {
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: #fff7e8;
+  color: #ad7717;
+  font-size: 8px;
+  font-style: normal;
+  text-transform: capitalize;
+}
+
+.notificationPopover {
+  position: absolute;
+  z-index: 6;
+  top: 60px;
+  right: clamp(20px, 4vw, 64px);
+  width: min(330px, calc(100vw - 32px));
+  padding: 15px;
+  border: 1px solid #e7eaf0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgb(22 37 58 / 15%);
+}
+
+.notificationPopover p {
+  margin: 12px 0;
+  color: #687485;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.popoverHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #263246;
+  font-size: 12px;
+}
+
+.popoverHeading button,
+.profilePopoverHeading > button {
+  width: 25px;
+  height: 25px;
+  font-size: 19px;
+}
+
+.popoverLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #238ed0;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.popoverBackdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  justify-items: end;
+  align-items: start;
+  padding: 76px clamp(20px, 4vw, 64px);
+  background: rgb(10 20 30 / 24%);
+  backdrop-filter: blur(2px);
+}
+
+.profilePopover,
+.onboardingPopover {
+  width: min(390px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid #e7eaf0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgb(15 31 48 / 18%);
+}
+
+.profilePopoverHeading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.profilePopoverHeading > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+
+.profilePopoverHeading strong {
+  color: #273246;
+  font-size: 12px;
+}
+
+.profilePopoverHeading small {
+  color: #8a94a2;
+  font-size: 10px;
+}
+
+.accountDetailsList {
+  display: grid;
+  gap: 13px;
+  margin: 16px 0;
+}
+
+.accountDetailsList > div {
+  display: grid;
+  gap: 5px;
+}
+
+.accountDetailsList dt {
+  color: #8892a0;
+  font-size: 9px;
+}
+
+.accountDetailsList dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: #293549;
+  font-size: 11px;
+}
+
+.revealButton {
+  padding: 4px 7px;
+  border: 1px solid #dce5ed;
+  border-radius: 5px;
+  background: #fff;
+  color: #278fce;
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.profilePopoverActions,
+.signOutDialog > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.signOutDialog {
+  width: min(390px, calc(100vw - 32px));
+  align-self: center;
+  justify-self: center;
+  padding: 22px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(15 31 48 / 20%);
+}
+
+.signOutDialog h2 {
+  color: #263246;
+  font-size: 16px;
+}
+
+.signOutDialog > p {
+  margin: 8px 0 18px;
+  color: #778292;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.onboardingPopover {
+  width: min(430px, calc(100vw - 32px));
+}
+
+.onboardingProgressHeading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.onboardingProgressHeading strong {
+  color: #2b374b;
+  font-size: 11px;
+}
+
+.onboardingProgressHeading p {
+  margin-top: 5px;
+  color: #7d8897;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.onboardingProgressHeading > span {
+  color: #268fd0;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.progressTrack {
+  height: 5px;
+  overflow: hidden;
+  margin: 13px 0;
+  border-radius: 999px;
+  background: #e9edf2;
+}
+
+.progressTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #35a8ef;
+  transition: width 180ms ease;
+}
+
+.onboardingList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboardingList li {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr) auto;
+  min-height: 59px;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid #eff1f4;
+}
+
+.onboardingStepIcon {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid #dce6ee;
+  border-radius: 50%;
+  color: #648095;
+  font-size: 9px;
+}
+
+.onboardingList li:first-child .onboardingStepIcon,
+.doneTag {
+  border-color: #cdebd9;
+  background: #ecf8f1;
+  color: #208f59;
+}
+
+.onboardingList li > span:nth-child(2) {
+  display: grid;
+  gap: 4px;
+}
+
+.onboardingList strong {
+  color: #2b374b;
+  font-size: 10px;
+}
+
+.onboardingList small {
+  color: #8892a0;
+  font-size: 9px;
+}
+
+.doneTag {
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 8px;
+}
+
+.startButton {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid #32a6ef;
+  background: #fff;
+  color: #258fce;
+  font-size: 9px;
+}
+
+.startButton:disabled {
+  border-color: #dce2e8;
+  color: #a0a9b5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboardGrid {
+    grid-template-areas:
+      "chart chart"
+      "partition wallets"
+      "activity activity"
+      "rules rules";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .navigation {
+    display: none;
+  }
+
+  .headerActions {
+    gap: 9px;
+  }
+
+  .profileButton > span:last-child {
+    display: none;
+  }
+
+  .hero {
+    min-height: 160px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 18px;
+  }
+
+  .heroActions {
+    width: 100%;
+  }
+
+  .heroActions button {
+    flex: 1;
+  }
+
+  .onboardingBanner {
+    flex-wrap: wrap;
+    margin: 0 14px;
+    padding: 12px;
+  }
+
+  .onboardingBannerText {
+    min-width: calc(100% - 60px);
+  }
+
+  .onboardingBannerButton {
+    width: 100%;
+  }
+
+  .metrics {
+    gap: 9px;
+    padding: 14px;
+  }
+
+  .salaryBalance,
+  .metricCard {
+    min-height: 116px;
+    padding: 13px;
+  }
+
+  .dashboardGrid {
+    grid-template-areas:
+      "chart"
+      "partition"
+      "activity"
+      "wallets"
+      "rules";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 14px 24px;
+  }
+
+  .panelHeading {
+    flex-wrap: wrap;
+  }
+
+  .activityFilters {
+    width: 100%;
+  }
+
+  .activityFilters button {
+    flex: 1;
+  }
+
+  .popoverBackdrop {
+    align-items: center;
+    justify-items: center;
+    padding: 16px;
+  }
+
+  .signOutDialog {
+    align-self: center;
+  }
+}
+
+@media (max-width: 390px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .chartLegend {
+    gap: 7px;
+  }
+
+  .chartLegend span {
+    font-size: 8px;
+  }
+
+  .panel {
+    padding: 13px;
+  }
+
+  .chart {
+    grid-template-columns: 39px 1fr;
+  }
+}

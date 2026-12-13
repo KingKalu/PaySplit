@@ -23,7 +23,20 @@ export type CreateKycVerification = Omit<
   "id" | "createdAt" | "updatedAt"
 >;
 
+export type SalaryAccountIdentityVerification = KycVerification;
+
+export type CreateSalaryAccountIdentityVerification = Omit<
+  SalaryAccountIdentityVerification,
+  "id" | "createdAt" | "updatedAt"
+>;
+
 export interface KycRepository {
   create(verification: CreateKycVerification): Promise<KycVerification>;
+  createSalaryAccountIdentityVerification(
+    verification: CreateSalaryAccountIdentityVerification,
+  ): Promise<SalaryAccountIdentityVerification>;
   findLatestByUserId(userId: string): Promise<KycVerification | null>;
+  findLatestSalaryAccountIdentityVerificationByUserId(
+    userId: string,
+  ): Promise<SalaryAccountIdentityVerification | null>;
 }

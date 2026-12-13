@@ -15,6 +15,10 @@ export type SalaryAccount = {
   updatedAt: Date;
 };
 
+export type SalaryAccountWithBalance = SalaryAccount & {
+  balance: string;
+};
+
 export type CreateSalaryAccount = Omit<
   SalaryAccount,
   "id" | "createdAt" | "updatedAt"
@@ -39,6 +43,9 @@ export type CreateSalaryAccountWebhookEvent = {
 
 export interface SalaryAccountRepository {
   findByUserId(userId: string): Promise<SalaryAccount[]>;
+  findByUserIdWithBalances(
+    userId: string,
+  ): Promise<SalaryAccountWithBalance[]>;
   createMany(accounts: CreateSalaryAccount[]): Promise<SalaryAccount[]>;
   recordWebhookEvent(event: CreateSalaryAccountWebhookEvent): Promise<boolean>;
 }
