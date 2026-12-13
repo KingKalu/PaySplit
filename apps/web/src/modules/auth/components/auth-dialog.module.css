@@ -37,48 +37,6 @@
   padding: 42px 24px 24px;
 }
 
-.closeButton {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #718096;
-  font-size: 28px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.closeButton:hover {
-  background: #f2f5f8;
-  color: #162235;
-}
-
-.dialogActions {
-  margin-top: 12px;
-}
-
-.cancelButton {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid #dce2e9;
-  border-radius: 9px;
-  background: #fff;
-  color: #536174;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.cancelButton:hover {
-  background: #f7f9fb;
-}
-
 .dialogLogo {
   display: block;
   margin: 0 auto 10px;

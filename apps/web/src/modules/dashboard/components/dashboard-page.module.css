@@ -69,16 +69,26 @@
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  min-height: 205px;
-  align-items: center;
+  min-height: 236px;
+  align-items: flex-end;
   justify-content: space-between;
-  padding: 28px clamp(20px, 4vw, 64px);
+  padding: 22px clamp(20px, 2.4vw, 32px) 14px;
+  overflow: hidden;
+  border-top: 3px solid #14a5f2;
+  border-bottom: 3px solid #14a5f2;
   background:
-    radial-gradient(ellipse at 9% 85%, rgb(0 137 193 / 25%), transparent 37%),
-    radial-gradient(ellipse at 62% 55%, rgb(17 48 64 / 26%), transparent 46%),
-    #071017;
+    radial-gradient(ellipse at 60% 48%, rgb(17 48 64 / 28%), transparent 48%),
+    radial-gradient(ellipse at 9% 85%, rgb(0 137 193 / 18%), transparent 38%),
+    linear-gradient(110deg, #030709, #061118 52%, #030709);
   color: #f7f9fc;
+}
+
+.heroGreeting {
+  position: relative;
+  z-index: 2;
 }
 
 .eyebrow {
@@ -90,15 +100,16 @@
 }
 
 .hero h1 {
-  margin-bottom: 8px;
-  font-size: clamp(23px, 3vw, 34px);
-  font-weight: 550;
-  letter-spacing: -0.035em;
+  margin-bottom: 6px;
+  font-size: clamp(22px, 2.5vw, 25px);
+  font-weight: 450;
+  letter-spacing: -0.025em;
 }
 
 .hero p:last-child {
+  margin: 0;
   color: #bdc7d2;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .verifiedBadge {
@@ -243,6 +254,7 @@
   width: min(100%, 478px);
   max-height: calc(100svh - 48px);
   overflow-y: auto;
+  padding-bottom: 24px;
   border: 1px solid rgb(255 255 255 / 70%);
   border-radius: 14px;
   background: #fff;
@@ -250,7 +262,7 @@
 }
 
 .dialogHeader {
-  padding: 26px 20px 14px;
+  padding: 52px 56px 14px;
   background:
     radial-gradient(ellipse at 12% -25%, rgb(210 215 224 / 70%), transparent 42%),
     radial-gradient(ellipse at 92% -45%, rgb(221 225 233 / 85%), transparent 46%),
@@ -268,25 +280,6 @@
 .dialogHeader p {
   color: #788395;
   font-size: 10px;
-}
-
-.cancelSetupButton {
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  right: 12px;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #586579;
-  font: inherit;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.cancelSetupButton:hover {
-  background: #f0f3f6;
 }
 
 .progress {
@@ -735,7 +728,7 @@
   }
 
   .dialogHeader {
-    padding: 20px 12px 12px;
+    padding: 50px 48px 12px;
   }
 
   .progress {
@@ -819,9 +812,7 @@
 
 .iconButton,
 .profileButton,
-.searchBar button,
-.popoverHeading button,
-.profilePopoverHeading > button {
+.searchBar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -885,18 +876,13 @@
   font-size: 20px;
 }
 
-.hero {
-  min-height: 184px;
-}
-
-.hero h1 {
-  margin-bottom: 10px;
-}
-
 .heroActions {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-bottom: 2px;
 }
 
 .exportButton,
@@ -1614,7 +1600,7 @@
   top: 60px;
   right: clamp(20px, 4vw, 64px);
   width: min(330px, calc(100vw - 32px));
-  padding: 15px;
+  padding: 24px 15px;
   border: 1px solid #e7eaf0;
   border-radius: 10px;
   background: #fff;
@@ -1632,31 +1618,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-right: 42px;
   color: #263246;
   font-size: 12px;
-}
-
-.popoverHeading button,
-.profilePopoverHeading > button {
-  width: 25px;
-  height: 25px;
-  font-size: 19px;
-}
-
-.popoverHeading .popoverCancelButton {
-  width: auto;
-  height: auto;
-  padding: 5px 8px;
-  border: 1px solid #d6dce5;
-  border-radius: 6px;
-  background: #fff;
-  color: #536174;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.popoverHeading .popoverCancelButton:hover {
-  background: #f7f9fc;
 }
 
 .popoverLink {
@@ -1683,8 +1647,9 @@
 
 .profilePopover,
 .onboardingPopover {
+  position: relative;
   width: min(390px, calc(100vw - 32px));
-  padding: 18px;
+  padding: 24px 18px;
   border: 1px solid #e7eaf0;
   border-radius: 12px;
   background: #fff;
@@ -1695,6 +1660,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-right: 42px;
   padding-bottom: 14px;
   border-bottom: 1px solid #edf0f4;
 }
@@ -1760,14 +1726,15 @@
 }
 
 .profilePopoverActions {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .signOutDialog {
+  position: relative;
   width: min(390px, calc(100vw - 32px));
   align-self: center;
   justify-self: center;
-  padding: 22px;
+  padding: 50px 22px 24px;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 20px 60px rgb(15 31 48 / 20%);
@@ -1783,6 +1750,10 @@
   color: #778292;
   font-size: 11px;
   line-height: 1.5;
+}
+
+.signOutDialog > div {
+  grid-template-columns: 1fr;
 }
 
 .onboardingPopover {
@@ -1934,6 +1905,22 @@
   }
 }
 
+@media (max-width: 820px) {
+  .hero {
+    min-height: 0;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 18px 18px;
+  }
+
+  .heroActions {
+    width: 100%;
+    justify-content: flex-end;
+    margin: 0;
+  }
+}
+
 @media (max-width: 720px) {
   .navigation {
     display: none;
@@ -1945,14 +1932,6 @@
 
   .profileButton > span:last-child {
     display: none;
-  }
-
-  .hero {
-    min-height: 160px;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 18px;
-    padding: 22px 18px;
   }
 
   .heroActions {

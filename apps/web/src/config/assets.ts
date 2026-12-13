@@ -1,6 +1,6 @@
 export const assets = {
   appStoreBadgeIcon: "/assets/app-store-badge-icon.svg",
-  brandMark: "/assets/paysplit-mark.svg",
+  brandMark: "/assets/paysplit-primary-logo.png",
   dashboardPreview: "/assets/paysplit-dashboard-preview.svg",
   googlePlayBadgeIcon: "/assets/google-play-badge-icon.svg",
   kycCameraIcon: "/assets/kyc-camera-icon.svg",

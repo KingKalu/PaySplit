@@ -29,6 +29,8 @@ import { useSalaryAccountsQuery } from "../../salary-accounts/queries/use-salary
 import { getSalaryAccountProvisioningStatus } from "../../salary-accounts/api/salary-accounts-api";
 import { useTransactionsQuery } from "../../transactions/queries/use-transactions-query";
 import type { Transaction } from "../../transactions/api/transactions-api";
+import { ModalCloseButton } from "../../../components/modal-close-button";
+import { DashboardBannerCarousel } from "./dashboard-banner-carousel";
 import styles from "./dashboard-page.module.css";
 
 type SetupStep = "income" | "wallet" | "recipient" | "rules";
@@ -700,12 +702,13 @@ export function DashboardPage() {
       )}
 
       <section className={styles.hero}>
-        <div>
+        <div className={styles.heroGreeting}>
           <h1>
             Good {greetingPeriod}, {greetingName}!
           </h1>
           <p>{todayLabel}</p>
         </div>
+        <DashboardBannerCarousel />
         <div className={styles.heroActions}>
           <button
             className={styles.exportButton}
@@ -1126,13 +1129,10 @@ export function DashboardPage() {
         >
           <div className={styles.popoverHeading}>
             <strong>Notification</strong>
-            <button
-              className={styles.popoverCancelButton}
-              onClick={() => setShowNotifications(false)}
-              type="button"
-            >
-              Cancel
-            </button>
+            <ModalCloseButton
+              ariaLabel="Close notifications"
+              onClose={() => setShowNotifications(false)}
+            />
           </div>
           {isOnboardingComplete ? (
             <p>You’re all caught up. New account updates will appear here.</p>
@@ -1174,13 +1174,10 @@ export function DashboardPage() {
                 <strong>{currentUser.data.name}</strong>
                 <small>PaySplit account</small>
               </span>
-              <button
-                aria-label="Close account details"
-                onClick={() => setShowProfile(false)}
-                type="button"
-              >
-                ×
-              </button>
+              <ModalCloseButton
+                ariaLabel="Close account details"
+                onClose={() => setShowProfile(false)}
+              />
             </div>
             <dl className={styles.accountDetailsList}>
               <div>
@@ -1223,13 +1220,6 @@ export function DashboardPage() {
             <div className={styles.profilePopoverActions}>
               <button
                 className={styles.secondaryButton}
-                onClick={() => setShowProfile(false)}
-                type="button"
-              >
-                Cancel
-              </button>
-              <button
-                className={styles.secondaryButton}
                 onClick={() => {
                   setShowProfile(false);
                   setShowSignOut(true);
@@ -1270,18 +1260,15 @@ export function DashboardPage() {
             onClick={(event) => event.stopPropagation()}
             role="alertdialog"
           >
+            <ModalCloseButton
+              ariaLabel="Cancel sign out"
+              disabled={signOut.isPending}
+              onClose={() => setShowSignOut(false)}
+            />
             <h2 id="signout-title">Sign out of PaySplit?</h2>
             <p>You’ll need to sign in again to access your account.</p>
             {signOutError && <p className={styles.error}>{signOutError}</p>}
             <div>
-              <button
-                className={styles.secondaryButton}
-                disabled={signOut.isPending}
-                onClick={() => setShowSignOut(false)}
-                type="button"
-              >
-                Cancel
-              </button>
               <button
                 className={styles.primaryButton}
                 disabled={signOut.isPending}
@@ -1309,13 +1296,10 @@ export function DashboardPage() {
           >
             <div className={styles.popoverHeading}>
               <strong>Complete Onboarding</strong>
-              <button
-                className={styles.popoverCancelButton}
-                onClick={() => setShowOnboarding(false)}
-                type="button"
-              >
-                Cancel
-              </button>
+              <ModalCloseButton
+                ariaLabel="Close onboarding"
+                onClose={() => setShowOnboarding(false)}
+              />
             </div>
             <div className={styles.onboardingProgressHeading}>
               <div>
@@ -1449,13 +1433,10 @@ export function DashboardPage() {
             aria-modal="true"
             aria-labelledby="setup-title"
           >
-            <button
-              className={styles.cancelSetupButton}
-              onClick={() => setShowSetup(false)}
-              type="button"
-            >
-              Cancel
-            </button>
+            <ModalCloseButton
+              ariaLabel="Close salary partition setup"
+              onClose={() => setShowSetup(false)}
+            />
             <header className={styles.dialogHeader}>
               <h2 id="setup-title">Configure your Salary Partitions</h2>
               <p>Complete 5 steps to activate automated payroll distribution.</p>
