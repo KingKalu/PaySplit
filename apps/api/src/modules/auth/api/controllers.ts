@@ -4,6 +4,21 @@ import type { LoginCommand, SignUpCommand } from "../application/commands.js";
 import { getAuthHeaders } from "../../../core/http/authentication.js";
 import { authService } from "./dependencies.js";
 
+const strongPasswordSchema = z
+  .string()
+  .min(12, "Password must be at least 12 characters")
+  .regex(/[a-z]/, "Password must contain a lowercase letter")
+  .regex(/[A-Z]/, "Password must contain an uppercase letter")
+  .regex(/\d/, "Password must contain a number")
+  .regex(/[^A-Za-z0-9]/, "Password must contain a special character")
+  .max(128, "Password must be at most 128 characters");
+
+const signUpSchema = z.object({
+  name: z.string().trim().min(1, "Name is required"),
+  email: z.email(),
+  password: strongPasswordSchema,
+});
+
 const forwardAuthResponse = async (
   response: globalThis.Response,
   res: ExpressResponse,
@@ -35,7 +50,8 @@ export const signUpController: RequestHandler<
   unknown,
   SignUpCommand
 > = async (req, res) => {
-  await forwardAuthResponse(await authService.signUp(req.body), res);
+  const command = signUpSchema.parse(req.body);
+  await forwardAuthResponse(await authService.signUp(command), res);
 };
 
 export const signOutController: RequestHandler = async (req, res) => {
