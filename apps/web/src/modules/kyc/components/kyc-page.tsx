@@ -16,6 +16,7 @@ import {
 } from "../api/kyc-api";
 import { useKycStatusQuery } from "../queries/use-kyc-status-query";
 import { kycQueryKeys } from "../queries/kyc-query-keys";
+import { salaryAccountQueryKeys } from "../../salary-accounts/queries/salary-account-query-keys";
 import type {
   IdentityDocumentType,
   KycStatus,
@@ -262,6 +263,14 @@ export function KycPage() {
       setSalaryAccountProvisioningStatus(
         submission.salaryAccountProvisioningStatus,
       );
+      if (
+        submission.salaryAccountProvisioningStatus === "ACTIVE" ||
+        submission.salaryAccountProvisioningStatus === "PENDING"
+      ) {
+        await queryClient.invalidateQueries({
+          queryKey: salaryAccountQueryKeys.list,
+        });
+      }
       queryClient.setQueryData(
         kycQueryKeys.status,
         statusFromVerification(verification),
@@ -333,6 +342,14 @@ export function KycPage() {
       setSalaryAccountProvisioningStatus(
         submission.salaryAccountProvisioningStatus,
       );
+      if (
+        submission.salaryAccountProvisioningStatus === "ACTIVE" ||
+        submission.salaryAccountProvisioningStatus === "PENDING"
+      ) {
+        await queryClient.invalidateQueries({
+          queryKey: salaryAccountQueryKeys.list,
+        });
+      }
       const verification = submission.verification;
       queryClient.setQueryData<KycStatus>(kycQueryKeys.status, (current) =>
         current
