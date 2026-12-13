@@ -43,6 +43,9 @@ export function LandingPage() {
               <span className={styles.userGreeting}>
                 Hi, {user.name.trim().split(/\s+/)[0]}
               </span>
+              <Link className={styles.loginButton} href="/dashboard">
+                Dashboard
+              </Link>
               <Link className={styles.loginButton} href="/kyc">
                 Complete KYC
               </Link>

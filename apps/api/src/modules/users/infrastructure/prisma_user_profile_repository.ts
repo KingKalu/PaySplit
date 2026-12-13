@@ -14,6 +14,8 @@ const profileSelect = {
   image: true,
   country: true,
   expectedSalaryDay: true,
+  salaryEmployer: true,
+  monthlySalaryAmount: true,
   bio: true,
   createdAt: true,
   updatedAt: true,
@@ -22,21 +24,33 @@ const profileSelect = {
 export class PrismaUserProfileRepository implements UserProfileRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  findByUserId(userId: string): Promise<UserProfileRecord | null> {
-    return this.prisma.user.findUnique({
+  async findByUserId(userId: string): Promise<UserProfileRecord | null> {
+    const profile = await this.prisma.user.findUnique({
       where: { id: userId },
       select: profileSelect,
     });
+
+    return profile
+      ? {
+          ...profile,
+          monthlySalaryAmount: profile.monthlySalaryAmount?.toString() ?? null,
+        }
+      : null;
   }
 
-  updateByUserId(
+  async updateByUserId(
     userId: string,
     update: UserProfileUpdate,
   ): Promise<UserProfileRecord> {
-    return this.prisma.user.update({
+    const profile = await this.prisma.user.update({
       where: { id: userId },
       data: update,
       select: profileSelect,
     });
+
+    return {
+      ...profile,
+      monthlySalaryAmount: profile.monthlySalaryAmount?.toString() ?? null,
+    };
   }
 }

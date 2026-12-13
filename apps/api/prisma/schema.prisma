@@ -53,6 +53,22 @@ enum BeneficiaryCategory {
   OTHER
 }
 
+enum SplitRuleDestinationType {
+  WALLET
+  BENEFICIARY
+}
+
+enum SplitRuleAllocationMethod {
+  FIXED_AMOUNT
+  PERCENTAGE
+}
+
+enum SplitRuleStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+}
+
 enum LedgerAccountType {
   WALLET
   SALARY_ACCOUNT
@@ -83,26 +99,29 @@ enum LedgerEntryDirection {
 }
 
 model User {
-  id                String              @id @default(uuid()) @db.Uuid
-  name              String
-  email             String              @unique
-  emailVerified     Boolean
-  role              Role                @default(CUSTOMER)
-  phoneNumber       String?
-  image             String?
-  country           String?
-  expectedSalaryDay Int?
-  bio               String?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  sessions          Session[]
-  accounts          Account[]
-  kycVerifications  KycVerification[]
-  salaryAccounts    SalaryAccount[]
-  wallets           Wallet[]
-  beneficiaries     Beneficiary[]
-  ledgerAccounts    LedgerAccount[]
-  transactions      LedgerTransaction[]
+  id                  String              @id @default(uuid()) @db.Uuid
+  name                String
+  email               String              @unique
+  emailVerified       Boolean
+  role                Role                @default(CUSTOMER)
+  phoneNumber         String?
+  image               String?
+  country             String?
+  expectedSalaryDay   Int?
+  salaryEmployer      String?             @db.VarChar(100)
+  monthlySalaryAmount Decimal?            @db.Decimal(19, 2)
+  bio                 String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  sessions            Session[]
+  accounts            Account[]
+  kycVerifications    KycVerification[]
+  salaryAccounts      SalaryAccount[]
+  wallets             Wallet[]
+  beneficiaries       Beneficiary[]
+  splitRules          SplitRule[]
+  ledgerAccounts      LedgerAccount[]
+  transactions        LedgerTransaction[]
 }
 
 model KycVerification {
@@ -157,6 +176,7 @@ model Wallet {
   updatedAt     DateTime       @updatedAt
   user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
   ledgerAccount LedgerAccount?
+  splitRules    SplitRule[]
 
   @@index([userId, deletedAt, createdAt])
 }
@@ -175,8 +195,31 @@ model Beneficiary {
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   user             User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  splitRules       SplitRule[]
 
   @@index([userId, deletedAt, createdAt])
+}
+
+model SplitRule {
+  id               String                    @id @default(uuid()) @db.Uuid
+  userId           String                    @db.Uuid
+  name             String                    @db.VarChar(100)
+  destinationType  SplitRuleDestinationType
+  walletId         String?                   @db.Uuid
+  beneficiaryId    String?                   @db.Uuid
+  allocationMethod SplitRuleAllocationMethod
+  allocationValue  Decimal                   @db.Decimal(19, 4)
+  priority         Int
+  status           SplitRuleStatus           @default(DRAFT)
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  user             User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  wallet           Wallet?                   @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  beneficiary      Beneficiary?              @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+
+  @@unique([walletId])
+  @@unique([beneficiaryId])
+  @@index([userId, createdAt])
 }
 
 model LedgerAccount {

@@ -9,4 +9,8 @@ export const assets = {
   kycNotificationIcon: "/assets/kyc-notification-icon.svg",
   kycUploadIcon: "/assets/kyc-upload-icon.svg",
   kycSuccessIcon: "/assets/kyc-success-icon.svg",
+  setupIncomeIcon: "/assets/setup-income-icon.svg",
+  setupWalletIcon: "/assets/setup-wallet-icon.svg",
+  setupRecipientIcon: "/assets/setup-recipient-icon.svg",
+  setupRulesIcon: "/assets/setup-rules-icon.svg",
 } as const;

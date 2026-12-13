@@ -7,6 +7,8 @@ export type UserProfileRecord = {
   image: string | null;
   country: string | null;
   expectedSalaryDay: number | null;
+  salaryEmployer: string | null;
+  monthlySalaryAmount: string | null;
   bio: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -19,7 +21,14 @@ export type UserProfile = UserProfileRecord & {
 export type UserProfileUpdate = Partial<
   Pick<
     UserProfileRecord,
-    "name" | "phoneNumber" | "image" | "country" | "expectedSalaryDay" | "bio"
+    | "name"
+    | "phoneNumber"
+    | "image"
+    | "country"
+    | "expectedSalaryDay"
+    | "salaryEmployer"
+    | "monthlySalaryAmount"
+    | "bio"
   >
 >;
 

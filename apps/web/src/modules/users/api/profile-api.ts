@@ -8,12 +8,17 @@ export type UserProfile = {
   phoneNumber: string | null;
   country: string | null;
   expectedSalaryDay: number | null;
+  salaryEmployer: string | null;
+  monthlySalaryAmount: string | null;
   nextExpectedSalaryDate: string | null;
 };
 
 export type UpdateProfileInput = {
-  country: string;
-  phoneNumber: string;
+  country?: string;
+  phoneNumber?: string;
+  expectedSalaryDay?: number;
+  salaryEmployer?: string;
+  monthlySalaryAmount?: string;
 };
 
 type UserProfileResponse = {

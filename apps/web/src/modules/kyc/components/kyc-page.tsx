@@ -399,7 +399,7 @@ export function KycPage() {
               onPhoneCountryCodeChange={setPhoneCountryCode}
               onPhoneChange={setPhoneNumber}
               onSubmit={handleProfileSubmit}
-              onSkip={() => router.push("/")}
+              onSkip={() => router.push("/dashboard")}
             />
           )}
 
@@ -483,7 +483,7 @@ export function KycPage() {
         <VerifiedResult
           name={currentUser.data.name}
           method={status.data.method}
-          onContinue={() => router.push("/")}
+          onContinue={() => router.push("/dashboard")}
         />
       )}
     </KycShell>
@@ -505,7 +505,7 @@ function KycShell({
           <span>Paysplit</span>
         </Link>
         <nav className={styles.mainNavigation} aria-label="Main navigation">
-          <Link href="/" aria-current="page">
+          <Link href="/dashboard" aria-current="page">
             Dashboard
           </Link>
           <span>Transactions</span>

@@ -16,6 +16,14 @@ const updateProfileSchema = z
     phoneNumber: z.string().trim().min(1).max(32).nullable().optional(),
     image: z.url().max(2048).nullable().optional(),
     expectedSalaryDay: z.number().int().min(1).max(31).nullable().optional(),
+    salaryEmployer: z.string().trim().min(1).max(100).nullable().optional(),
+    monthlySalaryAmount: z
+      .string()
+      .trim()
+      .regex(/^\d{1,17}(?:\.\d{1,2})?$/, "Salary must be a positive amount")
+      .refine((value) => Number(value) > 0, "Salary must be a positive amount")
+      .nullable()
+      .optional(),
     bio: z.string().trim().max(500).nullable().optional(),
   })
   .strict()
