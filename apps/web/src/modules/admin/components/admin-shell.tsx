@@ -29,7 +29,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
     if (!isLoading && !error && !user) {
       router.replace("/admin/login");
     } else if (!isLoading && user && user.role !== "ADMIN") {
-      router.replace("/dashboard");
+      router.replace("/admin/login");
     }
   }, [error, isLoading, router, user]);
 
