@@ -4,7 +4,12 @@ import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -22,6 +27,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  Users,
   WalletCards,
 } from "lucide-react";
 import {
@@ -1640,6 +1646,26 @@ export function DashboardPage() {
                           router.push("/kyc");
                           return;
                         }
+                        const hasWallets = (wallets.data?.length ?? 0) > 0;
+                        const hasBeneficiaries =
+                          (beneficiaries.data?.length ?? 0) > 0;
+                        const nextSetupStep: SetupStep = hasWallets
+                          ? hasBeneficiaries
+                            ? "rules"
+                            : "recipient"
+                          : "wallet";
+                        setStep(nextSetupStep);
+                        setFormError("");
+                        setDestinationId("");
+                        if (
+                          nextSetupStep === "rules" &&
+                          !hasWallets &&
+                          hasBeneficiaries
+                        ) {
+                          setDestinationType("BENEFICIARY");
+                        } else {
+                          setDestinationType("WALLET");
+                        }
                         setShowOnboarding(false);
                         setShowSetup(true);
                       }}
@@ -1687,7 +1713,15 @@ export function DashboardPage() {
               </p>
             </header>
 
-            <ol className={styles.progress} aria-label="Setup progress">
+            <ol
+              aria-label="Setup progress"
+              className={styles.progress}
+              style={
+                {
+                  "--progress": `${(stepIndex / (setupSteps.length - 1)) * 100}%`,
+                } as CSSProperties
+              }
+            >
               {setupSteps.map((item, index) => {
                 const isComplete = index < stepIndex;
                 const isActive = index === stepIndex;
@@ -1824,6 +1858,7 @@ export function DashboardPage() {
                         }
                         placeholder="e.g. ₦1,500,000"
                         required={hasTargetAmount}
+                        step="0.01"
                         type="number"
                         value={targetAmount}
                       />
@@ -2009,7 +2044,7 @@ export function DashboardPage() {
                       <input
                         maxLength={100}
                         onChange={(event) => setRuleName(event.target.value)}
-                        placeholder="e.g. Payment for rent"
+                        placeholder="e.g. Payment for gbese"
                         required
                         value={ruleName}
                       />
@@ -2043,7 +2078,9 @@ export function DashboardPage() {
                         }}
                         type="radio"
                       />
-                      <span className={styles.destinationOptionIcon}>▣</span>
+                      <span className={styles.destinationOptionIcon}>
+                        <WalletCards aria-hidden="true" size={18} />
+                      </span>
                       <span>
                         <strong>Move to Wallet</strong>
                         <small>Internal budget, savings account</small>
@@ -2059,7 +2096,9 @@ export function DashboardPage() {
                         }}
                         type="radio"
                       />
-                      <span className={styles.destinationOptionIcon}>◉</span>
+                      <span className={styles.destinationOptionIcon}>
+                        <Users aria-hidden="true" size={18} />
+                      </span>
                       <span>
                         <strong>Send to Beneficiary</strong>
                         <small>External bank payout</small>
@@ -2132,14 +2171,9 @@ export function DashboardPage() {
                     This rule will be saved as a draft. It won’t move money
                     until split execution is available.
                   </p>
-                  <footer className={styles.formFooter}>
-                    <button
-                      className={styles.secondaryButton}
-                      onClick={() => goToStep("recipient")}
-                      type="button"
-                    >
-                      Go Back
-                    </button>
+                  <footer
+                    className={`${styles.formFooter} ${styles.formFooterSingle}`}
+                  >
                     <button
                       className={styles.primaryButton}
                       disabled={createRule.isPending}

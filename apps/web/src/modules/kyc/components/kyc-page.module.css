@@ -436,7 +436,7 @@
 
 .phoneInputGroup {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: 80px minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid #dce3e9;
   border-radius: 8px;
@@ -661,6 +661,11 @@
   border: 1px solid #e1e6eb;
   border-radius: 9px;
   cursor: pointer;
+}
+
+.disabledRegion {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .regionChoice input,

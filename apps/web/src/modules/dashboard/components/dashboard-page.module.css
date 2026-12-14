@@ -251,7 +251,7 @@
 
 .dialog {
   position: relative;
-  width: min(100%, 478px);
+  width: min(100%, 560px);
   max-height: calc(100svh - 48px);
   overflow-y: auto;
   padding-bottom: 24px;
@@ -262,7 +262,7 @@
 }
 
 .dialogHeader {
-  padding: 52px 56px 14px;
+  padding: 38px 32px 12px;
   background:
     radial-gradient(
       ellipse at 12% -25%,
@@ -301,11 +301,15 @@
 
 .progress::before {
   position: absolute;
-  top: 17px;
+  top: 20px;
   right: 19%;
   left: 19%;
   height: 1px;
-  background: #d7dce4;
+  background: linear-gradient(
+    to right,
+    #31a7ef var(--progress, 0%),
+    #d7dce4 var(--progress, 0%)
+  );
   content: "";
 }
 
@@ -323,11 +327,11 @@
 .progressIcon {
   z-index: 1;
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   place-items: center;
   border: 1px solid #dfe3e9;
-  border-radius: 9px;
+  border-radius: 12px;
   background: #fff;
 }
 
@@ -359,7 +363,7 @@
 }
 
 .formArea {
-  padding: 17px 17px 16px;
+  padding: 17px 19px 16px;
 }
 
 .formArea h3 {
@@ -388,10 +392,10 @@
 .field select {
   width: 100%;
   min-width: 0;
-  height: 43px;
+  height: 50px;
   padding: 0 11px;
   border: 1px solid #d6dce5;
-  border-radius: 9px;
+  border-radius: 11px;
   outline: none;
   background: #fff;
   color: #202a3a;
@@ -436,9 +440,18 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 9px;
-  margin: 20px -17px -16px;
-  padding: 15px 17px 0;
+  margin: 20px -19px -16px;
+  padding: 15px 19px 0;
   border-top: 1px solid #edf0f4;
+}
+
+.formFooterSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.formFooterSingle .primaryButton {
+  min-height: 50px;
+  border-radius: 11px;
 }
 
 .primaryButton,
@@ -558,30 +571,36 @@
 .destinationOptions label {
   display: flex;
   min-width: 0;
-  align-items: flex-start;
-  gap: 7px;
-  padding: 8px;
+  min-height: 54px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
   border: 1px solid #dce1e8;
-  border-radius: 9px;
+  border-radius: 11px;
   cursor: pointer;
 }
 
 .destinationOptions label:has(input:checked) {
-  border-color: #31a7ef;
+  border-color: #172033;
+  box-shadow: 0 0 0 1px #172033;
 }
 
 .destinationOptions input {
-  margin-top: 2px;
-  accent-color: #31a7ef;
+  order: 3;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  accent-color: #172033;
 }
 
 .destinationOptionIcon {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 7px;
+  border-radius: 11px;
   background: #f0f3f6;
   color: #596372;
   font-size: var(--app-body-font-size);
@@ -589,6 +608,8 @@
 
 .destinationOptions label span:last-child {
   display: grid;
+  min-width: 0;
+  flex: 1;
   gap: 4px;
 }
 
@@ -601,7 +622,10 @@
 .destinationOptions small {
   color: #838d9b;
   font-size: var(--app-body-font-size);
+  overflow: hidden;
   line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .segmentedControl {
@@ -614,8 +638,8 @@
 }
 
 .segmentedControl button {
-  min-height: 27px;
-  padding: 0 8px;
+  min-height: 30px;
+  padding: 0 9px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -738,7 +762,7 @@
   }
 
   .dialogHeader {
-    padding: 50px 48px 12px;
+    padding: 36px 20px 12px;
   }
 
   .progress {

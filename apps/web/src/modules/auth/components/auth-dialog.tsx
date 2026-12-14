@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, Star } from "lucide-react";
 import { assets } from "../../../config/assets";
 import { ModalCloseButton } from "../../../components/modal-close-button";
 import {
@@ -20,6 +21,7 @@ type Props = {
   initialView: AuthDialogView;
   onClose: () => void;
   onContinue?: () => void;
+  onGoToDashboard?: () => void;
   onSignInSuccess?: () => void;
 };
 
@@ -40,6 +42,7 @@ export function AuthDialog({
   initialView,
   onClose,
   onContinue,
+  onGoToDashboard,
   onSignInSuccess,
 }: Props) {
   const [view, setView] = useState<InternalView>(initialView);
@@ -80,7 +83,9 @@ export function AuthDialog({
         aria-modal="true"
         aria-labelledby="auth-dialog-title"
       >
-        <ModalCloseButton ariaLabel="Close dialog" onClose={onClose} />
+        {view !== "welcome" && (
+          <ModalCloseButton ariaLabel="Close dialog" onClose={onClose} />
+        )}
 
         {view === "sign-in" && (
           <SignInForm
@@ -115,7 +120,12 @@ export function AuthDialog({
           />
         )}
         {view === "welcome" && (
-          <WelcomeMessage onContinue={onContinue ?? onClose} />
+          <WelcomeMessage
+            onContinue={onContinue ?? onClose}
+            onGoToDashboard={
+              onGoToDashboard ?? onSignInSuccess ?? onClose
+            }
+          />
         )}
       </section>
     </div>
@@ -531,37 +541,64 @@ function VerificationMessage({
   );
 }
 
-function WelcomeMessage({ onContinue }: { onContinue: () => void }) {
+function WelcomeMessage({
+  onContinue,
+  onGoToDashboard,
+}: {
+  onContinue: () => void;
+  onGoToDashboard: () => void;
+}) {
   const { data: user } = useCurrentUserQuery();
   const firstName = user?.name.trim().split(/\s+/)[0] || "there";
 
   return (
     <div className={styles.welcomeContent}>
-      <div className={styles.successIcon} aria-hidden="true">
-        ✓
+      <div className={styles.successArtwork} aria-hidden="true">
+        <div className={styles.successIcon}>
+          <Check size={60} strokeWidth={4} />
+        </div>
       </div>
       <h2 className={styles.dialogTitle} id="auth-dialog-title">
         Welcome to PaySplit, {firstName}
       </h2>
       <p className={styles.dialogSubtitle}>
-        Your account is ready. Let’s personalize your profile and set up your
-        salary partitions.
+        Your account and security credentials are confirmed. Let's personalise
+        your profile and set up your salary partitions in under 3 minutes.
       </p>
       <div className={styles.welcomeCards}>
         <article className={styles.welcomeCard}>
-          <span className={styles.stepLabel}>Step 1</span>
-          <h3>Profile &amp; identity verification</h3>
-          <p>Complete your profile and required identity checks.</p>
+          <span className={styles.stepLabel}>
+            <Star aria-hidden="true" size={11} fill="currentColor" />
+            Step 1
+          </span>
+          <h3>Profile &amp; Identity Verification</h3>
+          <p>Biometric liveness</p>
         </article>
         <article className={styles.welcomeCard}>
-          <span className={styles.stepLabel}>Step 2</span>
-          <h3>Setup checklist</h3>
-          <p>Prepare your salary account, Wallets and split rules.</p>
+          <span className={styles.stepLabel}>
+            <Star aria-hidden="true" size={11} fill="currentColor" />
+            Step 2
+          </span>
+          <h3>Setup Checklist</h3>
+          <p>Income, vaults &amp; rules</p>
         </article>
       </div>
-      <button className={styles.primaryButton} onClick={onContinue}>
-        Continue to KYC
-      </button>
+      <div className={styles.welcomeActions}>
+        <button
+          className={styles.secondaryButton}
+          onClick={onGoToDashboard}
+          type="button"
+        >
+          Go to Dashboard
+        </button>
+        <button
+          className={styles.primaryButton}
+          onClick={onContinue}
+          type="button"
+        >
+          Continue to KYC
+        </button>
+      </div>
     </div>
   );
 }
