@@ -3,6 +3,8 @@ import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
 import { settings } from "../../../core/settings.js";
 import { verifyHePaidWebhookSignature } from "../../../shared/infrastructure/hepaid-webhook-signature.js";
+import type { SplitExecutionService } from "../../split-executions/application/services.js";
+import { splitExecutionService } from "../../split-executions/api/dependencies.js";
 import type { SalaryAccountService } from "../application/services.js";
 import { salaryAccountService } from "./dependencies.js";
 
@@ -42,6 +44,10 @@ export const createHePaidWebhookController =
   (
     service: Pick<SalaryAccountService, "confirmIncomingPayment">,
     webhookSecret: string | undefined,
+    executionService?: Pick<
+      SplitExecutionService,
+      "ensureAutomaticForProviderTransaction"
+    >,
   ): RequestHandler =>
   async (req, res) => {
     if (!webhookSecret) {
@@ -103,10 +109,18 @@ export const createHePaidWebhookController =
         : null,
     });
 
+    if (!executionService) {
+      throw new HttpError(503, "Split execution processing is unavailable");
+    }
+    await executionService.ensureAutomaticForProviderTransaction(
+      event.data.transaction.id,
+    );
+
     res.status(200).json({ received: true, duplicate: !recorded });
   };
 
 export const receiveHePaidWebhookController = createHePaidWebhookController(
   salaryAccountService,
   settings.hepaidWebhookSecret,
+  splitExecutionService,
 );

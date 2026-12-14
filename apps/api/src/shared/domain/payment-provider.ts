@@ -70,6 +70,35 @@ export type ResolvedBankAccount = ResolveBankAccountInput & {
   bankName: string | null;
 };
 
+export type BankTransferStatus =
+  "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "REVERSED";
+
+export type CreateBankTransferInput = {
+  reference: string;
+  idempotencyKey: string;
+  amount: number;
+  currency: string;
+  recipient: {
+    bankCode: string;
+    bankName: string | null;
+    accountNumber: string;
+    accountName: string;
+  };
+  narration: string;
+};
+
+export type BankTransferResult = {
+  id: string;
+  reference: string;
+  mode: "Test" | "Live";
+  status: BankTransferStatus;
+  amount: number;
+  currency: string;
+  fee: number;
+  failureReason: string | null;
+  completedAt: Date | null;
+};
+
 export class PaymentProviderError extends Error {
   constructor(
     message: string,
@@ -94,4 +123,8 @@ export interface PaymentProvider {
   resolveBankAccount(
     input: ResolveBankAccountInput,
   ): Promise<ResolvedBankAccount>;
+  createBankTransfer(
+    input: CreateBankTransferInput,
+  ): Promise<BankTransferResult>;
+  getBankTransfer(reference: string): Promise<BankTransferResult>;
 }

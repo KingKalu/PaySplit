@@ -80,6 +80,12 @@ const createProvider = (
   async resolveBankAccount() {
     throw new Error("not used");
   },
+  async createBankTransfer() {
+    throw new Error("not used");
+  },
+  async getBankTransfer() {
+    throw new Error("not used");
+  },
 });
 
 const createKycRepository = (
