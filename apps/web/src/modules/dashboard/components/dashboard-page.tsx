@@ -9,8 +9,10 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Bell,
+  Check,
   ChevronRight,
   CircleDollarSign,
+  Copy,
   Eye,
   EyeOff,
   GraduationCap,
@@ -236,6 +238,7 @@ export function DashboardPage() {
   const [showSalaryBalance, setShowSalaryBalance] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("ALL");
+  const [accountCopyMessage, setAccountCopyMessage] = useState("");
   const [signOutError, setSignOutError] = useState("");
   const [salaryEmployer, setSalaryEmployer] = useState("");
   const [monthlySalaryAmount, setMonthlySalaryAmount] = useState("");
@@ -588,15 +591,12 @@ export function DashboardPage() {
     totalAllocated > 0 ? (walletAllocations / totalAllocated) * 100 : 50;
   const greetingName = currentUser.data.name.trim().split(/\s+/)[0];
   const onboardingDoneCount =
-    1 +
-    Number(isKycVerified) +
-    Number(hasActiveSalaryAccount) +
-    Number(setupComplete);
-  const onboardingProgress = Math.ceil((onboardingDoneCount / 4) * 100);
+    1 + Number(isKycVerified) + Number(isOnboardingComplete);
+  const onboardingProgress = Math.ceil((onboardingDoneCount / 3) * 100);
   const onboardingNextStep = !isKycVerified
     ? kyc.data?.status === "PENDING"
       ? "Your identity verification is pending. Check its status to continue."
-      : "Verify your account to unlock splitting and request a dedicated salary account."
+      : "Verify your account to unlock splitting and get a dedicated salary account."
     : !hasActiveSalaryAccount
       ? salaryAccountProvisioningStatus === "PENDING"
         ? "Your salary account is being provisioned."
@@ -605,7 +605,9 @@ export function DashboardPage() {
           : canRetrySalaryAccountProvisioning
             ? "Salary account setup needs attention. Retry provisioning to continue."
             : "Verify a BVN or NIN to set up your salary account."
-      : "Add your salary details and create your first split rule.";
+      : !setupComplete
+        ? "Add your salary details and create your first split rule."
+        : "Your account setup is complete.";
   const greetingPeriod =
     new Date().getHours() < 12
       ? "Morning"
@@ -677,6 +679,24 @@ export function DashboardPage() {
     } catch (error) {
       setSignOutError(
         apiErrorMessage(error, "We couldn’t sign you out. Please try again."),
+      );
+    }
+  };
+  const handleCopyAccountNumber = async () => {
+    if (!activeSalaryAccount) return;
+    if (!navigator.clipboard?.writeText) {
+      setAccountCopyMessage(
+        "Copy isn’t available here. Select and copy the account number.",
+      );
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(activeSalaryAccount.accountNumber);
+      setAccountCopyMessage("Account number copied.");
+    } catch {
+      setAccountCopyMessage(
+        "Couldn’t copy the account number. Select and copy it instead.",
       );
     }
   };
@@ -1331,23 +1351,40 @@ export function DashboardPage() {
 
       {showProfile && (
         <div
-          className={styles.popoverBackdrop}
+          className={styles.topRightModalBackdrop}
           onClick={() => setShowProfile(false)}
           role="presentation"
         >
           <section
-            aria-label="Account details"
+            aria-labelledby="account-details-title"
+            aria-modal="true"
             className={styles.profilePopover}
             onClick={(event) => event.stopPropagation()}
             role="dialog"
           >
             <div className={styles.profilePopoverHeading}>
-              <span className={styles.avatar}>
-                {currentUser.data.name.slice(0, 1).toUpperCase()}
+              <span
+                aria-hidden="true"
+                className={`${styles.avatar} ${styles.accountAvatar}`}
+              >
+                {currentUser.data.image ? (
+                  <Image
+                    alt=""
+                    className={styles.profileAvatarImage}
+                    height={42}
+                    src={currentUser.data.image}
+                    unoptimized
+                    width={42}
+                  />
+                ) : (
+                  currentUser.data.name.slice(0, 1).toUpperCase()
+                )}
               </span>
               <span>
-                <strong>{currentUser.data.name}</strong>
-                <small>PaySplit account</small>
+                <strong id="account-details-title">
+                  {currentUser.data.name}
+                </strong>
+                <small>Customer account</small>
               </span>
               <ModalCloseButton
                 ariaLabel="Close account details"
@@ -1357,27 +1394,57 @@ export function DashboardPage() {
             <dl className={styles.accountDetailsList}>
               <div>
                 <dt>Account Number</dt>
-                <dd>
-                  {activeSalaryAccount
-                    ? showAccountNumber
-                      ? activeSalaryAccount.accountNumber
-                      : `••••••${activeSalaryAccount.accountNumber.slice(-4)}`
-                    : "Not provisioned"}
+                <dd className={styles.accountNumber}>
+                  <span>
+                    {activeSalaryAccount
+                      ? showAccountNumber
+                        ? activeSalaryAccount.accountNumber
+                        : `••••••${activeSalaryAccount.accountNumber.slice(-4)}`
+                      : "Not provisioned"}
+                  </span>
                   {activeSalaryAccount && (
-                    <button
-                      aria-label={
-                        showAccountNumber
-                          ? "Hide account number"
-                          : "Show account number"
-                      }
-                      className={styles.revealButton}
-                      onClick={() => setShowAccountNumber(!showAccountNumber)}
-                      type="button"
-                    >
-                      {showAccountNumber ? "Hide" : "Show"}
-                    </button>
+                    <span className={styles.accountNumberActions}>
+                      <button
+                        aria-label={
+                          accountCopyMessage === "Account number copied."
+                            ? "Account number copied"
+                            : "Copy account number"
+                        }
+                        className={styles.accountCopyButton}
+                        onClick={() => void handleCopyAccountNumber()}
+                        title="Copy account number"
+                        type="button"
+                      >
+                        {accountCopyMessage === "Account number copied." ? (
+                          <Check aria-hidden="true" size={18} />
+                        ) : (
+                          <Copy aria-hidden="true" size={18} />
+                        )}
+                      </button>
+                      <button
+                        aria-label={
+                          showAccountNumber
+                            ? "Hide account number"
+                            : "Show account number"
+                        }
+                        className={styles.revealButton}
+                        onClick={() => setShowAccountNumber(!showAccountNumber)}
+                        type="button"
+                      >
+                        {showAccountNumber ? (
+                          <EyeOff aria-hidden="true" size={16} />
+                        ) : (
+                          <Eye aria-hidden="true" size={16} />
+                        )}
+                      </button>
+                    </span>
                   )}
                 </dd>
+                {accountCopyMessage && (
+                  <small className={styles.copyStatus} role="status">
+                    {accountCopyMessage}
+                  </small>
+                )}
               </div>
               <div>
                 <dt>Account Name</dt>
@@ -1420,7 +1487,7 @@ export function DashboardPage() {
 
       {showSignOut && (
         <div
-          className={styles.popoverBackdrop}
+          className={styles.modalBackdrop}
           onClick={() => {
             if (!signOut.isPending) {
               setShowSignOut(false);
@@ -1435,15 +1502,18 @@ export function DashboardPage() {
             onClick={(event) => event.stopPropagation()}
             role="alertdialog"
           >
-            <ModalCloseButton
-              ariaLabel="Cancel sign out"
-              disabled={signOut.isPending}
-              onClose={() => setShowSignOut(false)}
-            />
             <h2 id="signout-title">Sign out of PaySplit?</h2>
             <p>You’ll need to sign in again to access your account.</p>
             {signOutError && <p className={styles.error}>{signOutError}</p>}
             <div>
+              <button
+                className={styles.secondaryButton}
+                disabled={signOut.isPending}
+                onClick={() => setShowSignOut(false)}
+                type="button"
+              >
+                Cancel
+              </button>
               <button
                 className={styles.primaryButton}
                 disabled={signOut.isPending}
@@ -1459,139 +1529,123 @@ export function DashboardPage() {
 
       {showOnboarding && (
         <div
-          className={styles.popoverBackdrop}
+          className={styles.topRightModalBackdrop}
           onClick={() => setShowOnboarding(false)}
           role="presentation"
         >
           <aside
-            aria-label="Complete onboarding"
+            aria-labelledby="onboarding-title"
+            aria-modal="true"
             className={styles.onboardingPopover}
             onClick={(event) => event.stopPropagation()}
             role="dialog"
           >
             <div className={styles.popoverHeading}>
-              <strong>Complete Onboarding</strong>
+              <strong id="onboarding-title">Complete Onboarding</strong>
               <ModalCloseButton
                 ariaLabel="Close onboarding"
                 onClose={() => setShowOnboarding(false)}
               />
             </div>
-            <div className={styles.onboardingProgressHeading}>
-              <div>
-                <strong>Complete your account setup</strong>
-                <p>{onboardingNextStep}</p>
+            <div className={styles.onboardingCard}>
+              <div className={styles.onboardingProgressHeading}>
+                <div>
+                  <strong>Complete your account setup</strong>
+                  <p>{onboardingNextStep}</p>
+                </div>
+                <div
+                  aria-label={`${onboardingProgress}% complete`}
+                  aria-valuenow={onboardingProgress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className={styles.progressRing}
+                  role="progressbar"
+                  style={{
+                    background: `conic-gradient(#31a7ef ${onboardingProgress}%, #e8f4fd 0)`,
+                  }}
+                >
+                  <span>{onboardingProgress}%</span>
+                </div>
               </div>
-              <span>{onboardingProgress}%</span>
+              <ol className={styles.onboardingList}>
+                <li>
+                  <span>
+                    <strong>Signup Account</strong>
+                    <small>Create your PaySplit account</small>
+                  </span>
+                  <span className={styles.doneTag}>
+                    <Check aria-hidden="true" size={14} />
+                    Done
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>Complete KYC</strong>
+                    <small>Verify using a government-issued ID</small>
+                  </span>
+                  {isKycVerified ? (
+                    <span className={styles.doneTag}>
+                      <Check aria-hidden="true" size={14} />
+                      Done
+                    </span>
+                  ) : (
+                    <button
+                      className={styles.startButton}
+                      onClick={() => router.push("/kyc")}
+                      type="button"
+                    >
+                      {kyc.data?.status === "PENDING"
+                        ? "Check status"
+                        : kyc.data?.status === "FAILED"
+                          ? "Retry"
+                          : "Start"}
+                    </button>
+                  )}
+                </li>
+                <li>
+                  <span>
+                    <strong>Setup Checklist</strong>
+                    <small>
+                      Add your salary source and set your first rule.
+                    </small>
+                  </span>
+                  {isOnboardingComplete ? (
+                    <span className={styles.doneTag}>
+                      <Check aria-hidden="true" size={14} />
+                      Done
+                    </span>
+                  ) : (
+                    <button
+                      className={styles.startButton}
+                      disabled={
+                        !isKycVerified ||
+                        salaryAccountProvisioningStatus === "PENDING"
+                      }
+                      onClick={() => {
+                        if (!hasActiveSalaryAccount) {
+                          router.push("/kyc");
+                          return;
+                        }
+                        setShowOnboarding(false);
+                        setShowSetup(true);
+                      }}
+                      type="button"
+                    >
+                      {!isKycVerified
+                        ? "After KYC"
+                        : salaryAccountProvisioningStatus === "PENDING"
+                          ? "Pending"
+                          : canRetrySalaryAccountProvisioning &&
+                              !hasActiveSalaryAccount
+                            ? "Retry"
+                            : !hasActiveSalaryAccount
+                              ? "Continue"
+                              : "Start"}
+                    </button>
+                  )}
+                </li>
+              </ol>
             </div>
-            <div
-              aria-label={`${onboardingProgress}% complete`}
-              aria-valuenow={onboardingProgress}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              className={styles.progressTrack}
-              role="progressbar"
-            >
-              <span style={{ width: `${onboardingProgress}%` }} />
-            </div>
-            <ol className={styles.onboardingList}>
-              <li>
-                <span className={styles.onboardingStepIcon}>✓</span>
-                <span>
-                  <strong>Signup Account</strong>
-                  <small>Create your PaySplit account</small>
-                </span>
-                <span className={styles.doneTag}>Done</span>
-              </li>
-              <li>
-                <span className={styles.onboardingStepIcon}>2</span>
-                <span>
-                  <strong>Complete KYC</strong>
-                  <small>Verify using a government-issued ID</small>
-                </span>
-                {isKycVerified ? (
-                  <span className={styles.doneTag}>Done</span>
-                ) : (
-                  <button
-                    className={styles.startButton}
-                    onClick={() => router.push("/kyc")}
-                    type="button"
-                  >
-                    {kyc.data?.status === "PENDING"
-                      ? "Check status"
-                      : kyc.data?.status === "FAILED"
-                        ? "Retry"
-                        : "Start"}
-                  </button>
-                )}
-              </li>
-              <li>
-                <span className={styles.onboardingStepIcon}>3</span>
-                <span>
-                  <strong>Salary Account</strong>
-                  <small>
-                    {salaryAccountProvisioningStatus === "PENDING"
-                      ? "Provisioning in progress"
-                      : salaryAccountProvisioningStatus === "FAILED"
-                        ? "Setup needs attention"
-                        : canRetrySalaryAccountProvisioning
-                          ? "Not provisioned; retry available"
-                          : !isKycVerified
-                            ? "Available after KYC"
-                            : !currentUser.data.emailVerified
-                              ? "Email verification required"
-                              : !hasVerifiedSalaryIdentity
-                                ? "BVN or NIN verification required"
-                                : "Dedicated account for salary"}
-                  </small>
-                </span>
-                {hasActiveSalaryAccount ? (
-                  <span className={styles.doneTag}>Done</span>
-                ) : salaryAccountProvisioningStatus === "PENDING" ? (
-                  <span className={styles.pendingTag}>Pending</span>
-                ) : canRetrySalaryAccountProvisioning ? (
-                  <button
-                    aria-label="Retry salary account provisioning"
-                    className={styles.startButton}
-                    onClick={() => router.push("/kyc")}
-                    type="button"
-                  >
-                    Retry
-                  </button>
-                ) : isKycVerified ? (
-                  <button
-                    className={styles.startButton}
-                    onClick={() => router.push("/kyc")}
-                    type="button"
-                  >
-                    Continue
-                  </button>
-                ) : (
-                  <span className={styles.upcomingTag}>After KYC</span>
-                )}
-              </li>
-              <li>
-                <span className={styles.onboardingStepIcon}>4</span>
-                <span>
-                  <strong>Create a split rule</strong>
-                  <small>Set how salary should be allocated</small>
-                </span>
-                {setupComplete ? (
-                  <span className={styles.doneTag}>Done</span>
-                ) : (
-                  <button
-                    className={styles.startButton}
-                    disabled={!isKycVerified}
-                    onClick={() => {
-                      setShowOnboarding(false);
-                      setShowSetup(true);
-                    }}
-                    type="button"
-                  >
-                    Start
-                  </button>
-                )}
-              </li>
-            </ol>
           </aside>
         </div>
       )}

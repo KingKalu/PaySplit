@@ -1353,10 +1353,9 @@
 .activityTableHeader,
 .activityRow {
   display: grid;
-  grid-template-columns: minmax(135px, 1.6fr) minmax(90px, 1fr) minmax(
-      80px,
-      0.9fr
-    ) minmax(65px, 0.7fr) minmax(85px, 0.9fr);
+  grid-template-columns:
+    minmax(135px, 1.6fr) minmax(90px, 1fr) minmax(80px, 0.9fr)
+    minmax(65px, 0.7fr) minmax(85px, 0.9fr);
   min-width: 565px;
   align-items: center;
   gap: 8px;
@@ -1658,24 +1657,63 @@
   backdrop-filter: blur(2px);
 }
 
-.profilePopover,
-.onboardingPopover {
+.modalBackdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  place-items: center;
+  padding: 24px 16px;
+  background: rgb(8 15 24 / 60%);
+  backdrop-filter: blur(6px);
+}
+
+.topRightModalBackdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  justify-items: end;
+  align-items: start;
+  padding: 76px clamp(20px, 4vw, 64px);
+  background: rgb(8 15 24 / 60%);
+  backdrop-filter: blur(6px);
+}
+
+.profilePopover {
   position: relative;
-  width: min(390px, calc(100vw - 32px));
-  padding: 24px 18px;
+  width: min(450px, 100%);
+  max-height: calc(100svh - 36px);
+  overflow-y: auto;
   border: 1px solid #e7eaf0;
-  border-radius: 12px;
+  border-radius: 20px;
   background: #fff;
-  box-shadow: 0 18px 55px rgb(15 31 48 / 18%);
+  box-shadow: 0 24px 70px rgb(15 31 48 / 28%);
 }
 
 .profilePopoverHeading {
   display: flex;
+  min-height: 82px;
   align-items: center;
-  gap: 10px;
-  padding-right: 42px;
-  padding-bottom: 14px;
+  gap: 12px;
+  padding: 18px 56px 18px 24px;
   border-bottom: 1px solid #edf0f4;
+}
+
+.accountAvatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  overflow: hidden;
+}
+
+.profileAvatarImage {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 .profilePopoverHeading > span:nth-child(2) {
@@ -1686,18 +1724,19 @@
 
 .profilePopoverHeading strong {
   color: #273246;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .profilePopoverHeading small {
   color: #8a94a2;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .accountDetailsList {
   display: grid;
-  gap: 13px;
-  margin: 16px 0;
+  gap: 18px;
+  margin: 0;
+  padding: 24px;
 }
 
 .accountDetailsList > div {
@@ -1707,7 +1746,7 @@
 
 .accountDetailsList dt {
   color: #8892a0;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .accountDetailsList dd {
@@ -1717,108 +1756,189 @@
   gap: 8px;
   margin: 0;
   color: #293549;
+  font-size: 16px;
+}
+
+.accountDetailsList .accountNumber {
+  min-height: 32px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.accountNumberActions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.accountCopyButton {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #08a045;
+  cursor: pointer;
+}
+
+.accountCopyButton:hover {
+  background: #eaf8ef;
+}
+
+.copyStatus {
+  color: #647184;
   font-size: 11px;
 }
 
 .revealButton {
-  padding: 4px 7px;
-  border: 1px solid #dce5ed;
-  border-radius: 5px;
-  background: #fff;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
   color: #278fce;
-  font: inherit;
-  font-size: 9px;
   cursor: pointer;
 }
 
-.profilePopoverActions,
-.signOutDialog > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+.revealButton:hover {
+  background: #edf7fd;
 }
 
 .profilePopoverActions {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px 24px 24px;
+  border-top: 1px solid #edf0f4;
+}
+
+.profilePopoverActions button {
+  min-height: 58px;
+  border-radius: 12px;
+  font-size: 15px;
 }
 
 .signOutDialog {
   position: relative;
-  width: min(390px, calc(100vw - 32px));
-  align-self: center;
-  justify-self: center;
-  padding: 50px 22px 24px;
-  border-radius: 12px;
+  width: min(430px, 100%);
+  max-height: calc(100svh - 36px);
+  overflow-y: auto;
+  padding: 28px 24px 0;
+  border-radius: 18px;
   background: #fff;
-  box-shadow: 0 20px 60px rgb(15 31 48 / 20%);
+  box-shadow: 0 24px 70px rgb(15 31 48 / 28%);
 }
 
 .signOutDialog h2 {
+  margin: 0;
   color: #263246;
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .signOutDialog > p {
-  margin: 8px 0 18px;
-  color: #778292;
-  font-size: 11px;
+  margin: 10px 0 20px;
+  color: #536176;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .signOutDialog > div {
-  grid-template-columns: 1fr;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 -24px;
+  padding: 20px 24px 24px;
+  border-top: 1px solid #e5e9ef;
+}
+
+.signOutDialog > div button {
+  min-height: 58px;
+  border-radius: 12px;
+  font-size: 15px;
 }
 
 .onboardingPopover {
-  width: min(430px, calc(100vw - 32px));
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100svh - 36px);
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid #e7eaf0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(15 31 48 / 28%);
+}
+
+.onboardingPopover > .popoverHeading {
+  margin-bottom: 18px;
+  padding-right: 42px;
+  color: #263246;
+  font-size: 16px;
+}
+
+.onboardingCard {
+  padding: 18px;
+  border: 1px solid #e2e5e9;
+  border-radius: 18px;
 }
 
 .onboardingProgressHeading {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  align-items: center;
+  gap: 16px;
 }
 
 .onboardingProgressHeading strong {
   color: #2b374b;
-  font-size: 11px;
+  font-size: 23px;
+  line-height: 1.2;
 }
 
 .onboardingProgressHeading p {
-  margin-top: 5px;
+  margin: 10px 0 0;
   color: #7d8897;
-  font-size: 9px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.onboardingProgressHeading > span {
-  color: #268fd0;
-  font-size: 12px;
-  font-weight: 650;
+.progressRing {
+  position: relative;
+  display: grid;
+  width: 104px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
 }
 
-.progressTrack {
-  height: 5px;
-  overflow: hidden;
-  margin: 13px 0;
-  border-radius: 999px;
-  background: #e9edf2;
+.progressRing::before {
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
 }
 
-.progressTrack span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #35a8ef;
-  transition: width 180ms ease;
+.progressRing span {
+  position: relative;
+  color: #263246;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .onboardingList {
   display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid #e8ebef;
   list-style: none;
 }
 
@@ -2370,82 +2490,58 @@
 
 .onboardingList li {
   display: grid;
-  grid-template-columns: 27px minmax(0, 1fr) auto;
-  min-height: 59px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 82px;
   align-items: center;
-  gap: 9px;
-  border-top: 1px solid #eff1f4;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e2e5e9;
+  border-radius: 18px;
 }
 
-.onboardingStepIcon {
+.onboardingList li > span:first-child {
   display: grid;
-  width: 25px;
-  height: 25px;
-  place-items: center;
-  border: 1px solid #dce6ee;
-  border-radius: 50%;
-  color: #648095;
-  font-size: 9px;
-}
-
-.onboardingList li:first-child .onboardingStepIcon,
-.doneTag,
-.pendingTag,
-.upcomingTag {
-  border-color: #cdebd9;
-  background: #ecf8f1;
-  color: #208f59;
-}
-
-.onboardingList li > span:nth-child(2) {
-  display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 
 .onboardingList strong {
   color: #2b374b;
-  font-size: 10px;
+  font-size: 17px;
 }
 
 .onboardingList small {
   color: #8892a0;
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .doneTag {
-  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #cdebd9;
   border-radius: 999px;
-  font-size: 8px;
-}
-
-.pendingTag,
-.upcomingTag {
-  padding: 5px 8px;
-  border: 1px solid #e8dfbd;
-  border-radius: 999px;
-  background: #fff9e8;
-  color: #85691f;
-  font-size: 8px;
-}
-
-.upcomingTag {
-  border-color: #dce2e8;
-  background: #f5f7f9;
-  color: #778393;
+  background: #ecf8f1;
+  color: #208f59;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .startButton {
-  min-height: 28px;
-  padding: 0 10px;
+  min-height: 42px;
+  padding: 0 14px;
   border: 1px solid #32a6ef;
-  background: #fff;
-  color: #258fce;
-  font-size: 9px;
+  border-radius: 9px;
+  background: #31a7ef;
+  color: #fff;
+  font-size: 13px;
 }
 
 .startButton:disabled {
-  border-color: #dce2e8;
-  color: #a0a9b5;
+  border-color: #e4e7eb;
+  background: #f2f4f6;
+  color: #909aa7;
   cursor: not-allowed;
 }
 
@@ -2556,8 +2652,14 @@
     padding: 16px;
   }
 
-  .signOutDialog {
-    align-self: center;
+  .modalBackdrop {
+    padding: 16px;
+  }
+
+  .topRightModalBackdrop {
+    justify-items: center;
+    align-items: center;
+    padding: 16px;
   }
 }
 
@@ -2576,6 +2678,33 @@
 
   .panel {
     padding: 13px;
+  }
+
+  .profilePopoverActions button,
+  .signOutDialog > div button {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+
+  .onboardingPopover {
+    padding: 14px;
+  }
+
+  .onboardingCard {
+    padding: 12px;
+  }
+
+  .onboardingProgressHeading {
+    grid-template-columns: minmax(0, 1fr) 82px;
+    gap: 10px;
+  }
+
+  .progressRing {
+    width: 82px;
+  }
+
+  .progressRing::before {
+    inset: 14px;
   }
 
   .chart {
