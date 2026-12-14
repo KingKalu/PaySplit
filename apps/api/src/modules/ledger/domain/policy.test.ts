@@ -7,6 +7,7 @@ import type {
 import {
   validateLedgerCurrency,
   validateLedgerEntries,
+  validateLedgerAccountOwnership,
   validatePendingLedgerTransactionCanPost,
   validateLedgerTransaction,
   validateLedgerWalletIsActive,
@@ -82,6 +83,43 @@ test("enforces currency and active-wallet ledger policies", () => {
     /deleted Wallet/,
   );
   assert.doesNotThrow(() => validateLedgerWalletIsActive(null));
+});
+
+test("prevents a transaction from posting to another user's accounts", () => {
+  assert.throws(
+    () =>
+      validateLedgerAccountOwnership("user-1", [
+        {
+          userId: "user-2",
+          type: "WALLET",
+          wallet: { userId: "user-2", deletedAt: null },
+          salaryAccount: null,
+        },
+      ]),
+    /another user/,
+  );
+  assert.doesNotThrow(() =>
+    validateLedgerAccountOwnership("user-1", [
+      {
+        userId: null,
+        type: "PROVIDER_CLEARING",
+        wallet: null,
+        salaryAccount: null,
+      },
+    ]),
+  );
+  assert.throws(
+    () =>
+      validateLedgerAccountOwnership("user-1", [
+        {
+          userId: null,
+          type: "PROVIDER_CLEARING",
+          wallet: { userId: "user-1", deletedAt: null },
+          salaryAccount: null,
+        },
+      ]),
+    /System ledger accounts/,
+  );
 });
 
 test("allows posting only pending ledger transactions", () => {

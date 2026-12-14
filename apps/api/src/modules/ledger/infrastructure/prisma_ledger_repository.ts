@@ -11,6 +11,7 @@ import type {
 import {
   validateLedgerCurrency,
   validateLedgerEntries,
+  validateLedgerAccountOwnership,
   validateLedgerWalletIsActive,
   validatePendingLedgerTransactionCanPost,
 } from "../domain/policy.js";
@@ -24,6 +25,7 @@ const transactionSelect = {
   currency: true,
   description: true,
   reversalOfId: true,
+  beneficiaryId: true,
   createdAt: true,
   updatedAt: true,
   postedAt: true,
@@ -51,6 +53,7 @@ export class PrismaLedgerRepository implements LedgerRepository {
             currency: transaction.currency,
             description: transaction.description ?? null,
             reversalOfId: transaction.reversalOfId ?? null,
+            beneficiaryId: transaction.beneficiaryId ?? null,
             postedAt:
               transaction.status === LedgerTransactionStatus.POSTED
                 ? new Date()
@@ -119,27 +122,47 @@ export class PrismaLedgerRepository implements LedgerRepository {
     client: Prisma.TransactionClient,
     transaction: LedgerTransactionDraft,
   ): Promise<void> {
-    if (transaction.entries.length === 0) {
-      return;
+    if (transaction.beneficiaryId) {
+      const beneficiary = await client.beneficiary.findFirst({
+        where: {
+          id: transaction.beneficiaryId,
+          userId: transaction.userId,
+          deletedAt: null,
+        },
+        select: { id: true },
+      });
+      if (!beneficiary) {
+        throw new Error(
+          "Ledger transaction references an unknown or unauthorized Beneficiary",
+        );
+      }
     }
 
-    const accountIds = transaction.entries.map((entry) => entry.accountId);
-    const accounts = await client.ledgerAccount.findMany({
-      where: { id: { in: accountIds } },
-      select: {
-        id: true,
-        currency: true,
-        wallet: { select: { deletedAt: true } },
-      },
-    });
-    if (accounts.length !== accountIds.length) {
-      throw new Error("Ledger transaction references an unknown account");
+    if (transaction.entries.length > 0) {
+      const accountIds = transaction.entries.map((entry) => entry.accountId);
+      const accounts = await client.ledgerAccount.findMany({
+        where: { id: { in: accountIds } },
+        select: {
+          id: true,
+          userId: true,
+          type: true,
+          currency: true,
+          wallet: { select: { userId: true, deletedAt: true } },
+          salaryAccount: { select: { userId: true } },
+        },
+      });
+      if (accounts.length !== accountIds.length) {
+        throw new Error("Ledger transaction references an unknown account");
+      }
+      validateLedgerCurrency(
+        transaction.currency,
+        accounts.map((account) => account.currency),
+      );
+      validateLedgerAccountOwnership(transaction.userId, accounts);
+      accounts.forEach((account) =>
+        validateLedgerWalletIsActive(account.wallet),
+      );
     }
-    validateLedgerCurrency(
-      transaction.currency,
-      accounts.map((account) => account.currency),
-    );
-    accounts.forEach((account) => validateLedgerWalletIsActive(account.wallet));
   }
 
   private toRecord(record: TransactionRecord): LedgerTransactionRecord {
@@ -152,6 +175,7 @@ export class PrismaLedgerRepository implements LedgerRepository {
       currency: record.currency,
       description: record.description,
       reversalOfId: record.reversalOfId,
+      beneficiaryId: record.beneficiaryId,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,
       postedAt: record.postedAt,

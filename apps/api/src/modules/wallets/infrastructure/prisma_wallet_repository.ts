@@ -208,6 +208,7 @@ export class PrismaWalletRepository implements WalletRepository {
 
       const balance = calculateLedgerBalance(
         entriesByAccount.get(record.ledgerAccount.id) ?? [],
+        "CREDIT",
       );
       return this.toWallet(record, balance);
     });
@@ -231,6 +232,7 @@ export class PrismaWalletRepository implements WalletRepository {
         direction: entry.direction,
         amount: entry._sum.amount ?? 0n,
       })),
+      "CREDIT",
     );
   }
 

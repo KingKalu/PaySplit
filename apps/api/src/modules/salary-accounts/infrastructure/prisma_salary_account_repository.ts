@@ -1,5 +1,6 @@
 import { LedgerAccountType } from "../../../generated/prisma/client.js";
 import type { PrismaClient } from "../../../generated/prisma/client.js";
+import { calculateLedgerBalance } from "../../../shared/domain/ledger-balance.js";
 import { formatMinorUnits } from "../../../shared/domain/minor-units.js";
 import type {
   CreateSalaryAccount,
@@ -44,22 +45,28 @@ export class PrismaSalaryAccountRepository implements SalaryAccountRepository {
             },
             _sum: { amount: true },
           });
-    const balances = new Map<string, bigint>();
+    const entriesByAccount = new Map<
+      string,
+      Array<{ direction: "DEBIT" | "CREDIT"; amount: bigint }>
+    >();
 
     for (const entry of groupedEntries) {
-      const signedAmount =
-        entry.direction === "CREDIT"
-          ? (entry._sum.amount ?? 0n)
-          : -(entry._sum.amount ?? 0n);
-      balances.set(
-        entry.ledgerAccountId,
-        (balances.get(entry.ledgerAccountId) ?? 0n) + signedAmount,
-      );
+      const entries = entriesByAccount.get(entry.ledgerAccountId) ?? [];
+      entries.push({
+        direction: entry.direction,
+        amount: entry._sum.amount ?? 0n,
+      });
+      entriesByAccount.set(entry.ledgerAccountId, entries);
     }
 
     return accounts.map((account) => ({
       ...account,
-      balance: formatMinorUnits(balances.get(account.ledgerAccount?.id ?? "") ?? 0n),
+      balance: formatMinorUnits(
+        calculateLedgerBalance(
+          entriesByAccount.get(account.ledgerAccount?.id ?? "") ?? [],
+          "CREDIT",
+        ),
+      ),
     }));
   }
 

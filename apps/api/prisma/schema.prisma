@@ -216,6 +216,7 @@ model Beneficiary {
   updatedAt        DateTime            @updatedAt
   user             User                @relation(fields: [userId], references: [id], onDelete: Restrict)
   splitRules       SplitRule[]
+  transactions     LedgerTransaction[]
 
   @@index([userId, deletedAt, createdAt])
 }
@@ -259,24 +260,27 @@ model LedgerAccount {
 }
 
 model LedgerTransaction {
-  id           String                  @id @default(uuid()) @db.Uuid
-  userId       String?                 @db.Uuid
-  reference    String                  @unique
-  type         LedgerTransactionType
-  status       LedgerTransactionStatus @default(PENDING)
-  currency     String                  @db.VarChar(3)
-  description  String?                 @db.VarChar(500)
-  reversalOfId String?                 @db.Uuid
-  createdAt    DateTime                @default(now())
-  updatedAt    DateTime                @updatedAt
-  postedAt     DateTime?
-  user         User?                   @relation(fields: [userId], references: [id], onDelete: Restrict)
-  reversalOf   LedgerTransaction?      @relation("LedgerReversals", fields: [reversalOfId], references: [id], onDelete: Restrict)
-  reversals    LedgerTransaction[]     @relation("LedgerReversals")
-  entries      LedgerEntry[]
+  id            String                  @id @default(uuid()) @db.Uuid
+  userId        String?                 @db.Uuid
+  reference     String                  @unique
+  type          LedgerTransactionType
+  status        LedgerTransactionStatus @default(PENDING)
+  currency      String                  @db.VarChar(3)
+  description   String?                 @db.VarChar(500)
+  reversalOfId  String?                 @db.Uuid
+  beneficiaryId String?                 @db.Uuid
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  postedAt      DateTime?
+  user          User?                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  beneficiary   Beneficiary?            @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  reversalOf    LedgerTransaction?      @relation("LedgerReversals", fields: [reversalOfId], references: [id], onDelete: Restrict)
+  reversals     LedgerTransaction[]     @relation("LedgerReversals")
+  entries       LedgerEntry[]
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
+  @@index([userId, beneficiaryId, createdAt])
   @@index([reversalOfId])
 }
 

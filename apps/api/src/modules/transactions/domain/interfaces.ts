@@ -5,7 +5,7 @@ import type {
 
 export type TransactionDestination = {
   id: string;
-  type: "WALLET" | "SALARY_ACCOUNT";
+  type: "WALLET" | "SALARY_ACCOUNT" | "BENEFICIARY";
   name: string;
 };
 

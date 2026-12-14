@@ -25,6 +25,7 @@ export type CreateLedgerTransaction = {
   currency: string;
   description?: string | null;
   reversalOfId?: string | null;
+  beneficiaryId?: string | null;
   entries: CreateLedgerEntry[];
 };
 
@@ -42,6 +43,7 @@ export type LedgerTransactionRecord = {
   currency: string;
   description: string | null;
   reversalOfId: string | null;
+  beneficiaryId: string | null;
   createdAt: Date;
   updatedAt: Date;
   postedAt: Date | null;

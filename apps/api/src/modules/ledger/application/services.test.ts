@@ -16,6 +16,7 @@ const record: LedgerTransactionRecord = {
   currency: "NGN",
   description: null,
   reversalOfId: null,
+  beneficiaryId: null,
   createdAt: new Date("2026-01-01T00:00:00.000Z"),
   updatedAt: new Date("2026-01-01T00:00:00.000Z"),
   postedAt: new Date("2026-01-01T00:00:00.000Z"),

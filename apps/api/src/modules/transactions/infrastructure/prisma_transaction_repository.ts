@@ -22,6 +22,7 @@ const transactionSelect = {
   currency: true,
   createdAt: true,
   postedAt: true,
+  beneficiary: { select: { id: true, name: true } },
   entries: {
     select: {
       direction: true,
@@ -97,13 +98,12 @@ export class PrismaTransactionRepository implements TransactionRepository {
       filters.startDate,
       filters.endDate,
     );
-    const where: Prisma.LedgerTransactionWhereInput = {
-      userId,
-      ...(filters.type ? { type: filters.type } : {}),
-      ...(filters.status ? { status: filters.status } : {}),
-      ...(dateRange ? { createdAt: dateRange } : {}),
-      ...(filters.destinationId
-        ? {
+    const conditions: Prisma.LedgerTransactionWhereInput[] = [];
+    if (filters.destinationId) {
+      conditions.push({
+        OR: [
+          { beneficiaryId: filters.destinationId },
+          {
             entries: {
               some: {
                 direction: LedgerEntryDirection.CREDIT,
@@ -115,29 +115,36 @@ export class PrismaTransactionRepository implements TransactionRepository {
                 },
               },
             },
-          }
-        : {}),
-      ...(filters.search
-        ? {
-            OR: [
-              {
-                reference: {
-                  contains: filters.search,
-                  mode: "insensitive",
-                },
-              },
-              {
-                description: {
-                  contains: filters.search,
-                  mode: "insensitive",
-                },
-              },
-            ],
-          }
-        : {}),
-    };
+          },
+        ],
+      });
+    }
+    if (filters.search) {
+      conditions.push({
+        OR: [
+          {
+            reference: {
+              contains: filters.search,
+              mode: "insensitive",
+            },
+          },
+          {
+            description: {
+              contains: filters.search,
+              mode: "insensitive",
+            },
+          },
+        ],
+      });
+    }
 
-    return where;
+    return {
+      userId,
+      ...(filters.type ? { type: filters.type } : {}),
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(dateRange ? { createdAt: dateRange } : {}),
+      ...(conditions.length > 0 ? { AND: conditions } : {}),
+    };
   }
 
   private toTransaction(record: TransactionRecord): Transaction {
@@ -151,12 +158,23 @@ export class PrismaTransactionRepository implements TransactionRepository {
       credits.length > 0
         ? credits.reduce((total, entry) => total + entry.amount, 0n)
         : null;
-    const destinations = credits
+    const ledgerDestinations = credits
       .map((entry) => this.toDestination(entry.ledgerAccount))
       .filter(
         (destination): destination is TransactionDestination =>
           destination !== null,
       );
+    const beneficiaryDestination: TransactionDestination | null =
+      record.beneficiary
+        ? {
+            id: record.beneficiary.id,
+            type: "BENEFICIARY",
+            name: record.beneficiary.name,
+          }
+        : null;
+    const destinations = beneficiaryDestination
+      ? [...ledgerDestinations, beneficiaryDestination]
+      : ledgerDestinations;
     const sources = debits
       .map((entry) => this.toDestination(entry.ledgerAccount))
       .filter((source): source is TransactionDestination => source !== null);

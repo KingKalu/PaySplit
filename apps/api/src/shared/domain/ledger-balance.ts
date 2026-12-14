@@ -3,10 +3,15 @@ export type LedgerBalanceEntry = {
   amount: bigint;
 };
 
-export const calculateLedgerBalance = (entries: LedgerBalanceEntry[]): bigint =>
+export type LedgerNormalBalanceSide = "DEBIT" | "CREDIT";
+
+export const calculateLedgerBalance = (
+  entries: LedgerBalanceEntry[],
+  normalBalanceSide: LedgerNormalBalanceSide,
+): bigint =>
   entries.reduce(
     (balance, entry) =>
-      entry.direction === "CREDIT"
+      entry.direction === normalBalanceSide
         ? balance + entry.amount
         : balance - entry.amount,
     0n,
