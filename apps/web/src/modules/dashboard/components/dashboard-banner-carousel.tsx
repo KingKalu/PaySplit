@@ -6,9 +6,9 @@ import { assets } from "../../../config/assets";
 import styles from "./dashboard-banner-carousel.module.css";
 
 const carouselMessages = [
-  "Plan your next salary split around your goals.",
-  "Give every naira a purpose with PaySplit.",
-  "Create a wallet for emergencies, bills, or savings.",
+  "Review your recent salary split and allocation activity.",
+  "Check your Wallet balances and savings goals.",
+  "Keep your salary plan up to date as your goals change.",
 ];
 
 export function DashboardBannerCarousel() {
@@ -72,22 +72,25 @@ export function DashboardBannerCarousel() {
             View <span aria-hidden="true">›</span>
           </a>
         </header>
-        <p
-          aria-live="off"
-          className={styles.message}
-          key={activeMessageIndex}
-        >
+        <p aria-live="off" className={styles.message} key={activeMessageIndex}>
           {carouselMessages[activeMessageIndex]}
         </p>
-        <button
-          aria-label={isPaused ? "Resume carousel" : "Pause carousel"}
-          className={styles.pauseButton}
-          onClick={() => setIsPaused((paused) => !paused)}
-          title={isPaused ? "Resume carousel" : "Pause carousel"}
-          type="button"
-        >
-          {isPaused ? "▶" : "Ⅱ"}
-        </button>
+        <div aria-label="Notification pages" className={styles.pagination}>
+          {carouselMessages.map((message, index) => (
+            <button
+              aria-label={`Show notification ${index + 1}`}
+              aria-pressed={activeMessageIndex === index}
+              className={
+                activeMessageIndex === index
+                  ? styles.paginationActive
+                  : styles.paginationItem
+              }
+              key={message}
+              onClick={() => setActiveMessageIndex(index)}
+              type="button"
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

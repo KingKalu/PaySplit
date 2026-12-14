@@ -1,18 +1,23 @@
 .carousel {
-  position: relative;
+  position: absolute;
   z-index: 1;
-  width: min(230px, calc(100vw - 48px));
+  bottom: 0;
+  left: 50%;
+  width: min(230px, 22vw, calc(100vw - 48px));
+  transform: translateX(-50%);
 }
 
 .card {
   position: relative;
-  min-height: 88px;
+  height: 130px;
   padding: 12px;
   overflow: hidden;
-  border: 1px solid #e8ebf1;
-  border-radius: 11px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgb(26 39 61 / 3%);
+  border: 1px solid rgb(79 163 203 / 18%);
+  border-bottom: 0;
+  border-radius: 11px 11px 0 0;
+  background:
+    linear-gradient(155deg, rgb(5 12 16 / 98%), rgb(3 9 13 / 97%)), #050b0f;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 35%);
 }
 
 .cardHeader,
@@ -29,7 +34,7 @@
 
 .cardLabel {
   gap: 5px;
-  color: #526074;
+  color: #e4e9ed;
   font-size: 10px;
 }
 
@@ -46,32 +51,43 @@
 }
 
 .message {
-  min-height: 40px;
-  margin: 12px 0 2px;
-  color: #263246;
-  font-size: 11px;
+  min-height: 46px;
+  margin: 18px 0 4px;
+  color: #f3f6f8;
+  font-size: 12px;
   line-height: 1.45;
   animation: messageFade 450ms ease-out both;
 }
 
-.pauseButton {
+.pagination {
   position: absolute;
   z-index: 2;
-  right: 12px;
-  bottom: 8px;
-  display: grid;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border: 1px solid #e6ebf0;
-  border-radius: 50%;
-  background: #fff;
-  color: #687485;
-  font-size: 9px;
+  bottom: 9px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transform: translateX(-50%);
+}
+
+.paginationItem,
+.paginationActive {
+  width: 7px;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #45606c;
   cursor: pointer;
 }
 
-.pauseButton:focus-visible {
+.paginationActive {
+  width: 16px;
+  background: #35a9f3;
+}
+
+.paginationItem:focus-visible,
+.paginationActive:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
@@ -79,12 +95,16 @@
 @media (max-width: 560px) {
   .carousel {
     position: relative;
+    bottom: auto;
+    left: auto;
     align-self: flex-end;
-    width: 100%;
+    width: min(320px, 100%);
+    transform: none;
   }
 
   .card {
-    min-height: 82px;
+    height: 106px;
+    border-bottom: 1px solid rgb(79 163 203 / 18%);
     border-radius: 10px;
   }
 }

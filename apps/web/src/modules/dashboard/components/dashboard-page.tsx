@@ -9,6 +9,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleDollarSign,
   Copy,
@@ -30,6 +31,7 @@ import {
   Cell,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -157,7 +159,7 @@ const formatCompactMoney = (value: number): string =>
   new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
-    notation: value >= 1_000_000 ? "compact" : "standard",
+    notation: "compact",
     maximumFractionDigits: 0,
   }).format(value);
 
@@ -183,6 +185,17 @@ const walletIcons = {
   INVESTMENT: CircleDollarSign,
   OTHER: WalletCards,
 } satisfies Record<WalletCategory, typeof WalletCards>;
+
+const walletColorIndex = {
+  SAVINGS: 0,
+  EMERGENCY: 2,
+  RENT: 2,
+  BILLS: 2,
+  EDUCATION: 1,
+  TRAVEL: 0,
+  INVESTMENT: 1,
+  OTHER: 3,
+} satisfies Record<WalletCategory, number>;
 
 const getTransactionTitle = (transaction: Transaction): string =>
   transaction.description ??
@@ -238,6 +251,7 @@ export function DashboardPage() {
   const [showSalaryBalance, setShowSalaryBalance] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("ALL");
+  const [chartRange, setChartRange] = useState<3 | 6 | 10>(10);
   const [accountCopyMessage, setAccountCopyMessage] = useState("");
   const [signOutError, setSignOutError] = useState("");
   const [salaryEmployer, setSalaryEmployer] = useState("");
@@ -576,6 +590,8 @@ export function DashboardPage() {
   }
 
   const setupComplete = (rules.data?.length ?? 0) > 0;
+  const activeRuleCount =
+    rules.data?.filter((rule) => rule.status === "ACTIVE").length ?? 0;
   const hasDraftRules = rules.data?.some((rule) => rule.status === "DRAFT");
   const isKycVerified = kyc.data?.status === "VERIFIED";
   const salaryAccountProvisioningStatus = getSalaryAccountProvisioningStatus(
@@ -600,6 +616,9 @@ export function DashboardPage() {
       (total, wallet) => total + Number(wallet.balance),
       0,
     ) ?? 0;
+  const targetWalletCount =
+    wallets.data?.filter((wallet) => Number(wallet.targetAmount ?? 0) > 0)
+      .length ?? 0;
   const transactionRows = transactions.data?.transactions ?? [];
   const settledSplits = transactionRows.filter(
     (transaction) =>
@@ -619,7 +638,7 @@ export function DashboardPage() {
     .reduce((total, transaction) => total + Number(transaction.amount ?? 0), 0);
   const totalAllocated = walletAllocations + beneficiaryAllocations;
   const walletShare =
-    totalAllocated > 0 ? (walletAllocations / totalAllocated) * 100 : 50;
+    totalAllocated > 0 ? (walletAllocations / totalAllocated) * 100 : 0;
   const greetingName = currentUser.data.name.trim().split(/\s+/)[0];
   const onboardingDoneCount =
     1 + Number(isKycVerified) + Number(isOnboardingComplete);
@@ -651,15 +670,18 @@ export function DashboardPage() {
     day: "numeric",
     year: "numeric",
   }).format(new Date());
-  const chartMonths = Array.from({ length: 10 }, (_, index) => {
+  const chartMonths = Array.from({ length: chartRange }, (_, index) => {
     const date = new Date();
     date.setDate(1);
-    date.setMonth(date.getMonth() - 9 + index);
+    date.setMonth(date.getMonth() - chartRange + 1 + index);
     return {
       key: `${date.getFullYear()}-${date.getMonth()}`,
-      label: new Intl.DateTimeFormat("en-NG", { month: "short" }).format(date),
-      salary: 0,
-      allocated: 0,
+      label: new Intl.DateTimeFormat("en-NG", {
+        month: "short",
+        year: "2-digit",
+      }).format(date),
+      wallets: 0,
+      beneficiaries: 0,
     };
   });
   const monthsByKey = new Map(chartMonths.map((month) => [month.key, month]));
@@ -669,16 +691,16 @@ export function DashboardPage() {
     const month = monthsByKey.get(`${date.getFullYear()}-${date.getMonth()}`);
     if (!month) continue;
     const amount = Number(transaction.amount ?? 0);
-    if (transaction.type === "SALARY_RECEIPT") month.salary += amount;
-    if (
-      transaction.type === "WALLET_ALLOCATION" ||
-      transaction.type === "BENEFICIARY_TRANSFER"
-    ) {
-      month.allocated += amount;
-    }
+    if (transaction.type === "WALLET_ALLOCATION") month.wallets += amount;
+    if (transaction.type === "BENEFICIARY_TRANSFER")
+      month.beneficiaries -= amount;
   }
   const hasCashFlowActivity = chartMonths.some(
-    (month) => month.salary > 0 || month.allocated > 0,
+    (month) => month.wallets > 0 || month.beneficiaries < 0,
+  );
+  const chartActivityTotal = chartMonths.reduce(
+    (total, month) => total + month.wallets + Math.abs(month.beneficiaries),
+    0,
   );
   const filteredTransactions = transactionRows.filter((transaction) => {
     const isWallet =
@@ -701,6 +723,27 @@ export function DashboardPage() {
         .some((value) => value.toLowerCase().includes(search));
     return matchesType && matchesSearch;
   });
+  const getTransactionCategory = (transaction: Transaction): string => {
+    const walletDestination = transaction.destinations.find(
+      (destination) => destination.type === "WALLET",
+    );
+    const beneficiaryDestination = transaction.destinations.find(
+      (destination) => destination.type === "BENEFICIARY",
+    );
+    const category = walletDestination
+      ? wallets.data?.find((wallet) => wallet.id === walletDestination.id)
+          ?.category
+      : beneficiaryDestination
+        ? beneficiaries.data?.find(
+            (beneficiary) => beneficiary.id === beneficiaryDestination.id,
+          )?.category
+        : transaction.type === "SALARY_RECEIPT"
+          ? "SALARY"
+          : undefined;
+    const fallback = transaction.type.replaceAll("_", " ").toLowerCase();
+    const label = (category ?? fallback).replaceAll("_", " ").toLowerCase();
+    return label.replace(/\b\w/g, (letter) => letter.toUpperCase());
+  };
   const handleSignOut = async () => {
     setSignOutError("");
     try {
@@ -778,7 +821,6 @@ export function DashboardPage() {
 
       <section className={styles.hero}>
         <div className={styles.heroGreeting}>
-          <p className={styles.eyebrow}>Account overview</p>
           <h1>
             Good {greetingPeriod}, {greetingName}!
           </h1>
@@ -895,8 +937,8 @@ export function DashboardPage() {
           </a>
           <strong>{formatMoney(String(splitTotal))}</strong>
           <small>
-            {settledSplits.length} posted allocation
-            {settledSplits.length === 1 ? "" : "s"} in recent activity
+            {activeRuleCount} active split rule
+            {activeRuleCount === 1 ? "" : "s"}
           </small>
         </article>
         <article className={styles.metricCard}>
@@ -907,11 +949,12 @@ export function DashboardPage() {
           <strong>{formatMoney(String(walletBalance))}</strong>
           <small>
             {wallets.data?.length ?? 0} active Wallet
-            {wallets.data?.length === 1 ? "" : "s"}
+            {wallets.data?.length === 1 ? "" : "s"} · {targetWalletCount} target
+            Wallet{targetWalletCount === 1 ? "" : "s"}
           </small>
         </article>
         <article className={styles.metricCard}>
-          <a href="#split-rules">
+          <a href="/split-rules">
             <span>Expected Next Split Run</span>
             <ChevronRight aria-hidden="true" size={14} />
           </a>
@@ -921,7 +964,7 @@ export function DashboardPage() {
               : "Not set"}
           </strong>
           <small>
-            Account status:{" "}
+            Fund Status:{" "}
             <b
               className={
                 hasActiveSalaryAccount ? styles.available : styles.unavailable
@@ -938,22 +981,41 @@ export function DashboardPage() {
           <div className={styles.panelHeading}>
             <div>
               <h2>Salary Allocation &amp; Split Cash Flow</h2>
-              <p>
-                Posted salary receipts and allocations by month, based on the
-                latest 100 transactions
-              </p>
+              <div className={styles.chartSummary}>
+                <strong>{formatMoney(String(chartActivityTotal))}</strong>
+                <span>posted Wallet allocations and Beneficiary transfers</span>
+              </div>
             </div>
-            <div className={styles.chartLegend}>
-              <span>
-                <i className={styles.walletLegend} /> Salary
-              </span>
-              <span>
-                <i className={styles.beneficiaryLegend} /> Allocations
-              </span>
+            <div className={styles.chartHeaderActions}>
+              <div className={styles.chartLegend}>
+                <span>
+                  <i className={styles.walletLegend} /> Wallets
+                </span>
+                <span>
+                  <i className={styles.beneficiaryLegend} /> Beneficiaries
+                </span>
+              </div>
+              <label className={styles.chartRange}>
+                <select
+                  aria-label="Cash flow chart range"
+                  onChange={(event) => {
+                    const range = Number(event.target.value);
+                    if (range === 3 || range === 6 || range === 10) {
+                      setChartRange(range);
+                    }
+                  }}
+                  value={chartRange}
+                >
+                  <option value={3}>Last 3 months</option>
+                  <option value={6}>Last 6 months</option>
+                  <option value={10}>Last 10 months</option>
+                </select>
+                <ChevronDown aria-hidden="true" size={12} />
+              </label>
             </div>
           </div>
           <div
-            aria-label="Posted salary receipts and allocations from the latest 100 transactions for the last ten months"
+            aria-label={`Wallet allocations and Beneficiary transfers across the last ${chartRange} months`}
             className={styles.cashFlowChart}
             role="img"
           >
@@ -990,36 +1052,26 @@ export function DashboardPage() {
                   }}
                   formatter={(value, name) => [
                     formatMoney(String(value)),
-                    name === "salary" ? "Salary received" : "Allocated",
+                    name === "wallets"
+                      ? "Wallet allocation"
+                      : "Beneficiary transfer",
                   ]}
                   labelFormatter={(label) => String(label)}
                 />
-                <Bar
-                  dataKey="salary"
-                  fill="#36a9f1"
-                  maxBarSize={28}
-                  radius={[5, 5, 0, 0]}
-                />
-                <Bar
-                  dataKey="allocated"
-                  fill="#172a35"
-                  maxBarSize={28}
-                  radius={[5, 5, 0, 0]}
-                />
+                <ReferenceLine y={0} stroke="#8993a0" strokeDasharray="4 4" />
+                <Bar dataKey="wallets" fill="#36a9f1" maxBarSize={26} />
+                <Bar dataKey="beneficiaries" fill="#172a35" maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
             {!hasCashFlowActivity && (
               <span className={styles.chartEmptyOverlay}>
-                Confirmed salary and allocation activity will appear here
+                Confirmed Wallet and Beneficiary activity will appear here
               </span>
             )}
           </div>
         </article>
 
-        <article
-          className={`${styles.panel} ${styles.partitionPanel}`}
-          id="split-rules"
-        >
+        <article className={`${styles.panel} ${styles.partitionPanel}`}>
           <div className={styles.panelHeading}>
             <div>
               <h2>Salary Partition</h2>
@@ -1038,7 +1090,7 @@ export function DashboardPage() {
                     {runSplitNow.isPending ? "Running…" : "Run now"}
                   </button>
                 )}
-              <a className={styles.inlineLink} href="#rules-list">
+              <a className={styles.inlineLink} href="/split-rules">
                 See rules <ChevronRight aria-hidden="true" size={12} />
               </a>
             </div>
@@ -1048,14 +1100,22 @@ export function DashboardPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    aria-label={`${Math.round(walletShare)}% allocated to Wallets`}
-                    data={[
-                      { name: "Wallets", value: walletAllocations || 1 },
-                      {
-                        name: "Beneficiaries",
-                        value: beneficiaryAllocations || 1,
-                      },
-                    ]}
+                    aria-label={
+                      totalAllocated > 0
+                        ? `${Math.round(walletShare)}% allocated to Wallets`
+                        : "No recent salary allocations"
+                    }
+                    data={
+                      totalAllocated > 0
+                        ? [
+                            { name: "Wallets", value: walletAllocations },
+                            {
+                              name: "Beneficiaries",
+                              value: beneficiaryAllocations,
+                            },
+                          ]
+                        : [{ name: "No allocations", value: 1 }]
+                    }
                     dataKey="value"
                     innerRadius="75%"
                     outerRadius="92%"
@@ -1064,8 +1124,14 @@ export function DashboardPage() {
                     startAngle={90}
                     endAngle={-270}
                   >
-                    <Cell fill="#36a9f1" />
-                    <Cell fill="#172a35" />
+                    {totalAllocated > 0 ? (
+                      <>
+                        <Cell fill="#36a9f1" />
+                        <Cell fill="#172a35" />
+                      </>
+                    ) : (
+                      <Cell fill="#e8ecf1" />
+                    )}
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
@@ -1083,13 +1149,19 @@ export function DashboardPage() {
           <div className={styles.partitionStats}>
             <div>
               <b className={styles.walletLegend} />
-              <span>Wallets</span>
-              <strong>{formatMoney(String(walletAllocations))}</strong>
+              <span>
+                Wallets
+                <strong>{formatMoney(String(walletAllocations))}</strong>
+              </span>
+              <ChevronRight aria-hidden="true" size={13} />
             </div>
             <div>
               <b className={styles.beneficiaryLegend} />
-              <span>Beneficiaries</span>
-              <strong>{formatMoney(String(beneficiaryAllocations))}</strong>
+              <span>
+                Beneficiaries
+                <strong>{formatMoney(String(beneficiaryAllocations))}</strong>
+              </span>
+              <ChevronRight aria-hidden="true" size={13} />
             </div>
           </div>
           {splitRunError && <p className={styles.error}>{splitRunError}</p>}
@@ -1103,8 +1175,8 @@ export function DashboardPage() {
             <div>
               <h2>Recent Activity &amp; Splits</h2>
               <p>
-                Latest {Math.min(transactions.data?.total ?? 0, 100)}{" "}
-                transactions
+                Showing {Math.min(filteredTransactions.length, 3)} of{" "}
+                {filteredTransactions.length} activity entries
               </p>
             </div>
             <div className={styles.activityTools}>
@@ -1123,7 +1195,7 @@ export function DashboardPage() {
               >
                 {(
                   [
-                    ["ALL", "All"],
+                    ["ALL", "All Transactions"],
                     ["WALLETS", "Wallets"],
                     ["BENEFICIARIES", "Beneficiaries"],
                   ] as const
@@ -1149,7 +1221,7 @@ export function DashboardPage() {
                 <span>Status</span>
                 <span>Amount</span>
               </div>
-              {filteredTransactions.slice(0, 5).map((transaction) => (
+              {filteredTransactions.slice(0, 3).map((transaction) => (
                 <div className={styles.activityRow} key={transaction.id}>
                   <span className={styles.transactionName}>
                     <i aria-hidden="true">
@@ -1164,8 +1236,8 @@ export function DashboardPage() {
                       <small>{getTransactionTitle(transaction)}</small>
                     </span>
                   </span>
-                  <span>
-                    {transaction.type.replaceAll("_", " ").toLowerCase()}
+                  <span className={styles.categoryBadge}>
+                    {getTransactionCategory(transaction)}
                   </span>
                   <span>{formatDate(transaction.createdAt)}</span>
                   <span>
@@ -1227,12 +1299,15 @@ export function DashboardPage() {
           </div>
           {wallets.data?.length ? (
             <ul className={styles.walletList}>
-              {wallets.data.slice(0, 5).map((wallet, index) => {
+              {wallets.data.slice(0, 3).map((wallet) => {
                 const WalletIcon = walletIcons[wallet.category];
                 return (
-                  <li className={styles.walletItem} key={wallet.id}>
+                  <li
+                    className={`${styles.walletItem} ${styles[`walletColor${walletColorIndex[wallet.category]}`]}`}
+                    key={wallet.id}
+                  >
                     <span
-                      className={`${styles.walletIcon} ${styles[`walletColor${index % 4}`]}`}
+                      className={`${styles.walletIcon} ${styles[`walletColor${walletColorIndex[wallet.category]}`]}`}
                     >
                       <WalletIcon aria-hidden="true" size={16} />
                     </span>
@@ -1260,48 +1335,6 @@ export function DashboardPage() {
                 Create a Wallet
               </button>
             </div>
-          )}
-        </article>
-
-        <article
-          className={`${styles.panel} ${styles.rulesPanel}`}
-          id="rules-list"
-        >
-          <div className={styles.panelHeading}>
-            <h2>Split Rules</h2>
-            <span>{rules.data?.length ?? 0} total</span>
-          </div>
-          {rules.data?.length ? (
-            <ul className={styles.ruleList}>
-              {rules.data.slice(0, 4).map((rule) => {
-                const destination =
-                  rule.destinationType === "WALLET"
-                    ? wallets.data?.find(
-                        (wallet) => wallet.id === rule.walletId,
-                      )?.name
-                    : beneficiaries.data?.find(
-                        (beneficiary) => beneficiary.id === rule.beneficiaryId,
-                      )?.name;
-                return (
-                  <li key={rule.id}>
-                    <span>
-                      <strong>{rule.name}</strong>
-                      <small>{destination ?? "Destination unavailable"}</small>
-                    </span>
-                    <b>
-                      {rule.allocationMethod === "PERCENTAGE"
-                        ? `${rule.allocationValue}%`
-                        : formatMoney(rule.allocationValue)}
-                    </b>
-                    <i>{rule.status.toLowerCase()}</i>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className={styles.emptyState}>
-              Your split rules will appear here.
-            </p>
           )}
         </article>
       </section>

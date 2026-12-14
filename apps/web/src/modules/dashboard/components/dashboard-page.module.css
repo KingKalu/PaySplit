@@ -2718,7 +2718,6 @@
   background: #f5f7fb;
 }
 
-.hero,
 .onboardingBanner,
 .metrics,
 .dashboardGrid {
@@ -2729,65 +2728,61 @@
 }
 
 .hero {
-  display: grid;
-  min-height: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(190px, 230px) auto;
-  align-items: center;
-  gap: 18px;
-  padding: 26px 0 22px;
-  overflow: visible;
-  border: 0;
-  background: transparent;
-  color: #172033;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 186px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 18px clamp(20px, 3.5vw, 36px) 12px;
+  overflow: hidden;
+  border-bottom: 2px solid #159ee7;
+  background:
+    radial-gradient(ellipse at 60% 48%, rgb(17 48 64 / 28%), transparent 48%),
+    radial-gradient(ellipse at 9% 85%, rgb(0 137 193 / 18%), transparent 38%),
+    linear-gradient(110deg, #030709, #061118 52%, #030709);
+  color: #f7f9fc;
 }
 
 .heroGreeting {
-  position: static;
-  z-index: auto;
-}
-
-.eyebrow {
-  margin: 0 0 7px;
-  color: #168edb;
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 13px;
 }
 
 .hero h1 {
-  margin: 0;
-  color: #182437;
-  font-size: clamp(27px, 3vw, 34px);
-  font-weight: 650;
-  letter-spacing: -0.035em;
+  margin: 0 0 6px;
+  color: #f7f9fc;
+  font-size: clamp(20px, 2.5vw, 25px);
+  font-weight: 450;
+  letter-spacing: -0.025em;
 }
 
 .hero p:last-child {
-  margin: 8px 0 0;
-  color: #7d8795;
-  font-size: 13px;
+  margin: 0;
+  color: #bdc7d2;
+  font-size: 10px;
 }
 
 .heroActions {
-  position: static;
-  z-index: auto;
+  position: relative;
+  z-index: 2;
   gap: 8px;
-  margin: 0;
+  margin-bottom: 2px;
 }
 
 .exportButton,
 .createWalletButton {
-  min-height: 42px;
-  padding: 0 14px;
-  border-radius: 8px;
-  font-size: 12px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 10px;
 }
 
 .exportButton {
-  border-color: #dce3eb;
-  background: #fff;
-  color: #526074;
+  border-color: #3b4b55;
+  background: transparent;
+  color: #e3eaf0;
 }
 
 .exportButton:disabled {
@@ -2795,9 +2790,9 @@
 }
 
 .createWalletButton {
-  border-color: #168edb;
-  background: #168edb;
-  font-weight: 620;
+  border-color: #34a9f3;
+  background: #34a9f3;
+  font-weight: 550;
 }
 
 .createWalletButton:hover:not(:disabled),
@@ -2834,164 +2829,366 @@
 }
 
 .metrics {
-  grid-template-columns: 1.15fr repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  padding: 0 0 16px;
+  grid-template-columns: minmax(180px, 1.15fr) repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 12px 0 10px;
 }
 
 .salaryBalance,
 .metricCard {
-  min-height: 124px;
-  padding: 18px;
-  border: 1px solid #e8ebf1;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgb(26 39 61 / 3%);
+  min-height: 88px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  box-shadow: none;
 }
 
 .salaryBalance {
   justify-content: center;
-  gap: 9px;
-  border-color: #d8eaf7;
-  background: linear-gradient(145deg, #eff8ff 0%, #fff 82%);
-  color: #263246;
+  gap: 5px;
+  background: transparent;
+  color: #202b3c;
 }
 
 .salaryBalance > span:first-child,
 .metricCard a {
-  color: #788494;
-  font-size: 11px;
+  color: #778191;
+  font-size: 9px;
 }
 
 .salaryBalance > strong {
-  color: #1d293b;
-  font-size: clamp(20px, 2.2vw, 26px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1d2736;
+  font-size: clamp(19px, 2.3vw, 25px);
 }
 
 .salaryBalance small,
 .accountDetails {
-  color: #8793a1;
-  font-size: 10px;
+  color: #838d9a;
+  font-size: 8px;
+}
+
+.balanceLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.salaryBalance .balanceLabel svg {
+  color: #7d8793;
 }
 
 .metricCard > strong {
-  color: #1b293d;
-  font-size: clamp(20px, 2.2vw, 27px);
+  color: #1e2938;
+  font-size: clamp(17px, 1.8vw, 21px);
 }
 
 .metricCard small {
-  font-size: 10px;
+  color: #818b99;
+  font-size: 8px;
+}
+
+.metricCard a {
+  text-decoration: none;
+}
+
+.metricCard {
+  background: #f0f8ff;
+}
+
+.metricCard:nth-child(4) {
+  background: #edf6fd;
 }
 
 .dashboardGrid {
   grid-template-areas:
     "chart partition"
-    "activity wallets"
-    "activity rules";
+    "activity wallets";
   grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
-  gap: 15px;
-  padding: 0 0 40px;
+  gap: 10px;
+  padding: 0 0 24px;
 }
 
 .panel {
-  padding: 20px;
+  padding: 12px;
   border: 1px solid #e8ebf1;
-  border-radius: 13px;
+  border-radius: 15px;
   background: #fff;
-  box-shadow: 0 4px 14px rgb(27 43 67 / 3%);
+  box-shadow: 0 2px 8px rgb(26 39 61 / 3%);
 }
 
 .panelHeading {
-  align-items: flex-start;
-  gap: 12px;
-  padding-bottom: 15px;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 0;
 }
 
 .panelHeading h2 {
   color: #202b3d;
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .panelHeading p {
-  margin-top: 6px;
+  margin-top: 4px;
   color: #87909d;
-  font-size: 11px;
+  font-size: 8px;
+}
+
+.chartPanel {
+  grid-area: chart;
+  min-height: 260px;
+}
+
+.partitionPanel {
+  grid-area: partition;
+  min-height: 260px;
+}
+
+.activityPanel {
+  grid-area: activity;
+}
+
+.walletPanel {
+  grid-area: wallets;
+}
+
+.chartHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.chartSummary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.chartSummary strong {
+  color: #263246;
+  font-size: 16px;
+}
+
+.chartSummary span {
+  color: #7d8795;
+  font-size: 8px;
 }
 
 .chartLegend span {
-  font-size: 10px;
+  font-size: 8px;
+}
+
+.chartRange {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid #e5e9ef;
+  border-radius: 7px;
+  color: #677486;
+  background: #fff;
+}
+
+.chartRange select {
+  max-width: 100px;
+  border: 0;
+  outline: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 8px;
+}
+
+.cashFlowChart {
+  height: clamp(180px, 24vw, 220px);
+}
+
+.partitionGraphic {
+  min-height: 164px;
+}
+
+.partitionChart {
+  width: min(100%, 166px);
+  height: 166px;
+}
+
+.partitionStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.partitionStats > div {
+  display: grid;
+  grid-template-columns: 3px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 7px;
+  color: #697789;
+  font-size: 8px;
+}
+
+.partitionStats > div > b {
+  width: 3px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.partitionStats > div > span {
+  display: grid;
+  gap: 4px;
+}
+
+.partitionStats strong {
+  color: #202b3c;
+  font-size: 9px;
+}
+
+.partitionStats svg {
+  color: #8793a1;
+}
+
+.activityTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.activitySearch {
+  width: 110px;
+  min-height: 26px;
+}
+
+.activityFilters {
+  gap: 1px;
+  padding: 2px;
+  border-radius: 7px;
+}
+
+.activityFilters button {
+  min-height: 22px;
+  padding: 0 6px;
+  font-size: 8px;
 }
 
 .activityTableHeader {
-  font-size: 10px;
+  font-size: 8px;
 }
 
 .activityRow {
-  min-height: 54px;
-  font-size: 10px;
+  min-height: 39px;
+  font-size: 8px;
+}
+
+.activityTableHeader,
+.activityRow {
+  grid-template-columns:
+    minmax(105px, 1.5fr) minmax(60px, 0.8fr) minmax(62px, 0.8fr)
+    minmax(55px, 0.7fr) minmax(70px, 0.9fr);
+  min-width: 470px;
+  gap: 5px;
 }
 
 .transactionName strong {
-  font-size: 11px;
+  font-size: 8px;
 }
 
 .transactionName small {
-  font-size: 9px;
+  font-size: 7px;
 }
 
 .statusBadge {
-  font-size: 9px;
+  padding: 3px 5px;
+  font-size: 7px;
 }
 
 .transactionAmount {
-  font-size: 11px;
+  font-size: 8px;
+}
+
+.categoryBadge {
+  width: fit-content;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #f2f4f7;
+  color: #596679;
+  font-size: 7px;
+  white-space: nowrap;
 }
 
 .walletItem {
-  min-height: 58px;
+  min-height: 43px;
+  margin: 4px 0;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 10px;
 }
 
 .walletName strong,
 .walletItem > b {
-  font-size: 11px;
+  font-size: 8px;
 }
 
 .walletName small {
-  font-size: 10px;
+  font-size: 7px;
 }
 
-.ruleList li {
-  min-height: 54px;
+.walletColor0 {
+  background: #e9f8ed;
+  color: #278747;
 }
 
-.ruleList strong,
-.ruleList b {
-  font-size: 11px;
+.walletIcon.walletColor0 {
+  background: #c9efd3;
 }
 
-.ruleList small {
-  font-size: 10px;
+.walletColor1 {
+  background: #f3edff;
+  color: #7952bd;
+}
+
+.walletIcon.walletColor1 {
+  background: #e5d7ff;
+}
+
+.walletColor2 {
+  background: #fff0e8;
+  color: #cf5e35;
+}
+
+.walletIcon.walletColor2 {
+  background: #ffd9ca;
+}
+
+.walletColor3 {
+  background: #eaf5ff;
+  color: #2489ca;
+}
+
+.walletIcon.walletColor3 {
+  background: #d3ebff;
 }
 
 .searchBar {
-  top: 74px;
+  top: 46px;
   right: clamp(18px, 4vw, 64px);
 }
 
 .notificationPopover {
-  top: 74px;
+  top: 46px;
   right: clamp(18px, 4vw, 64px);
 }
 
 @media (max-width: 960px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(190px, 230px);
-  }
-
-  .heroActions {
-    grid-column: 1 / -1;
-    justify-self: end;
+    min-height: 196px;
   }
 
   .metrics {
@@ -3002,14 +3199,12 @@
     grid-template-areas:
       "chart chart"
       "partition wallets"
-      "activity activity"
-      "rules rules";
+      "activity activity";
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 720px) {
-  .hero,
   .onboardingBanner,
   .metrics,
   .dashboardGrid {
@@ -3017,18 +3212,22 @@
   }
 
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 20px 0 18px;
+    min-height: 204px;
+    padding: 16px;
+  }
+
+  .heroGreeting {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    margin: 0;
   }
 
   .heroActions {
-    grid-column: auto;
-    justify-self: stretch;
-  }
-
-  .heroActions button {
-    flex: 1;
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    margin: 0;
   }
 
   .onboardingBanner {
@@ -3050,22 +3249,21 @@
       "chart"
       "partition"
       "activity"
-      "wallets"
-      "rules";
+      "wallets";
     grid-template-columns: minmax(0, 1fr);
   }
 
   .panel {
-    padding: 17px;
+    padding: 12px;
   }
 
   .activityTools {
     flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }
 
 @media (max-width: 560px) {
-  .hero,
   .onboardingBanner,
   .metrics,
   .dashboardGrid {
@@ -3073,11 +3271,25 @@
   }
 
   .hero h1 {
-    font-size: clamp(24px, 7vw, 30px);
+    font-size: clamp(20px, 7vw, 25px);
   }
 
   .hero {
-    padding-top: 16px;
+    min-height: auto;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .heroGreeting,
+  .heroActions {
+    position: relative;
+    inset: auto;
+  }
+
+  .heroActions {
+    align-self: flex-end;
   }
 
   .heroActions {
@@ -3105,12 +3317,12 @@
 
   .salaryBalance,
   .metricCard {
-    min-height: 112px;
-    padding: 12px;
+    min-height: 88px;
+    padding: 10px;
   }
 
   .panel {
-    padding: 14px;
+    padding: 12px;
   }
 }
 

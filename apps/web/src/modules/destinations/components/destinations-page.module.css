@@ -8,10 +8,10 @@
   position: relative;
   z-index: 3;
   display: flex;
-  height: 70px;
+  height: 40px;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(18px, 4vw, 64px);
+  padding: 0 clamp(14px, 2.4vw, 36px);
   border-bottom: 1px solid #e8ebf1;
   background: #fff;
 }
@@ -24,27 +24,24 @@
 }
 
 .brand {
-  gap: 9px;
+  gap: 6px;
   color: #202b3d;
-  font-size: 15px;
-  font-weight: 720;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .brandMark {
-  display: grid;
-  width: 31px;
-  height: 31px;
-  place-items: center;
-  border-radius: 9px;
-  background: #e9f5ff;
-  color: #218dd0;
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
 }
 
 .navigation {
   height: 100%;
-  gap: clamp(18px, 3vw, 42px);
+  gap: clamp(16px, 2.5vw, 30px);
   color: #777f8d;
-  font-size: 13px;
+  font-size: 10px;
 }
 
 .navigation a {
@@ -59,18 +56,19 @@
 }
 
 .userArea {
-  gap: 12px;
+  gap: 9px;
   color: #566173;
+  font-size: 10px;
 }
 
 .iconButton {
   position: relative;
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 27px;
   place-items: center;
-  border: 0;
-  border-radius: 50%;
+  border: 1px solid #e8ebef;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -120,15 +118,32 @@
 
 .avatar {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
   background: #e6f4ff;
   color: #168edb;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 700;
+}
+
+.profileLink {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid #e8ebef;
+  border-radius: 8px;
+  color: #4a5362;
+  font-size: 9px;
   text-decoration: none;
+}
+
+.profileLink:hover {
+  background: #f7f9fb;
 }
 
 .content {
@@ -1458,7 +1473,7 @@
 
 @media (max-width: 680px) {
   .header {
-    height: 61px;
+    height: 40px;
     padding: 0 14px;
   }
 

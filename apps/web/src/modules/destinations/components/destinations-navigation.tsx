@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bell, Search, WalletCards } from "lucide-react";
+import Image from "next/image";
+import { Bell, Search } from "lucide-react";
+import { assets } from "../../../config/assets";
 import styles from "./destinations-page.module.css";
 
 type DestinationsNavigationProps = {
@@ -33,6 +35,7 @@ export function DestinationsNavigation({
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+  const firstName = userName.trim().split(/\s+/)[0] || "User";
 
   return (
     <header className={styles.header}>
@@ -41,10 +44,14 @@ export function DestinationsNavigation({
         className={styles.brand}
         href="/dashboard"
       >
-        <span className={styles.brandMark}>
-          <WalletCards aria-hidden="true" size={18} />
-        </span>
-        <span>PaySplit</span>
+        <Image
+          alt=""
+          className={styles.brandMark}
+          height={18}
+          src={assets.brandMark}
+          width={18}
+        />
+        <span>Paysplit</span>
       </Link>
       <nav aria-label="Main navigation" className={styles.navigation}>
         <Link
@@ -66,7 +73,7 @@ export function DestinationsNavigation({
           className={activeItem === "destinations" ? styles.navActive : ""}
           href="/destinations"
         >
-          Destinations
+          Destination
         </Link>
         <Link
           aria-current={activeItem === "split-rules" ? "page" : undefined}
@@ -126,10 +133,11 @@ export function DestinationsNavigation({
         </div>
         <Link
           aria-label={`Profile and settings for ${userName}`}
-          className={styles.avatar}
+          className={styles.profileLink}
           href="/settings"
         >
-          {initials || "U"}
+          <span className={styles.avatar}>{initials || "U"}</span>
+          <span>{firstName}</span>
         </Link>
       </div>
     </header>
