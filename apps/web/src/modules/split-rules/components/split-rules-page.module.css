@@ -15,7 +15,7 @@
   align-items: center;
   gap: 8px;
   color: #929aa6;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .breadcrumbs a {
@@ -33,7 +33,7 @@
 .eyebrow {
   margin: 0 0 7px;
   color: #168edb;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -42,7 +42,7 @@
 .pageHeading h1 {
   margin: 0;
   color: #182437;
-  font-size: clamp(27px, 3vw, 34px);
+  font-size: var(--page-title-size);
   font-weight: 650;
   letter-spacing: -0.035em;
 }
@@ -50,7 +50,7 @@
 .headingText {
   margin: 8px 0 0;
   color: #7d8795;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .primaryButton,
@@ -64,7 +64,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 620;
   text-decoration: none;
   cursor: pointer;
@@ -114,7 +114,7 @@
 
 .metricLabel {
   color: #788494;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
@@ -129,7 +129,7 @@
 .summaryCard small {
   margin-top: 6px;
   color: #9aa3af;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .progressPanel,
@@ -156,7 +156,7 @@
 .rulesHeading h2 {
   margin: 0;
   color: #1d2b3f;
-  font-size: 15px;
+  font-size: var(--app-section-heading-size);
   font-weight: 650;
 }
 
@@ -164,7 +164,7 @@
 .rulesHeading p {
   margin: 6px 0 0;
   color: #8993a0;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .progressHeading > span {
@@ -203,7 +203,7 @@
   align-items: center;
   gap: 7px;
   color: #727d8b;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .legend i,
@@ -224,7 +224,7 @@
   gap: 7px;
   margin: 13px 0 0;
   color: #a55022;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .rulesPanel {
@@ -243,18 +243,19 @@
 .searchBox {
   display: flex;
   width: min(100%, 290px);
-  height: 37px;
+  height: var(--app-search-control-height);
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 0 11px;
-  border: 1px solid #e3e8ee;
-  border-radius: 7px;
-  color: #929ba7;
+  border: 1px solid var(--app-search-border-color);
+  border-radius: var(--app-search-border-radius);
+  color: var(--app-search-placeholder-color);
+  background: var(--app-search-background);
 }
 
 .searchBox:focus-within {
-  border-color: #68b9ee;
-  box-shadow: 0 0 0 3px rgb(54 169 241 / 12%);
+  border-color: var(--app-search-focus-border-color);
+  box-shadow: var(--app-search-focus-shadow);
 }
 
 .searchBox input {
@@ -263,13 +264,13 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #26354a;
+  color: var(--app-search-text-color);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .searchBox input::placeholder {
-  color: #9ba4b0;
+  color: var(--app-search-placeholder-color);
 }
 
 .filters {
@@ -290,7 +291,7 @@
   background: transparent;
   color: #7c8795;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -308,7 +309,7 @@
   border-radius: 99px;
   background: #edf5fb;
   color: #5086aa;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .tableWrap {
@@ -327,7 +328,7 @@
   padding: 0 13px;
   background: #fafbfd;
   color: #8993a0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
@@ -346,7 +347,7 @@
   padding: 8px 13px;
   border-top: 1px solid #eff2f5;
   color: #697586;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .ruleName,
@@ -359,7 +360,7 @@
   max-width: 190px;
   overflow: hidden;
   color: #26354a;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 620;
   text-overflow: ellipsis;
 }
@@ -368,7 +369,7 @@
 .destinationKind {
   margin-top: 5px;
   color: #9aa3af;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .destination {
@@ -409,7 +410,7 @@
   gap: 4px;
   padding: 0 8px;
   border-radius: 99px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 620;
   text-transform: capitalize;
 }
@@ -472,7 +473,7 @@
   border-radius: 7px;
   background: #fff7f6;
   color: #9f423b;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .emptyState {
@@ -485,18 +486,18 @@
   padding: 25px;
   color: #758193;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .emptyState > strong {
   color: #28374a;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .emptyState p {
   margin: 0 0 7px;
   color: #8a94a2;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .emptyIcon {
@@ -519,7 +520,7 @@
   padding: 0 21px;
   border-top: 1px solid #eff2f5;
   color: #8792a0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .tableFooter a {
@@ -584,14 +585,14 @@
 .dialogHeader h2 {
   margin: 0;
   color: #1d2b3f;
-  font-size: 19px;
+  font-size: var(--app-section-heading-size);
   font-weight: 650;
 }
 
 .dialogHeader p {
   margin: 7px 0 0;
   color: #84909e;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .dialogForm {
@@ -603,7 +604,7 @@
   display: grid;
   gap: 6px;
   color: #465468;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -618,7 +619,7 @@
   background: #fff;
   color: #26354a;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .field input:focus,
@@ -639,7 +640,7 @@
 
 .field small {
   color: #929ca9;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
 }
 
@@ -661,7 +662,7 @@
 .methodChoices legend {
   margin-bottom: 7px;
   color: #465468;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -702,12 +703,12 @@
 
 .destinationChoices button strong {
   color: #344256;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .destinationChoices button small {
   color: #8994a2;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
   line-height: 1.3;
 }
 
@@ -718,7 +719,7 @@
   background: #fff;
   color: #657285;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -735,14 +736,14 @@
   border-radius: 7px;
   background: #f3f8fc;
   color: #55748d;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
 .error {
   margin: 0;
   color: #b13e38;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .dialogActions {

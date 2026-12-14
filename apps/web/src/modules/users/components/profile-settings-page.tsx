@@ -19,6 +19,7 @@ import {
   UserRound,
   WalletCards,
 } from "lucide-react";
+import { PageTitle } from "../../../components/page-title";
 import { changePassword } from "../../auth/api/auth-api";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { useSalaryAccountsQuery } from "../../salary-accounts/queries/use-salary-accounts-query";
@@ -303,7 +304,7 @@ export function ProfileSettingsPage() {
         <div className={styles.heading}>
           <div>
             <p className={styles.eyebrow}>Your account</p>
-            <h1>Profile &amp; Settings</h1>
+            <PageTitle>Profile &amp; Settings</PageTitle>
             <p>
               Manage your personal information, salary details, and security.
             </p>

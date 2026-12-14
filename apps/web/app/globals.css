@@ -2,6 +2,19 @@
   color-scheme: dark;
   --background: #050709;
   --foreground: #f7f9fc;
+  --page-title-size: clamp(22px, 2.4vw, 30px);
+  --app-body-font-size: 13px;
+  --app-header-height: 76px;
+  --app-section-heading-size: 19px;
+  --app-subheading-size: 17px;
+  --app-search-control-height: 40px;
+  --app-search-border-color: #e1e6ed;
+  --app-search-border-radius: 8px;
+  --app-search-background: #fff;
+  --app-search-text-color: #253247;
+  --app-search-placeholder-color: #98a2ae;
+  --app-search-focus-border-color: #68b9ee;
+  --app-search-focus-shadow: 0 0 0 3px rgb(22 142 219 / 10%);
 }
 
 html,
@@ -14,6 +27,21 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-size: var(--app-body-font-size);
+}
+
+input,
+select,
+textarea {
+  color-scheme: light;
+}
+
+h2 {
+  font-size: var(--app-section-heading-size);
+}
+
+h3 {
+  font-size: var(--app-subheading-size);
 }
 
 * {

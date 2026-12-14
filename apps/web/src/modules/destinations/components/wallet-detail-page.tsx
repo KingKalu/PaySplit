@@ -17,6 +17,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { ModalCloseButton } from "../../../components/modal-close-button";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { useKycStatusQuery } from "../../kyc/queries/use-kyc-status-query";
 import type { SplitRule } from "../../split-rules/api/split-rules-api";
@@ -280,7 +281,7 @@ export function WalletDetailPage({ walletId }: WalletDetailPageProps) {
               <WalletCards aria-hidden="true" size={21} />
             </span>
             <div>
-              <h1>{wallet.name}</h1>
+              <PageTitle>{wallet.name}</PageTitle>
               <p>
                 {walletCategoryLabels[wallet.category]} Wallet · Created{" "}
                 {new Intl.DateTimeFormat("en-NG", {

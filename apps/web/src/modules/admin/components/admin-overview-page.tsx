@@ -17,6 +17,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { PageTitle } from "../../../components/page-title";
 import { useAdminOverviewQuery } from "../queries/use-admin-queries";
 import type { AdminUserSummary } from "../api/admin-api";
 import styles from "./admin.module.css";
@@ -97,7 +98,7 @@ export function AdminOverviewPage() {
       <div className={styles.pageHeading}>
         <div>
           <div className={styles.pageEyebrow}>Administration</div>
-          <h1 className={styles.pageTitle}>Overview</h1>
+          <PageTitle className={styles.pageTitle}>Overview</PageTitle>
           <p className={styles.pageDescription}>
             Monitor customers, verification, and confirmed live salary activity.
           </p>
@@ -169,12 +170,12 @@ export function AdminOverviewPage() {
                     dataKey="month"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#98a4b2", fontSize: 10 }}
+                    tick={{ fill: "#98a4b2", fontSize: 13 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#98a4b2", fontSize: 9 }}
+                    tick={{ fill: "#98a4b2", fontSize: 13 }}
                     tickFormatter={(value: number) => `₦${value.toLocaleString()}`}
                   />
                   <Tooltip
@@ -182,7 +183,7 @@ export function AdminOverviewPage() {
                     contentStyle={{
                       border: "1px solid #e8edf4",
                       borderRadius: 8,
-                      fontSize: 10,
+                      fontSize: 13,
                     }}
                   />
                   <Area

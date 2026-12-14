@@ -1,10 +1,7 @@
 import { apiClient } from "../../../lib/api/client";
 
 export type AdminVerificationStatus =
-  | "UNVERIFIED"
-  | "PENDING"
-  | "VERIFIED"
-  | "FAILED";
+  "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED";
 
 export type AdminUserSummary = {
   id: string;
@@ -40,6 +37,13 @@ export type AdminUsersQuery = {
   verification: "all" | "verified" | "unverified";
   page: number;
   limit: number;
+};
+
+export type AdminProfile = {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber: string | null;
 };
 
 export type AdminUserList = {
@@ -161,4 +165,55 @@ export const getAdminUserDetails = async (
     `/admin/users/${encodeURIComponent(userId)}`,
   );
   return data;
+};
+
+export const getAdminProfile = async (): Promise<AdminProfile> => {
+  const { data } = await apiClient.get<{ profile: AdminProfile }>(
+    "/admin/profile",
+  );
+  return data.profile;
+};
+
+export const updateAdminProfile = async (
+  input: Partial<Pick<AdminProfile, "name" | "phoneNumber">>,
+): Promise<AdminProfile> => {
+  const { data } = await apiClient.patch<{ profile: AdminProfile }>(
+    "/admin/profile",
+    input,
+  );
+  return data.profile;
+};
+
+export const adminSignIn = async (input: {
+  email: string;
+  password: string;
+  rememberMe?: boolean;
+}): Promise<void> => {
+  await apiClient.post("/admin/auth/sign-in", input);
+};
+
+export const requestAdminPasswordReset = async (
+  email: string,
+): Promise<void> => {
+  await apiClient.post("/admin/auth/password-reset/request", { email });
+};
+
+export const resetAdminPassword = async (
+  token: string,
+  newPassword: string,
+): Promise<void> => {
+  await apiClient.post("/admin/auth/password-reset/reset", {
+    token,
+    newPassword,
+  });
+};
+
+export const changeAdminPassword = async (
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> => {
+  await apiClient.post("/admin/change-password", {
+    currentPassword,
+    newPassword,
+  });
 };

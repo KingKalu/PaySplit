@@ -23,7 +23,7 @@
   gap: 9px;
   padding: 0 9px;
   color: #142a47;
-  font-size: 19px;
+  font-size: var(--app-section-heading-size);
   font-weight: 750;
   letter-spacing: -0.7px;
 }
@@ -39,7 +39,7 @@
   border-radius: 5px;
   color: #3a78ca;
   background: #edf5ff;
-  font-size: 8px;
+  font-size: var(--app-section-heading-size);
   font-weight: 800;
   letter-spacing: 0.7px;
 }
@@ -57,7 +57,7 @@
 .navCaption {
   margin: 48px 11px 12px;
   color: #a0acbc;
-  font-size: 9px;
+  font-size: var(--app-subheading-size);
   font-weight: 750;
   letter-spacing: 1.15px;
 }
@@ -76,7 +76,7 @@
   padding: 0 12px;
   border-radius: 9px;
   color: #6b798c;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   transition: color 140ms ease, background 140ms ease;
 }
@@ -114,12 +114,12 @@
   border: 1px solid #eaf0f8;
   border-radius: 10px;
   color: #7a8798;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .helpCard strong {
   color: #263b56;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .helpIcon {
@@ -143,7 +143,7 @@
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   text-align: left;
 }
 
@@ -167,7 +167,7 @@
   top: 0;
   z-index: 10;
   display: flex;
-  height: 70px;
+  height: var(--app-header-height);
   align-items: center;
   justify-content: space-between;
   padding: 0 38px;
@@ -178,7 +178,7 @@
 
 .breadcrumb {
   color: #8794a5;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
@@ -202,7 +202,7 @@
   border-radius: 50%;
   color: #3478d3;
   background: #edf5ff;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 750;
 }
 
@@ -213,12 +213,12 @@
 
 .adminIdentityText strong {
   color: #253853;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .adminIdentityText span {
   color: #8b97a7;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .pageContent {
@@ -238,7 +238,7 @@
 .pageEyebrow {
   margin-bottom: 8px;
   color: #4a84d6;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 750;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -246,7 +246,7 @@
 
 .pageTitle {
   color: #172b46;
-  font-size: clamp(22px, 2.4vw, 29px);
+  font-size: var(--page-title-size);
   font-weight: 700;
   letter-spacing: -0.9px;
 }
@@ -254,7 +254,7 @@
 .pageDescription {
   margin-top: 7px;
   color: #7d8b9e;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   line-height: 1.6;
 }
 
@@ -276,7 +276,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
 }
 
@@ -338,7 +338,7 @@
 
 .statLabel {
   color: #78879a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -366,7 +366,7 @@
 .statFootnote {
   margin-top: 6px;
   color: #99a4b2;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .overviewGrid {
@@ -391,14 +391,14 @@
 
 .panelHeader h2 {
   color: #253953;
-  font-size: 13px;
+  font-size: var(--app-section-heading-size);
   font-weight: 700;
 }
 
 .panelHeader p {
   margin-top: 5px;
   color: #93a0b0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .chartWrapper {
@@ -413,7 +413,7 @@
   border: 1px dashed #e2e8f0;
   border-radius: 9px;
   color: #97a3b2;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .paymentList {
@@ -437,7 +437,7 @@
   border-radius: 50%;
   color: #397bd6;
   background: #eef5ff;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
 }
 
@@ -450,20 +450,20 @@
 .paymentMeta strong {
   overflow: hidden;
   color: #354760;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .paymentMeta span {
   color: #96a1af;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .paymentAmount {
   margin-left: auto;
   color: #294d7b;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -487,7 +487,7 @@
   border-bottom: 1px solid #edf0f5;
   color: #98a3b1;
   background: #fbfcfe;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
   letter-spacing: 0.25px;
   text-transform: uppercase;
@@ -497,7 +497,7 @@
   padding: 13px 15px;
   border-bottom: 1px solid #f0f2f6;
   color: #64748a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .dataTable tbody tr:last-child td {
@@ -528,7 +528,7 @@
   gap: 5px;
   padding: 5px 8px;
   border-radius: 100px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
 }
 
@@ -558,7 +558,7 @@
   place-items: center;
   padding: 22px;
   color: #8794a4;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
@@ -566,7 +566,7 @@
   display: block;
   margin-bottom: 6px;
   color: #42566f;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .tableControls {
@@ -580,28 +580,33 @@
 .searchBox {
   display: flex;
   width: min(340px, 100%);
-  height: 39px;
+  height: var(--app-search-control-height);
   align-items: center;
   gap: 9px;
   padding: 0 11px;
-  border: 1px solid #e1e7ef;
-  border-radius: 8px;
-  color: #9aa5b3;
-  background: #fff;
+  border: 1px solid var(--app-search-border-color);
+  border-radius: var(--app-search-border-radius);
+  color: var(--app-search-placeholder-color);
+  background: var(--app-search-background);
+}
+
+.searchBox:focus-within {
+  border-color: var(--app-search-focus-border-color);
+  box-shadow: var(--app-search-focus-shadow);
 }
 
 .searchBox input {
   width: 100%;
   border: 0;
   outline: 0;
-  color: #314760;
+  color: var(--app-search-text-color);
   background: transparent;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .searchBox input::placeholder {
-  color: #a6b0bd;
+  color: var(--app-search-placeholder-color);
 }
 
 .segmented {
@@ -623,7 +628,7 @@
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -639,7 +644,7 @@
   gap: 12px;
   margin-top: 13px;
   color: #8c98a7;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .paginationControls {
@@ -678,7 +683,7 @@
 .userHeader .avatar {
   width: 47px;
   height: 47px;
-  font-size: 15px;
+  font-size: var(--app-body-font-size);
 }
 
 .userTitle {
@@ -689,7 +694,7 @@
 .userTitle h1 {
   overflow: hidden;
   color: #233852;
-  font-size: 17px;
+  font-size: var(--page-title-size);
   font-weight: 700;
   text-overflow: ellipsis;
 }
@@ -700,7 +705,7 @@
   gap: 6px 15px;
   margin-top: 7px;
   color: #8794a4;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .tabs {
@@ -720,7 +725,7 @@
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
 }
 
@@ -755,7 +760,7 @@
 .detailCard h2 {
   margin-bottom: 15px;
   color: #2c405b;
-  font-size: 12px;
+  font-size: var(--app-section-heading-size);
 }
 
 .infoGrid {
@@ -768,13 +773,13 @@
   display: block;
   margin-bottom: 5px;
   color: #93a0af;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .detailValue {
   overflow-wrap: anywhere;
   color: #40546d;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -800,17 +805,17 @@
 
 .accountHeader strong {
   color: #40536a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountHeader span {
   color: #909cac;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountStatus {
   color: #388267;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
 }
 
@@ -824,7 +829,7 @@
   border-radius: 8px;
   color: #8d6b2e;
   background: #fff9ec;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.55;
 }
 
@@ -841,7 +846,7 @@
 
 .fieldLabel {
   color: #5b6d84;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
 }
 
@@ -855,7 +860,7 @@
   color: #344a64;
   background: #fff;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .input:focus {
@@ -878,7 +883,7 @@
 
 .formHint {
   color: #929eac;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -919,7 +924,7 @@
 
 .authHeading h1 {
   color: #1c3452;
-  font-size: 23px;
+  font-size: var(--page-title-size);
   font-weight: 720;
   letter-spacing: -0.7px;
 }
@@ -927,7 +932,7 @@
 .authHeading p {
   margin-top: 8px;
   color: #8794a5;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   line-height: 1.6;
 }
 
@@ -941,7 +946,7 @@
   align-items: center;
   gap: 8px;
   color: #78879a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .rememberRow input {
@@ -959,7 +964,7 @@
   gap: 10px;
   margin-top: 20px;
   color: #8b97a6;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .linkText {
@@ -974,7 +979,7 @@
 .alert {
   padding: 10px 11px;
   border-radius: 7px;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -996,14 +1001,14 @@
   gap: 12px;
   color: #8492a4;
   background: #f5f7fb;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
 .accessState h1 {
   margin-bottom: 7px;
   color: #263d59;
-  font-size: 17px;
+  font-size: var(--page-title-size);
 }
 
 .accessState p {
@@ -1025,13 +1030,13 @@
   gap: 9px;
   padding: 26px 0;
   color: #8794a5;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
 .successState h2 {
   color: #263d59;
-  font-size: 16px;
+  font-size: var(--app-section-heading-size);
 }
 
 @keyframes spin {
@@ -1091,7 +1096,7 @@
     justify-content: center;
     gap: 4px;
     padding: 4px;
-    font-size: 8px;
+    font-size: var(--app-body-font-size);
   }
 
   .navIndicator {
@@ -1110,7 +1115,7 @@
   }
 
   .topbar {
-    height: 59px;
+    height: var(--app-header-height);
     padding: 0 17px;
   }
 
@@ -1146,7 +1151,7 @@
   }
 
   .statLabel {
-    font-size: 9px;
+    font-size: var(--app-body-font-size);
   }
 
   .statValue {
@@ -1183,5 +1188,870 @@
 
   .authFooter {
     flex-direction: column;
+  }
+}
+
+.loginScreen {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 12px 8px 10px;
+  background: #444;
+  color: #141414;
+  color-scheme: light;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+.loginFrame {
+  display: grid;
+  min-height: calc(100svh - 22px);
+  grid-template-rows: 64px minmax(0, 1fr) 64px;
+  border: 1px solid #e6e6e6;
+  background: #fff;
+}
+
+.loginHeader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 38px;
+}
+
+.loginHeader::after {
+  position: absolute;
+  right: 13px;
+  bottom: 0;
+  left: 13px;
+  height: 1px;
+  background: #e7e7e7;
+  content: "";
+}
+
+.loginBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #151515;
+  font-size: var(--app-body-font-size);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  transform: translateY(5px);
+}
+
+.loginBrand img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.loginMain {
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  padding: 24px;
+}
+
+.loginPanel {
+  width: min(345px, 100%);
+  transform: translate(1px, 2px);
+}
+
+.loginHeading {
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.loginHeading h1 {
+  margin: 0;
+  color: #171717;
+  font-size: var(--page-title-size);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+}
+
+.loginHeading p {
+  margin: 3px 0 0;
+  color: #647083;
+  font-size: var(--app-body-font-size);
+  line-height: 1.4;
+}
+
+.loginForm {
+  display: grid;
+}
+
+.loginField {
+  display: grid;
+  gap: 5px;
+  color: #161616;
+  font-size: var(--app-body-font-size);
+  font-weight: 550;
+}
+
+.loginField + .loginField {
+  margin-top: 12px;
+}
+
+.loginInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #d6dbe2;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #1b1b1b;
+  font: inherit;
+  font-size: var(--app-body-font-size);
+  font-weight: 400;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.loginInput::placeholder {
+  color: #828b98;
+  opacity: 1;
+}
+
+.loginInput:focus {
+  border-color: #3a9fe1;
+  box-shadow: 0 0 0 3px rgb(45 164 236 / 13%);
+}
+
+.passwordInputWrap {
+  position: relative;
+  display: block;
+}
+
+.passwordInputWrap .loginInput {
+  padding-right: 40px;
+}
+
+.passwordVisibility {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  display: grid;
+  width: 36px;
+  height: 43px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #626c78;
+  cursor: pointer;
+}
+
+.passwordVisibility:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid #2da4ec;
+  outline-offset: -5px;
+}
+
+.loginOptions {
+  display: flex;
+  min-height: 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  color: #576273;
+  font-size: var(--app-body-font-size);
+}
+
+.rememberOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.rememberOption input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: #2da4ec;
+}
+
+.forgotPassword {
+  color: #247fc2;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.forgotPassword:hover {
+  text-decoration: underline;
+}
+
+.loginAction {
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #e4e6e9;
+}
+
+.loginSubmit {
+  display: flex;
+  width: 100%;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: #2da4ec;
+  color: #fff;
+  font: inherit;
+  font-size: var(--app-body-font-size);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.loginSubmit:hover:not(:disabled) {
+  background: #218fd2;
+}
+
+.loginSubmit:focus-visible {
+  outline: 3px solid rgb(45 164 236 / 30%);
+  outline-offset: 2px;
+}
+
+.loginSubmit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.loginFooter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 36px;
+  color: #6a6e75;
+  font-size: var(--app-body-font-size);
+}
+
+.loginFooter::before {
+  position: absolute;
+  top: 0;
+  right: 13px;
+  left: 13px;
+  height: 1px;
+  background: #e7e7e7;
+  content: "";
+}
+
+.legalLinks,
+.locale {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.footerLink {
+  color: #666b73;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.locale {
+  gap: 8px;
+}
+
+.globeIcon {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 600px) {
+  .loginScreen {
+    padding: 8px 5px 4px;
+  }
+
+  .loginFrame {
+    min-height: calc(100svh - 12px);
+    grid-template-rows: 58px minmax(420px, 1fr) auto;
+  }
+
+  .loginHeader {
+    padding: 0 16px;
+  }
+
+  .loginMain {
+    padding: 28px 20px;
+  }
+
+  .loginFooter {
+    min-height: 68px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 12px 14px;
+  }
+
+  .legalLinks {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 16px;
+  }
+
+  .locale {
+    justify-content: center;
+    gap: 9px;
+  }
+}
+
+.settingsConsole {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 6px 7px 6px 10px;
+  background: #444;
+  color-scheme: light;
+}
+
+.settingsApp {
+  display: flex;
+  min-height: calc(100svh - 12px);
+  flex-direction: column;
+  border: 1px solid #e7e7e7;
+  background: #f9fbfe;
+}
+
+.settingsTopbar {
+  box-sizing: border-box;
+  display: grid;
+  height: var(--app-header-height);
+  flex: 0 0 var(--app-header-height);
+  grid-template-columns: minmax(140px, 1fr) auto minmax(140px, 1fr);
+  align-items: center;
+  padding: 0 22px 0 26px;
+  border-bottom: 1px solid #e8e9eb;
+  background: #fff;
+}
+
+.settingsBrand {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  color: #141414;
+  font-size: var(--app-body-font-size);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+
+.settingsBrand img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.settingsNavigation {
+  display: flex;
+  height: 100%;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.settingsNavLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  color: #333;
+  font-size: var(--app-body-font-size);
+  font-weight: 450;
+  text-decoration: none;
+}
+
+.settingsNavLink:hover {
+  color: #138ee5;
+}
+
+.settingsNavLinkActive {
+  color: #1d1d1d;
+  font-weight: 650;
+}
+
+.settingsNavLinkActive::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #2da4ec;
+  content: "";
+}
+
+.settingsHeaderActions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 9px;
+}
+
+.settingsHeaderIcon,
+.settingsHeaderUser {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #252525;
+}
+
+.settingsHeaderIcon {
+  width: 28px;
+}
+
+.settingsHeaderUser {
+  gap: 7px;
+  padding: 0 8px;
+  font-size: var(--app-body-font-size);
+}
+
+.settingsHeaderAvatar {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7eff6;
+  color: #35516b;
+  font-size: var(--app-body-font-size);
+  font-weight: 700;
+}
+
+.settingsPageContent {
+  box-sizing: border-box;
+  width: 100%;
+  flex: 1;
+  padding: 16px 11px 28px 13px;
+  background: #f9fbfe;
+}
+
+.settingsPageHeading {
+  margin-left: 12px;
+  margin-bottom: 14px;
+}
+
+.settingsSection:first-child .settingsSectionHeading h2 {
+  transform: translateY(6px);
+}
+
+.settingsPageHeading h1 {
+  margin: 0;
+  color: #17191c;
+  font-size: var(--page-title-size);
+  font-weight: 450;
+  line-height: 1.2;
+}
+
+.settingsBreadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: #828b99;
+  font-size: var(--app-body-font-size);
+  line-height: 14px;
+}
+
+.settingsBreadcrumb a {
+  color: #168fe8;
+  text-decoration: none;
+}
+
+.settingsBreadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.settingsWorkspace {
+  display: grid;
+  min-height: 493px;
+  grid-template-columns: minmax(250px, 30.7%) minmax(0, 1fr);
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid #e8e9ec;
+  border-radius: 23px;
+  background: #fff;
+}
+
+.settingsProfileCard {
+  min-width: 0;
+  min-height: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    #eaf6ff 0%,
+    #f2faff 34%,
+    #fff 76%
+  );
+}
+
+.settingsProfileIdentity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.settingsProfileAvatar {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #bbd5e8, #e8f2f8);
+  box-shadow: 0 1px 3px rgb(22 46 68 / 10%);
+  color: #3e607b;
+  font-size: var(--app-body-font-size);
+  font-weight: 650;
+}
+
+.settingsProfileName {
+  min-width: 0;
+}
+
+.settingsProfileName h2 {
+  overflow: hidden;
+  margin: 0;
+  color: #131619;
+  font-size: var(--app-section-heading-size);
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settingsProfileName p {
+  margin: 4px 0 0;
+  color: #8a939b;
+  font-size: var(--app-body-font-size);
+}
+
+.settingsProfileMeta {
+  display: grid;
+  gap: 11px;
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgb(67 132 190 / 9%);
+}
+
+.settingsProfileMeta > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settingsProfileMeta dt {
+  flex: 0 0 auto;
+  color: #87919a;
+  font-size: var(--app-body-font-size);
+}
+
+.settingsProfileMeta dd {
+  overflow: hidden;
+  margin: 0;
+  color: #202327;
+  font-size: var(--app-body-font-size);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settingsSignOut {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 19px;
+  border: 1px solid #2da4ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #168fe8;
+  font: inherit;
+  font-size: var(--app-body-font-size);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.settingsSignOut:hover:not(:disabled) {
+  background: #f3faff;
+}
+
+.settingsSignOut:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.settingsForms {
+  min-width: 0;
+}
+
+.settingsSectionHeading {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 7px 13px;
+  padding: 0 11px;
+}
+
+.settingsSectionHeading h2 {
+  margin: 0;
+  color: #27292c;
+  font-size: var(--app-section-heading-size);
+  font-weight: 450;
+  line-height: 18px;
+}
+
+.settingsSaveButton {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid #39a5ee;
+  border-radius: 7px;
+  background: #fff;
+  color: #168fe8;
+  font: inherit;
+  font-size: var(--app-body-font-size);
+  cursor: pointer;
+}
+
+.settingsSaveButton:hover:not(:disabled) {
+  background: #f3faff;
+}
+
+.settingsSaveButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.settingsFormCard,
+.settingsSecurityCard {
+  margin: 0 5px 0 7px;
+  padding: 9px;
+  border: 1px solid #e7e8eb;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.settingsFormCard {
+  padding: 9px 10px 8px;
+}
+
+.settingsSecurityCard {
+  padding: 13px 10px 10px;
+}
+
+.settingsFormGrid,
+.settingsPasswordGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.settingsFormGrid {
+  row-gap: 6px;
+}
+
+.settingsFormCard .field {
+  gap: 7px;
+}
+
+.settingsSecurityCard .field {
+  gap: 5px;
+}
+
+.settingsFormCard .fieldLabel,
+.settingsSecurityCard .fieldLabel {
+  color: #28384d;
+  font-size: var(--app-body-font-size);
+  font-weight: 500;
+}
+
+.settingsInput {
+  min-height: 43px;
+  border-radius: 7px;
+  color: #657187;
+}
+
+.settingsInput:read-only {
+  background: #fff;
+  cursor: default;
+}
+
+.settingsSecuritySection {
+  margin-top: 14px;
+}
+
+.settingsSecuritySection .settingsSectionHeading {
+  min-height: 20px;
+  margin-bottom: 10px;
+}
+
+.settingsPasswordHeading {
+  margin: 0 0 14px;
+}
+
+.settingsPasswordHeading h3 {
+  margin: 0;
+  color: #24272b;
+  font-size: var(--app-subheading-size);
+  font-weight: 500;
+  line-height: 15px;
+}
+
+.settingsPasswordHeading p {
+  margin: 3px 0 0;
+  color: #95999e;
+  font-size: var(--app-body-font-size);
+  line-height: 12px;
+}
+
+.settingsPasswordForm {
+  display: grid;
+  gap: 7px;
+}
+
+.settingsPasswordActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: -1px;
+}
+
+.settingsPasswordButton {
+  display: inline-flex;
+  min-height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid #2da4ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #168fe8;
+  font: inherit;
+  font-size: var(--app-body-font-size);
+  cursor: pointer;
+}
+
+.settingsPasswordButton:hover:not(:disabled) {
+  background: #f3faff;
+}
+
+.settingsPasswordButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.settingsFeedbackError,
+.settingsFeedbackSuccess {
+  margin: 7px 0 0;
+  font-size: var(--app-body-font-size);
+  line-height: 1.45;
+}
+
+.settingsFeedbackError {
+  color: #b54040;
+}
+
+.settingsFeedbackSuccess {
+  color: #287c56;
+}
+
+.settingsStateMessage {
+  padding: 18px;
+  border: 1px solid #e8e9ec;
+  border-radius: 12px;
+  background: #fff;
+  color: #727d8a;
+  font-size: var(--app-body-font-size);
+}
+
+@media (max-width: 760px) {
+  .settingsWorkspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .settingsProfileCard {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .settingsTopbar {
+    height: auto;
+    min-height: var(--app-header-height);
+    flex-basis: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding: 7px 14px 0;
+  }
+
+  .settingsNavigation {
+    height: 35px;
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 5px;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .settingsHeaderActions {
+    gap: 6px;
+  }
+
+  .settingsPageContent {
+    padding: 14px 10px 24px;
+  }
+
+  .settingsWorkspace {
+    padding: 9px;
+    border-radius: 18px;
+  }
+
+  .settingsSectionHeading {
+    margin-left: 1px;
+    margin-right: 1px;
+    padding: 0 5px;
+  }
+
+  .settingsFormCard,
+  .settingsSecurityCard {
+    margin-right: 0;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .settingsFormGrid,
+  .settingsPasswordGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settingsPasswordActions {
+    align-items: flex-start;
   }
 }

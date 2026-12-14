@@ -6,7 +6,7 @@
 
 .header {
   display: flex;
-  height: 70px;
+  height: var(--app-header-height);
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(20px, 4vw, 64px);
@@ -32,7 +32,7 @@
   height: 100%;
   gap: clamp(18px, 3vw, 42px);
   color: #777f8d;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .navigation span,
@@ -54,7 +54,7 @@
 .userArea {
   gap: 10px;
   color: #4a5362;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .avatar {
@@ -94,14 +94,14 @@
 .eyebrow {
   margin-bottom: 9px;
   color: #52baf9;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .hero h1 {
   margin-bottom: 6px;
-  font-size: clamp(22px, 2.5vw, 25px);
+  font-size: var(--page-title-size);
   font-weight: 450;
   letter-spacing: -0.025em;
 }
@@ -109,7 +109,7 @@
 .hero p:last-child {
   margin: 0;
   color: #bdc7d2;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .verifiedBadge {
@@ -118,7 +118,7 @@
   border-radius: 999px;
   background: rgb(44 145 100 / 16%);
   color: #9de4bf;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .overview {
@@ -140,14 +140,14 @@
   display: grid;
   min-height: 130px;
   align-content: center;
-  gap: 9px;
+  gap: 8px;
   padding: 20px;
 }
 
 .summaryCard span,
 .summaryCard small {
   color: #788292;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .summaryCard strong {
@@ -177,19 +177,19 @@
 }
 
 .panelHeading h2 {
-  font-size: 15px;
+  font-size: var(--app-section-heading-size);
   font-weight: 600;
 }
 
 .panelHeading span {
   color: #808a98;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .emptyState {
   padding: 32px 8px;
   color: #8a93a0;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
@@ -216,7 +216,7 @@
   border-radius: 9px;
   background: #eff8ff;
   color: #299cdf;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
 }
 
@@ -227,13 +227,13 @@
 
 .destinationList strong,
 .destinationList b {
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
 .destinationList small {
   color: #8a93a0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   text-transform: capitalize;
 }
 
@@ -281,13 +281,13 @@
 .dialogHeader h2 {
   margin-bottom: 5px;
   color: #192437;
-  font-size: 17px;
+  font-size: var(--app-section-heading-size);
   font-weight: 650;
 }
 
 .dialogHeader p {
   color: #788395;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .progress {
@@ -348,13 +348,13 @@
 
 .progressTitle {
   color: #2e3746;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   line-height: 1.2;
 }
 
 .progressItem small {
   color: #838b98;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   line-height: 1.2;
 }
 
@@ -365,7 +365,7 @@
 .formArea h3 {
   margin-bottom: 17px;
   color: #1d2738;
-  font-size: 12px;
+  font-size: var(--app-subheading-size);
   font-weight: 600;
 }
 
@@ -381,7 +381,7 @@
   gap: 6px;
   margin-bottom: 14px;
   color: #293448;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .field input,
@@ -396,7 +396,7 @@
   background: #fff;
   color: #202a3a;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .field input::placeholder {
@@ -425,7 +425,7 @@
   gap: 7px;
   margin-top: -7px;
   color: #374254;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .checkboxField input {
@@ -450,7 +450,7 @@
   padding: 0 12px;
   border-radius: 9px;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
   transition:
     background 130ms ease,
@@ -505,7 +505,7 @@
   background: transparent;
   color: #168c4a;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -519,7 +519,7 @@
   align-items: center;
   gap: 5px;
   color: #158b4c;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .verifiedAccount b {
@@ -530,13 +530,13 @@
   border-radius: 50%;
   background: #19a65b;
   color: #fff;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .error {
   margin: 0 0 10px;
   color: #b42318;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.4;
 }
 
@@ -552,7 +552,7 @@
 .destinationOptions legend {
   margin-bottom: 7px;
   color: #293448;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .destinationOptions label {
@@ -584,7 +584,7 @@
   border-radius: 7px;
   background: #f0f3f6;
   color: #596372;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .destinationOptions label span:last-child {
@@ -594,13 +594,13 @@
 
 .destinationOptions strong {
   color: #283347;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
 .destinationOptions small {
   color: #838d9b;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
   line-height: 1.25;
 }
 
@@ -621,7 +621,7 @@
   background: transparent;
   color: #727d8d;
   font: inherit;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -634,7 +634,7 @@
 .draftNotice {
   margin-top: 4px;
   color: #6f7887;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   line-height: 1.45;
 }
 
@@ -651,7 +651,7 @@
   background: #fff;
   color: #38536b;
   box-shadow: 0 5px 20px rgb(20 40 60 / 8%);
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   line-height: 1.4;
 }
 
@@ -668,7 +668,7 @@
   padding: 24px;
   background: #f5f7fb;
   color: #2e394b;
-  font-size: 14px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
@@ -686,13 +686,13 @@
 
 @media (max-width: 720px) {
   .header {
-    height: 62px;
+    height: var(--app-header-height);
     padding: 0 16px;
   }
 
   .navigation {
     gap: 14px;
-    font-size: 10px;
+    font-size: var(--app-body-font-size);
   }
 
   .navigation span:nth-of-type(2),
@@ -783,11 +783,11 @@
   }
 
   .progressTitle {
-    font-size: 10px;
+    font-size: var(--app-body-font-size);
   }
 
   .progressItem small {
-    font-size: 8px;
+    font-size: var(--app-body-font-size);
   }
 
   .destinationOptions {
@@ -797,7 +797,7 @@
   .primaryButton,
   .secondaryButton {
     padding: 0 7px;
-    font-size: 10px;
+    font-size: var(--app-body-font-size);
   }
 }
 
@@ -852,7 +852,7 @@
 .profileButton {
   gap: 9px;
   color: #4a5362;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   text-decoration: none;
 }
 
@@ -863,22 +863,35 @@
   right: clamp(20px, 4vw, 64px);
   display: flex;
   width: min(390px, calc(100vw - 32px));
+  height: var(--app-search-control-height);
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid #e6eaf0;
-  border-radius: 10px;
-  background: #fff;
+  gap: 9px;
+  padding: 0 11px;
+  border: 1px solid var(--app-search-border-color);
+  border-radius: var(--app-search-border-radius);
+  background: var(--app-search-background);
   box-shadow: 0 12px 35px rgb(22 37 58 / 14%);
+}
+
+.searchBar:focus-within {
+  border-color: var(--app-search-focus-border-color);
+  box-shadow:
+    var(--app-search-focus-shadow),
+    0 12px 35px rgb(22 37 58 / 14%);
 }
 
 .searchBar input {
   width: 100%;
   border: 0;
   outline: 0;
-  color: #252f40;
+  color: var(--app-search-text-color);
+  background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
+}
+
+.searchBar input::placeholder {
+  color: var(--app-search-placeholder-color);
 }
 
 .searchBar button {
@@ -909,7 +922,7 @@
   padding: 0 14px;
   border-radius: 7px;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
   cursor: pointer;
 }
@@ -962,12 +975,12 @@
 
 .onboardingBannerText strong {
   color: #27374c;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingBannerText small {
   color: #758296;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingBannerButton {
@@ -1000,7 +1013,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
   border-color: #132d3d;
   background: #0c202c;
   color: #d3dee6;
@@ -1009,7 +1022,7 @@
 .salaryBalance > span:first-child,
 .metricCard a {
   color: #7d8b98;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .salaryBalance > span:first-child {
@@ -1024,7 +1037,7 @@
 
 .salaryBalance small {
   color: #a7b5bf;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountDetails {
@@ -1033,7 +1046,7 @@
   align-items: center;
   gap: 10px;
   color: #a7b5bf;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .inlineLink {
@@ -1042,7 +1055,7 @@
   background: transparent;
   color: #248fd1;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   text-decoration: none;
   cursor: pointer;
 }
@@ -1077,7 +1090,7 @@
 
 .metricCard small {
   color: #818b99;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .available {
@@ -1117,13 +1130,13 @@
 
 .panelHeading h2 {
   color: #263246;
-  font-size: 13px;
+  font-size: var(--app-section-heading-size);
 }
 
 .panelHeading p {
   margin-top: 5px;
   color: #8a94a2;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.4;
 }
 
@@ -1147,7 +1160,7 @@
   align-items: center;
   gap: 5px;
   color: #768292;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   white-space: nowrap;
 }
 
@@ -1178,7 +1191,7 @@
   justify-content: space-between;
   padding: 0 5px 25px 0;
   color: #8993a0;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .chartPlot {
@@ -1207,7 +1220,7 @@
 .chartMonth small {
   padding-bottom: 7px;
   color: #8993a0;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .chartBars {
@@ -1239,14 +1252,14 @@
   justify-items: center;
   gap: 7px;
   color: #7e8998;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
 .chartEmpty small,
 .activityEmpty span {
   color: #939dab;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .partitionPanel {
@@ -1283,7 +1296,7 @@
 .partitionRing small,
 .partitionRing span {
   color: #7e8998;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .partitionRing strong {
@@ -1307,12 +1320,12 @@
   align-items: center;
   gap: 7px;
   color: #707c8b;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .partitionStats strong {
   color: #273246;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityPanel {
@@ -1336,7 +1349,7 @@
   background: transparent;
   color: #7a8492;
   font: inherit;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1365,14 +1378,14 @@
 .activityTableHeader {
   padding: 12px 3px 9px;
   color: #8993a0;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityRow {
   min-height: 59px;
   border-top: 1px solid #eff1f4;
   color: #768191;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .transactionName {
@@ -1391,7 +1404,7 @@
   border-radius: 8px;
   background: #eaf6ff;
   color: #299cdf;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
   font-style: normal;
 }
 
@@ -1404,7 +1417,7 @@
 .transactionName strong {
   overflow: hidden;
   color: #2e394b;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1413,7 +1426,7 @@
 .transactionName small {
   overflow: hidden;
   color: #8b95a2;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1424,7 +1437,7 @@
   border-radius: 999px;
   background: #eff8f2;
   color: #21975d;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
   font-style: normal;
   text-transform: capitalize;
 }
@@ -1441,7 +1454,7 @@
 
 .transactionAmount {
   color: #263246;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   text-align: right;
   white-space: nowrap;
 }
@@ -1460,7 +1473,7 @@
   border: 1px solid #e6ebf0;
   border-radius: 7px;
   color: #298fcf;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   text-decoration: none;
 }
 
@@ -1498,7 +1511,7 @@
   border-radius: 9px;
   background: #e9f5ff;
   color: #248fcf;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
 }
 
@@ -1527,7 +1540,7 @@
 .walletItem > b {
   overflow: hidden;
   color: #303b4e;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1535,7 +1548,7 @@
 
 .walletName small {
   color: #8d97a4;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   text-transform: capitalize;
 }
 
@@ -1546,18 +1559,18 @@
   justify-items: center;
   gap: 8px;
   color: #788493;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .walletEmpty strong {
   color: #303b4e;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .smallPrimaryButton {
   min-height: 32px;
   margin-top: 5px;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .rulesPanel {
@@ -1583,7 +1596,7 @@
 .ruleList b {
   overflow: hidden;
   color: #303b4e;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1592,7 +1605,7 @@
 .ruleList small {
   overflow: hidden;
   color: #8d97a4;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1602,7 +1615,7 @@
   border-radius: 999px;
   background: #fff7e8;
   color: #ad7717;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
   font-style: normal;
   text-transform: capitalize;
 }
@@ -1623,7 +1636,7 @@
 .notificationPopover p {
   margin: 12px 0;
   color: #687485;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   line-height: 1.55;
 }
 
@@ -1633,7 +1646,7 @@
   justify-content: space-between;
   padding-right: 42px;
   color: #263246;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .popoverLink {
@@ -1642,7 +1655,7 @@
   background: transparent;
   color: #238ed0;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -1725,12 +1738,12 @@
 
 .profilePopoverHeading strong {
   color: #273246;
-  font-size: 16px;
+  font-size: var(--app-subheading-size);
 }
 
 .profilePopoverHeading small {
   color: #8a94a2;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountDetailsList {
@@ -1747,7 +1760,7 @@
 
 .accountDetailsList dt {
   color: #8892a0;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountDetailsList dd {
@@ -1757,7 +1770,7 @@
   gap: 8px;
   margin: 0;
   color: #293549;
-  font-size: 16px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountDetailsList .accountNumber {
@@ -1792,7 +1805,7 @@
 
 .copyStatus {
   color: #647184;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .revealButton {
@@ -1823,7 +1836,7 @@
 .profilePopoverActions button {
   min-height: 58px;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: var(--app-body-font-size);
 }
 
 .signOutDialog {
@@ -1840,13 +1853,13 @@
 .signOutDialog h2 {
   margin: 0;
   color: #263246;
-  font-size: 18px;
+  font-size: var(--app-section-heading-size);
 }
 
 .signOutDialog > p {
   margin: 10px 0 20px;
   color: #536176;
-  font-size: 14px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -1862,7 +1875,7 @@
 .signOutDialog > div button {
   min-height: 58px;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingPopover {
@@ -1881,7 +1894,7 @@
   margin-bottom: 18px;
   padding-right: 42px;
   color: #263246;
-  font-size: 16px;
+  font-size: var(--app-section-heading-size);
 }
 
 .onboardingCard {
@@ -1906,7 +1919,7 @@
 .onboardingProgressHeading p {
   margin: 10px 0 0;
   color: #7d8897;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
   line-height: 1.45;
 }
 
@@ -1949,14 +1962,14 @@
 }
 
 .header {
-  height: 40px;
+  height: var(--app-header-height);
   padding: 0 clamp(14px, 2.4vw, 36px);
   border-bottom-color: #e7e9ed;
 }
 
 .brand {
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .brand img {
@@ -1966,7 +1979,7 @@
 
 .navigation {
   gap: clamp(16px, 2.5vw, 30px);
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .headerActions {
@@ -1985,13 +1998,13 @@
   padding: 4px 8px;
   border: 1px solid #e8ebef;
   border-radius: 8px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .profileButton .avatar {
   width: 18px;
   height: 18px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .hero {
@@ -2002,11 +2015,11 @@
 }
 
 .hero h1 {
-  font-size: clamp(18px, 2.4vw, 23px);
+  font-size: var(--page-title-size);
 }
 
 .hero p:last-child {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .heroActions {
@@ -2017,7 +2030,7 @@
 .createWalletButton {
   min-height: 31px;
   padding: 0 10px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingBanner {
@@ -2035,16 +2048,16 @@
 }
 
 .onboardingBannerText strong {
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingBannerText small {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingBannerButton {
   min-height: 30px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .metrics {
@@ -2072,7 +2085,7 @@
 .salaryBalance > span:first-child,
 .metricCard a {
   color: #778191;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .balanceLabel {
@@ -2092,7 +2105,7 @@
 .salaryBalance small,
 .accountDetails {
   color: #838d9a;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .balanceVisibility {
@@ -2116,7 +2129,7 @@
 }
 
 .metricCard small {
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .dashboardGrid {
@@ -2144,12 +2157,12 @@
 }
 
 .panelHeading h2 {
-  font-size: 10px;
+  font-size: var(--app-section-heading-size);
 }
 
 .panelHeading p {
   margin-top: 3px;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .chartLegend {
@@ -2158,7 +2171,7 @@
 
 .chartLegend span {
   gap: 4px;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .walletLegend,
@@ -2180,7 +2193,7 @@
   left: 50%;
   max-width: 75%;
   color: #8b95a2;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   text-align: center;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -2210,14 +2223,14 @@
 .partitionChart small,
 .partitionChart span {
   color: #778191;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .partitionChart strong {
   max-width: 125px;
   overflow: hidden;
   color: #202b3c;
-  font-size: 14px;
+  font-size: var(--app-body-font-size);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2230,12 +2243,12 @@
 .partitionStats > div {
   grid-template-columns: 7px 1fr;
   gap: 5px;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .partitionStats strong {
   grid-column: 2;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityFilters {
@@ -2254,13 +2267,19 @@
 .activitySearch {
   display: flex;
   width: 110px;
-  min-height: 27px;
+  height: var(--app-search-control-height);
   align-items: center;
-  gap: 5px;
-  padding: 0 7px;
-  border: 1px solid #e8ebef;
-  border-radius: 7px;
-  color: #8a94a2;
+  gap: 9px;
+  padding: 0 11px;
+  border: 1px solid var(--app-search-border-color);
+  border-radius: var(--app-search-border-radius);
+  color: var(--app-search-placeholder-color);
+  background: var(--app-search-background);
+}
+
+.activitySearch:focus-within {
+  border-color: var(--app-search-focus-border-color);
+  box-shadow: var(--app-search-focus-shadow);
 }
 
 .activitySearch input {
@@ -2269,19 +2288,19 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #313c4b;
+  color: var(--app-search-text-color);
   font: inherit;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .activitySearch input::placeholder {
-  color: #8a94a2;
+  color: var(--app-search-placeholder-color);
 }
 
 .activityFilters button {
   min-height: 23px;
   padding: 0 6px;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityTableHeader,
@@ -2298,12 +2317,12 @@
 
 .activityTableHeader {
   padding: 8px 3px 6px;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityRow {
   min-height: 42px;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .transactionName {
@@ -2316,11 +2335,11 @@
 }
 
 .transactionName strong {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .transactionName small {
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityEmpty {
@@ -2341,11 +2360,11 @@
 
 .walletName strong,
 .walletItem > b {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .walletName small {
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .walletEmpty {
@@ -2357,7 +2376,7 @@
 }
 
 .inlineLink {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 @media (max-width: 620px) {
@@ -2383,7 +2402,7 @@
 
   .navigation {
     gap: 10px;
-    font-size: 8px;
+    font-size: var(--app-body-font-size);
   }
 
   .navigation a:nth-child(n + 3) {
@@ -2461,7 +2480,7 @@
   }
 
   .chartLegend span {
-    font-size: 7px;
+    font-size: var(--app-body-font-size);
   }
 
   .partitionGraphic {
@@ -2507,12 +2526,12 @@
 
 .onboardingList strong {
   color: #2b374b;
-  font-size: 17px;
+  font-size: var(--app-subheading-size);
 }
 
 .onboardingList small {
   color: #8892a0;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   line-height: 1.4;
 }
 
@@ -2525,7 +2544,7 @@
   border-radius: 999px;
   background: #ecf8f1;
   color: #208f59;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   white-space: nowrap;
 }
 
@@ -2536,7 +2555,7 @@
   border-radius: 9px;
   background: #31a7ef;
   color: #fff;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .startButton:disabled {
@@ -2674,7 +2693,7 @@
   }
 
   .chartLegend span {
-    font-size: 8px;
+    font-size: var(--app-body-font-size);
   }
 
   .panel {
@@ -2684,7 +2703,7 @@
   .profilePopoverActions button,
   .signOutDialog > div button {
     padding: 0 12px;
-    font-size: 15px;
+    font-size: var(--app-body-font-size);
   }
 
   .onboardingPopover {
@@ -2753,7 +2772,7 @@
 .hero h1 {
   margin: 0 0 6px;
   color: #f7f9fc;
-  font-size: clamp(21px, 2.6vw, 27px);
+  font-size: var(--page-title-size);
   font-weight: 450;
   letter-spacing: -0.025em;
 }
@@ -2761,7 +2780,7 @@
 .hero p:last-child {
   margin: 0;
   color: #bdc7d2;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .heroActions {
@@ -2776,7 +2795,7 @@
   min-height: 34px;
   padding: 0 12px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .exportButton {
@@ -2811,11 +2830,11 @@
 }
 
 .onboardingBannerText strong {
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingBannerText small {
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .onboardingBannerButton {
@@ -2824,7 +2843,7 @@
   border-radius: 8px;
   border-color: #168edb;
   background: #168edb;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 620;
 }
 
@@ -2853,7 +2872,7 @@
 .salaryBalance > span:first-child,
 .metricCard a {
   color: #778191;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .salaryBalance > strong {
@@ -2867,7 +2886,7 @@
 .salaryBalance small,
 .accountDetails {
   color: #838d9a;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .balanceLabel {
@@ -2887,7 +2906,7 @@
 
 .metricCard small {
   color: #818b99;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .metricCard a {
@@ -2928,14 +2947,14 @@
 
 .panelHeading h2 {
   color: #202b3d;
-  font-size: 12px;
+  font-size: var(--app-section-heading-size);
   font-weight: 600;
 }
 
 .panelHeading p {
   margin-top: 4px;
   color: #87909d;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .chartPanel {
@@ -2978,11 +2997,11 @@
 
 .chartSummary span {
   color: #7d8795;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .chartLegend span {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .chartRange {
@@ -3004,7 +3023,7 @@
   color: inherit;
   background: transparent;
   font: inherit;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .cashFlowChart {
@@ -3032,7 +3051,7 @@
   align-items: center;
   gap: 7px;
   color: #697789;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .partitionStats > div > b {
@@ -3048,7 +3067,7 @@
 
 .partitionStats strong {
   color: #202b3c;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .partitionStats svg {
@@ -3063,7 +3082,7 @@
 
 .activitySearch {
   width: 110px;
-  min-height: 26px;
+  height: var(--app-search-control-height);
 }
 
 .activityFilters {
@@ -3075,16 +3094,16 @@
 .activityFilters button {
   min-height: 22px;
   padding: 0 6px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityTableHeader {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityRow {
   min-height: 39px;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .activityTableHeader,
@@ -3097,20 +3116,20 @@
 }
 
 .transactionName strong {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .transactionName small {
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .statusBadge {
   padding: 3px 5px;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .transactionAmount {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .categoryBadge {
@@ -3119,7 +3138,7 @@
   border-radius: 6px;
   background: #f2f4f7;
   color: #596679;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
   white-space: nowrap;
 }
 
@@ -3133,11 +3152,11 @@
 
 .walletName strong,
 .walletItem > b {
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .walletName small {
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .walletColor0 {
@@ -3271,7 +3290,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(21px, 7vw, 27px);
+    font-size: var(--page-title-size);
   }
 
   .hero {
@@ -3299,7 +3318,7 @@
   .heroActions button {
     min-width: 0;
     padding: 0 9px;
-    font-size: 12px;
+    font-size: var(--app-body-font-size);
   }
 
   .onboardingBanner {

@@ -17,6 +17,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { useBeneficiariesQuery } from "../../beneficiaries/queries/use-beneficiaries-query";
 import { DestinationsNavigation } from "../../destinations/components/destinations-navigation";
@@ -225,7 +226,7 @@ export function SplitRulesPage() {
         <section className={styles.pageHeading}>
           <div>
             <p className={styles.eyebrow}>Salary management</p>
-            <h1>Split Rules</h1>
+            <PageTitle>Split Rules</PageTitle>
             <p className={styles.headingText}>
               Manage how your salary is distributed across your destinations.
             </p>

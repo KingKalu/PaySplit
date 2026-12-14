@@ -1,8 +1,5 @@
 export type AdminVerificationStatus =
-  | "UNVERIFIED"
-  | "PENDING"
-  | "VERIFIED"
-  | "FAILED";
+  "UNVERIFIED" | "PENDING" | "VERIFIED" | "FAILED";
 
 export type AdminVerificationFilter = "all" | "verified" | "unverified";
 
@@ -142,8 +139,72 @@ export type AdminUserDetails = {
   }>;
 };
 
+export type AdminSalaryPaymentQuery = {
+  userId?: string;
+  search?: string;
+  startDate?: string;
+  endDate?: string;
+  page: number;
+  limit: number;
+};
+
+export type AdminSalaryPaymentList = {
+  payments: AdminSalaryPaymentSummary[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export type AdminSplitExecutionDetail = {
+  id: string;
+  userId: string;
+  userName: string;
+  reference: string;
+  trigger: string;
+  status: string;
+  currency: string;
+  sourceAmount: string;
+  availableAmount: string;
+  remainingAmount: string;
+  createdAt: Date;
+  completedAt: Date | null;
+  allocations: Array<{
+    id: string;
+    destinationName: string;
+    destinationType: string;
+    ruleName: string;
+    priority: number;
+    allocationMethod: string;
+    allocationValue: string;
+    requestedAmount: string;
+    actualAmount: string | null;
+    status: string;
+    reason: string | null;
+  }>;
+};
+
+export type AdminProfile = {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber: string | null;
+};
+
 export interface AdminRepository {
   getOverview(): Promise<AdminOverview>;
   listUsers(query: AdminUsersQuery): Promise<AdminUserList>;
   findUserDetails(userId: string): Promise<AdminUserDetails | null>;
+  listSalaryPayments(
+    query: AdminSalaryPaymentQuery,
+  ): Promise<AdminSalaryPaymentList>;
+  findSplitExecution(
+    userId: string,
+    executionId: string,
+  ): Promise<AdminSplitExecutionDetail | null>;
+  findAdminProfile(userId: string): Promise<AdminProfile | null>;
+  updateAdminProfile(
+    userId: string,
+    update: Partial<Pick<AdminProfile, "name" | "phoneNumber">>,
+  ): Promise<AdminProfile | null>;
 }

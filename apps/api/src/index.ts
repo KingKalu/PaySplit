@@ -18,6 +18,9 @@ import hepaidWebhookRouter from "./modules/salary-accounts/api/webhook-routes.js
 import transactionsRouter from "./modules/transactions/api/routes.js";
 import usersRouter from "./modules/users/api/routes.js";
 import walletsRouter from "./modules/wallets/api/routes.js";
+import dashboardRouter from "./modules/dashboard/api/routes.js";
+import notificationsRouter from "./modules/notifications/api/routes.js";
+import { notificationService } from "./modules/notifications/api/dependencies.js";
 
 const app = express();
 
@@ -64,6 +67,8 @@ app.use("/api/v1/split-executions", splitExecutionsRouter);
 app.use("/api/v1/transactions", transactionsRouter);
 app.use("/api/v1/users", usersRouter);
 app.use("/api/v1/wallets", walletsRouter);
+app.use("/api/v1/dashboard", dashboardRouter);
+app.use("/api/v1/notifications", notificationsRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
@@ -75,4 +80,11 @@ app.listen(settings.port, () => {
     });
   }, 5_000);
   splitExecutionWorker.unref();
+
+  const notificationWorker = setInterval(() => {
+    void notificationService.sendMonthlySummaries().catch((error: unknown) => {
+      console.error("Monthly notification worker failed", error);
+    });
+  }, 24 * 60 * 60 * 1000);
+  notificationWorker.unref();
 });

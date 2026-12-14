@@ -8,11 +8,11 @@
   position: sticky;
   z-index: 3;
   top: 0;
-  display: grid;
-  height: 72px;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  height: var(--app-header-height);
   align-items: center;
-  padding: 0 max(24px, calc((100vw - 1200px) / 2));
+  justify-content: space-between;
+  padding: 0 clamp(14px, 2.4vw, 36px);
   border-bottom: 1px solid #e8edf2;
   background: #fff;
 }
@@ -21,41 +21,38 @@
   display: inline-flex;
   width: max-content;
   align-items: center;
-  gap: 8px;
-  color: #142235;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.035em;
+  gap: 6px;
+  color: #202b3d;
+  font-size: var(--app-body-font-size);
+  font-weight: 700;
 }
 
 .brand img {
   display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
 }
 
 .mainNavigation {
   display: flex;
+  height: 100%;
   align-items: center;
-  gap: clamp(18px, 3vw, 36px);
-  color: #68758a;
-  font-size: 12px;
+  gap: clamp(16px, 2.5vw, 30px);
+  color: #777f8d;
+  font-size: var(--app-body-font-size);
 }
 
 .mainNavigation a {
-  position: relative;
-  align-self: stretch;
   display: flex;
+  height: 100%;
   align-items: center;
   color: #1a2a3e;
 }
 
-.mainNavigation a::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: #2da4ec;
-  content: "";
+.mainNavigation a[aria-current="page"] {
+  border-bottom: 2px solid #39a8f3;
+  color: #252f40;
 }
 
 .mainNavigation span {
@@ -65,14 +62,13 @@
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  justify-self: end;
+  gap: 9px;
 }
 
 .headerTool {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 27px;
   place-items: center;
   border: 1px solid #e8edf2;
   border-radius: 8px;
@@ -82,23 +78,24 @@
 .account {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 3px 8px 3px 4px;
+  min-height: 27px;
+  gap: 6px;
+  padding: 0 8px;
   border: 1px solid #e8edf2;
   border-radius: 8px;
   color: #425168;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .avatar {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 18px;
+  height: 18px;
   place-items: center;
   border-radius: 50%;
   background: #e8f4fb;
   color: #168bd5;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
 }
 
@@ -119,7 +116,7 @@
 .pageHeading h1 {
   margin: 10px 0 5px;
   color: #19273a;
-  font-size: 21px;
+  font-size: var(--page-title-size);
   font-weight: 650;
   letter-spacing: -0.035em;
 }
@@ -127,7 +124,7 @@
 .pageHeading > div > p:last-child {
   margin: 0;
   color: #78869a;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .breadcrumb {
@@ -136,7 +133,7 @@
   gap: 8px;
   margin: 0;
   color: #8995a5;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .breadcrumb a {
@@ -152,7 +149,7 @@
   border-radius: 999px;
   background: #eff8fd;
   color: #3284b7;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -183,7 +180,7 @@
   display: none;
   margin: 0 0 22px 4px;
   color: #8a9aab;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -218,7 +215,7 @@
   border-radius: 50%;
   background: #fff;
   color: #8a97a8;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -228,14 +225,14 @@
 }
 
 .stepItem strong {
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
 .stepItem small {
   margin-top: 3px;
   color: #93a0af;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .activeStep {
@@ -269,7 +266,7 @@
   margin: 20px 3px 4px;
   padding-top: 10px;
   color: #28384b;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   line-height: 1.55;
   text-align: center;
 }
@@ -302,7 +299,7 @@
   background: transparent;
   color: #536174;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -347,13 +344,13 @@
 
 .verificationProgress strong {
   color: #233248;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .verificationProgress p {
   margin: 0;
   color: #78869a;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -365,7 +362,7 @@
 .panelHeading h2 {
   margin: 0 0 5px;
   color: #19273a;
-  font-size: 16px;
+  font-size: var(--app-section-heading-size);
   font-weight: 650;
   letter-spacing: -0.02em;
 }
@@ -374,7 +371,7 @@
   max-width: 500px;
   margin: 0;
   color: #78869a;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -418,7 +415,7 @@
   display: grid;
   gap: 7px;
   color: #334258;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -433,7 +430,7 @@
   background: white;
   color: #233248;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
 }
 
@@ -485,7 +482,7 @@
 
 .field small {
   color: #8b97a5;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
   line-height: 1.5;
 }
@@ -501,7 +498,7 @@
 .securityHint,
 .privacyHint {
   color: #8793a1;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .privacyHint {
@@ -523,7 +520,7 @@
   background: #2da4ec;
   color: white;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -563,7 +560,7 @@
 .documentChoices legend {
   margin-bottom: 9px;
   color: #334258;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -624,13 +621,13 @@
 
 .documentChoice strong {
   color: #26364a;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .documentChoice small {
   margin-top: 3px;
   color: #7e8b9b;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .screenReaderOnly {
@@ -688,14 +685,14 @@
 
 .regionChoice strong {
   color: #26364a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
 .regionChoice small {
   margin-top: 3px;
   color: #7e8b9b;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .selectedRegion {
@@ -733,7 +730,7 @@
   width: 100%;
   margin-bottom: 5px;
   color: #334258;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -746,7 +743,7 @@
   border-radius: 6px;
   background: #f3f5f7;
   color: #748092;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -775,12 +772,12 @@
 
 .uploadDropzone strong {
   color: #34445a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .uploadDropzone small {
   color: #7f8b9b;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .uploadDropzone input {
@@ -823,12 +820,12 @@
 
 .uploadedDocument strong {
   color: #34445a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .uploadedDocument small {
   color: #7f8b9b;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .uploadedDocument button {
@@ -836,7 +833,7 @@
   background: transparent;
   color: #b14642;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   cursor: pointer;
 }
 
@@ -845,7 +842,7 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -915,11 +912,11 @@
 
 .cameraPlaceholder strong {
   color: #43536a;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .cameraPlaceholder > span:last-child {
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -932,7 +929,7 @@
   border-radius: 50%;
   background: #f8fcff;
   color: #35a6eb;
-  font-size: 14px;
+  font-size: var(--app-body-font-size);
 }
 
 .cameraActions {
@@ -953,7 +950,7 @@
   border-radius: 8px;
   background: #fff;
   color: #55647a;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1035,7 +1032,7 @@
   margin: 0;
   padding: 0 20px;
   color: #242a30;
-  font-size: 19px;
+  font-size: var(--app-section-heading-size);
   font-weight: 500;
 }
 
@@ -1043,7 +1040,7 @@
   min-height: 62px;
   margin: 7px 22px 10px;
   color: #72777c;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   line-height: 1.55;
 }
 
@@ -1059,7 +1056,7 @@
 .successModalFooter .secondaryButton {
   width: 100%;
   min-height: 46px;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .verifiedIcon {
@@ -1081,11 +1078,17 @@
   font-size: 25px;
 }
 
-.resultContent h2,
+.resultContent h2 {
+  margin: 0;
+  color: #1a293c;
+  font-size: var(--app-section-heading-size);
+  font-weight: 650;
+}
+
 .messagePanel h1 {
   margin: 0;
   color: #1a293c;
-  font-size: 19px;
+  font-size: var(--page-title-size);
   font-weight: 650;
 }
 
@@ -1094,13 +1097,13 @@
   max-width: 430px;
   margin: 0;
   color: #6d7a8d;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   line-height: 1.55;
 }
 
 .verifiedDate {
   color: #8894a3 !important;
-  font-size: 10px !important;
+  font-size: var(--app-body-font-size) !important;
 }
 
 .messagePanel {
@@ -1137,19 +1140,19 @@
 .signInPrompt h1 {
   margin: 0;
   color: #1a293c;
-  font-size: 22px;
+  font-size: var(--page-title-size);
 }
 
 .signInPrompt p {
   margin: 0 0 6px;
   color: #6d7a8d;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .backLink {
   margin-top: 4px;
   color: #258fce;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 @keyframes spin {
@@ -1160,9 +1163,9 @@
 
 @media (max-width: 760px) {
   .header {
-    height: 64px;
-    grid-template-columns: 1fr auto;
-    padding: 0 18px;
+    height: var(--app-header-height);
+    justify-content: space-between;
+    padding: 0 14px;
   }
 
   .mainNavigation {
@@ -1179,7 +1182,7 @@
   }
 
   .pageHeading h1 {
-    font-size: 22px;
+    font-size: var(--page-title-size);
   }
 
   .kycLayout {
@@ -1211,11 +1214,11 @@
   .stepMarker {
     width: 24px;
     height: 24px;
-    font-size: 9px;
+    font-size: var(--app-body-font-size);
   }
 
   .stepItem strong {
-    font-size: 9px;
+    font-size: var(--app-body-font-size);
   }
 
   .stepItem small,
@@ -1250,7 +1253,7 @@
   .statusPill {
     min-height: 24px;
     padding: 0 7px;
-    font-size: 9px;
+    font-size: var(--app-body-font-size);
   }
 
   .stepsPanel {
@@ -1268,7 +1271,7 @@
   }
 
   .stepItem strong {
-    font-size: 8px;
+    font-size: var(--app-body-font-size);
     line-height: 1.25;
   }
 

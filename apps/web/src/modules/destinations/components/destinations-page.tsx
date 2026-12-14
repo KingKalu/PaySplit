@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PageTitle } from "../../../components/page-title";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -144,9 +145,15 @@ export function DestinationsPage() {
   const deleteBeneficiary = useDeleteBeneficiaryMutation();
 
   useEffect(() => {
-    if (
-      new URLSearchParams(window.location.search).get("tab") === "beneficiaries"
-    ) {
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("createWallet") === "1") {
+      setActiveTab("wallets");
+      setDialogOpen(true);
+      window.history.replaceState(window.history.state, "", "/destinations");
+      return;
+    }
+
+    if (searchParams.get("tab") === "beneficiaries") {
       setActiveTab("beneficiaries");
     }
   }, []);
@@ -267,7 +274,7 @@ export function DestinationsPage() {
         <section className={styles.pageHeading}>
           <div>
             <p className={styles.eyebrow}>Manage your money</p>
-            <h1>Destinations</h1>
+            <PageTitle>Destinations</PageTitle>
             <p className={styles.headingText}>
               Organize your savings and the people you pay from salary splits.
             </p>
@@ -590,7 +597,7 @@ function ActivityTable({
         </div>
         <div className={styles.activityTools}>
           <label className={styles.searchField}>
-            <Search aria-hidden="true" size={15} />
+            <Search aria-hidden="true" size={16} />
             <input
               ref={activitySearchRef}
               aria-label="Search wallet activity"

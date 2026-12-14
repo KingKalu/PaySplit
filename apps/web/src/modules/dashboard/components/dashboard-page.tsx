@@ -38,6 +38,7 @@ import {
   YAxis,
 } from "recharts";
 import { assets } from "../../../config/assets";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { useSignOutMutation } from "../../auth/mutations/use-auth-mutations";
 import {
@@ -821,9 +822,9 @@ export function DashboardPage() {
 
       <section className={styles.hero}>
         <div className={styles.heroGreeting}>
-          <h1>
+          <PageTitle>
             Good {greetingPeriod}, {greetingName}!
-          </h1>
+          </PageTitle>
           <p>{todayLabel}</p>
         </div>
         <DashboardBannerCarousel />
@@ -838,14 +839,7 @@ export function DashboardPage() {
           </button>
           <button
             className={styles.createWalletButton}
-            onClick={() => {
-              if (!isKycVerified) {
-                setShowOnboarding(true);
-                return;
-              }
-              setStep("wallet");
-              setShowSetup(true);
-            }}
+            onClick={() => router.push("/destinations?createWallet=1")}
             type="button"
           >
             <Plus aria-hidden="true" size={15} /> Create Wallet
@@ -1033,12 +1027,12 @@ export function DashboardPage() {
                 <XAxis
                   axisLine={{ stroke: "#e5e9ef" }}
                   dataKey="label"
-                  tick={{ fill: "#8791a0", fontSize: 11 }}
+                  tick={{ fill: "#8791a0", fontSize: 13 }}
                   tickLine={false}
                 />
                 <YAxis
                   axisLine={false}
-                  tick={{ fill: "#8791a0", fontSize: 10 }}
+                  tick={{ fill: "#8791a0", fontSize: 13 }}
                   tickFormatter={(value: number) => formatCompactMoney(value)}
                   tickLine={false}
                   width={48}
@@ -1048,7 +1042,7 @@ export function DashboardPage() {
                     border: "1px solid #e8ecf1",
                     borderRadius: 8,
                     boxShadow: "0 8px 24px rgb(22 37 58 / 10%)",
-                    fontSize: 12,
+                    fontSize: 13,
                   }}
                   formatter={(value, name) => [
                     formatMoney(String(value)),
@@ -1181,7 +1175,7 @@ export function DashboardPage() {
             </div>
             <div className={styles.activityTools}>
               <label className={styles.activitySearch}>
-                <Search aria-hidden="true" size={12} />
+                <Search aria-hidden="true" size={16} />
                 <input
                   aria-label="Search transactions"
                   onChange={(event) => setSearchText(event.target.value)}
@@ -1326,10 +1320,7 @@ export function DashboardPage() {
               <span>You have no Wallet to display yet.</span>
               <button
                 className={styles.smallPrimaryButton}
-                onClick={() => {
-                  setStep("wallet");
-                  setShowSetup(true);
-                }}
+                onClick={() => router.push("/destinations?createWallet=1")}
                 type="button"
               >
                 Create a Wallet
@@ -1497,7 +1488,7 @@ export function DashboardPage() {
                 className={styles.primaryButton}
                 onClick={() => {
                   setShowProfile(false);
-                  router.push("/kyc");
+                  router.push("/settings");
                 }}
                 type="button"
               >
@@ -2165,14 +2156,14 @@ export function DashboardPage() {
           </section>
         </div>
       )}
-
+{/*
       {setupComplete && (
         <div className={styles.setupBanner} role="status">
           Your setup is saved.
           {hasDraftRules &&
             " Split rules are drafts and will not execute until split processing is enabled."}
         </div>
-      )}
+      )} */}
     </main>
   );
 }

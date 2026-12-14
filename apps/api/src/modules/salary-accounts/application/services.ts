@@ -87,6 +87,9 @@ export class SalaryAccountService {
     private readonly salaryAccountRepository: SalaryAccountRepository,
     private readonly kycRepository: KycRepository,
     private readonly identifierFingerprintSecret: string | undefined,
+    private readonly notificationService?: {
+      notifySalaryReceived(providerTransactionId: string): Promise<void>;
+    },
   ) {}
 
   getForUser(userId: string): Promise<SalaryAccount[]> {
@@ -97,13 +100,19 @@ export class SalaryAccountService {
     return this.salaryAccountRepository.findByUserIdWithBalances(userId);
   }
 
-  confirmIncomingPayment(
+  async confirmIncomingPayment(
     event: IncomingSalaryAccountPaymentEvent,
   ): Promise<boolean> {
-    return this.salaryAccountRepository.confirmIncomingPayment({
+    const recorded = await this.salaryAccountRepository.confirmIncomingPayment({
       ...event,
       provider: this.paymentProvider.name,
     });
+    if (recorded) {
+      await this.notificationService?.notifySalaryReceived(
+        event.providerTransactionId,
+      );
+    }
+    return recorded;
   }
 
   listPayments(

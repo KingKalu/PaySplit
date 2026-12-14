@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Banknote, CircleAlert } from "lucide-react";
+import { PageTitle } from "../../../components/page-title";
 import type { AdminUserDetails } from "../api/admin-api";
 import { useAdminUserDetailsQuery } from "../queries/use-admin-queries";
 import styles from "./admin.module.css";
@@ -118,7 +119,7 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
       <section className={styles.userHeader}>
         <div className={styles.avatar}>{initials || "U"}</div>
         <div className={styles.userTitle}>
-          <h1>{user.name}</h1>
+          <PageTitle>{user.name}</PageTitle>
           <div className={styles.userMeta}>
             <span>{user.email}</span>
             <span>{user.phoneNumber ?? "No phone number"}</span>

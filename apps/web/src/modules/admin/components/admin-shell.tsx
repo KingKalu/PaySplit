@@ -2,23 +2,33 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  Bell,
   LayoutDashboard,
   LogOut,
+  Search,
   Settings,
   Users,
   WalletCards,
 } from "lucide-react";
 import { useSignOutMutation } from "../../auth/mutations/use-auth-mutations";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
+import { assets } from "../../../config/assets";
 import styles from "./admin.module.css";
 
 const navigation = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/users", label: "Manage users", icon: Users },
   { href: "/admin/settings", label: "Settings", icon: Settings },
+];
+
+const settingsNavigation = [
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/users", label: "Manage Users" },
+  { href: "/admin/settings", label: "Settings" },
 ];
 
 export function AdminGuard({ children }: { children: ReactNode }) {
@@ -75,6 +85,76 @@ export function AdminShell({ children }: { children: ReactNode }) {
       setSignOutError("Could not sign out. Please try again.");
     }
   };
+
+  if (pathname.startsWith("/admin/settings")) {
+    const firstName = user?.name.trim().split(/\s+/)[0] ?? "Admin";
+    const avatarInitials =
+      user?.name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0] ?? "")
+        .join("")
+        .toUpperCase() || "A";
+
+    return (
+      <div className={`${styles.console} ${styles.settingsConsole}`}>
+        <div className={styles.settingsApp}>
+          <header className={styles.settingsTopbar}>
+            <Link
+              className={styles.settingsBrand}
+              href="/admin"
+              aria-label="PaySplit admin overview"
+            >
+              <Image
+                src={assets.brandMark}
+                alt=""
+                width={20}
+                height={20}
+                priority
+              />
+              <span>Paysplit</span>
+            </Link>
+
+            <nav className={styles.settingsNavigation} aria-label="Admin navigation">
+              {settingsNavigation.map(({ href, label }) => {
+                const active =
+                  href === "/admin"
+                    ? pathname === href
+                    : pathname.startsWith(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`${styles.settingsNavLink} ${active ? styles.settingsNavLinkActive : ""}`}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className={styles.settingsHeaderActions}>
+              <span className={styles.settingsHeaderIcon} aria-hidden="true">
+                <Search size={15} strokeWidth={1.7} />
+              </span>
+              <span className={styles.settingsHeaderIcon} aria-hidden="true">
+                <Bell size={15} strokeWidth={1.7} />
+              </span>
+              <span className={styles.settingsHeaderUser}>
+                <span className={styles.settingsHeaderAvatar} aria-hidden="true">
+                  {avatarInitials}
+                </span>
+                {firstName}
+              </span>
+            </div>
+          </header>
+          <main className={styles.settingsPageContent}>{children}</main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.console}>

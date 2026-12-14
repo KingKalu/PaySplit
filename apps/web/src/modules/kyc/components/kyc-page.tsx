@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { assets } from "../../../config/assets";
 import { ModalCloseButton } from "../../../components/modal-close-button";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { getAuthErrorMessage } from "../../auth/utils/get-auth-error-message";
 import { AuthDialog } from "../../auth/components/auth-dialog";
@@ -576,7 +577,7 @@ export function KycPage() {
     <KycShell userName={currentUser.data.name}>
       <div className={styles.pageHeading}>
         <div>
-          <h1>Complete KYC</h1>
+          <PageTitle>Complete KYC</PageTitle>
           <p className={styles.breadcrumb}>
             <Link href="/">Dashboard</Link>
             <span aria-hidden="true">/</span>
