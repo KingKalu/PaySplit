@@ -6,8 +6,10 @@ import {
   Prisma,
   PrismaClient,
 } from "../../../generated/prisma/client.js";
+import { HttpError } from "../../../core/http/error-handler.js";
 import { calculateLedgerBalance } from "../../../shared/domain/ledger-balance.js";
 import { formatMinorUnits } from "../../../shared/domain/minor-units.js";
+import { generateTransactionReference } from "../../../shared/domain/transaction-reference.js";
 import { getWalletDeletionResult } from "../domain/policy.js";
 import type {
   CreateWallet,
@@ -15,6 +17,7 @@ import type {
   Wallet,
   WalletDetails,
   WalletDeletionResult,
+  WalletMovement,
   WalletRepository,
 } from "../domain/interfaces.js";
 
@@ -33,6 +36,55 @@ const walletSelect = {
 
 type WalletRecord = Prisma.WalletGetPayload<{ select: typeof walletSelect }>;
 type DatabaseClient = PrismaClient | Prisma.TransactionClient;
+
+const movementSelect = {
+  id: true,
+  reference: true,
+  type: true,
+  status: true,
+  currency: true,
+  createdAt: true,
+  postedAt: true,
+  entries: {
+    select: {
+      direction: true,
+      amount: true,
+      ledgerAccount: {
+        select: { walletId: true, salaryAccountId: true },
+      },
+    },
+  },
+} satisfies Prisma.LedgerTransactionSelect;
+
+type MovementRecord = Prisma.LedgerTransactionGetPayload<{
+  select: typeof movementSelect;
+}>;
+
+const isUniqueConstraintError = (error: unknown): error is { code: "P2002" } =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  error.code === "P2002";
+
+const isSerializationConflict = (error: unknown): error is { code: "P2034" } =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  error.code === "P2034";
+
+const retrySerializationConflict = async <T>(
+  operation: () => Promise<T>,
+): Promise<T> => {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (!isSerializationConflict(error) || attempt >= 2) {
+        throw error;
+      }
+    }
+  }
+};
 
 export class PrismaWalletRepository implements WalletRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -150,6 +202,155 @@ export class PrismaWalletRepository implements WalletRepository {
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );
+  }
+
+  async moveToSalary(
+    userId: string,
+    walletId: string,
+    amount: bigint,
+    idempotencyKey: string,
+  ): Promise<WalletMovement> {
+    if (amount <= 0n) {
+      throw new HttpError(400, "Movement amount must be positive");
+    }
+
+    try {
+      return await retrySerializationConflict(() =>
+        this.prisma.$transaction(
+          async (transaction) => {
+            const existing = await transaction.ledgerTransaction.findUnique({
+              where: {
+                userId_idempotencyKey: { userId, idempotencyKey },
+              },
+              select: movementSelect,
+            });
+            if (existing) {
+              return this.getIdempotentMovement(existing, walletId, amount);
+            }
+
+            const wallet = await transaction.wallet.findFirst({
+              where: { id: walletId, userId, deletedAt: null },
+              select: {
+                id: true,
+                name: true,
+                currency: true,
+                ledgerAccount: { select: { id: true, currency: true } },
+              },
+            });
+            if (!wallet) {
+              throw new HttpError(404, "Wallet not found");
+            }
+            if (!wallet.ledgerAccount) {
+              throw new Error(`Wallet ${wallet.id} has no ledger account`);
+            }
+
+            if (!(await this.isFinanciallyEligible(transaction, userId))) {
+              throw new HttpError(
+                403,
+                "Email verification and verified KYC are required for financial operations",
+              );
+            }
+
+            const salaryAccount = await transaction.salaryAccount.findFirst({
+              where: { userId, provisioningStatus: "ACTIVE" },
+              orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+              select: {
+                id: true,
+                provisioningStatus: true,
+                ledgerAccount: { select: { id: true, currency: true } },
+              },
+            });
+            if (!salaryAccount?.ledgerAccount) {
+              throw new HttpError(409, "An active salary account is required");
+            }
+            if (
+              wallet.currency !== salaryAccount.ledgerAccount.currency ||
+              wallet.ledgerAccount.currency !==
+                salaryAccount.ledgerAccount.currency
+            ) {
+              throw new HttpError(
+                409,
+                "Wallet and salary account currencies must match",
+              );
+            }
+
+            const accountIds = [
+              wallet.ledgerAccount.id,
+              salaryAccount.ledgerAccount.id,
+            ];
+            await this.lockLedgerAccounts(transaction, accountIds);
+
+            const pendingTransaction =
+              await transaction.ledgerTransaction.findFirst({
+                where: {
+                  status: LedgerTransactionStatus.PENDING,
+                  entries: {
+                    some: { ledgerAccountId: wallet.ledgerAccount.id },
+                  },
+                },
+                select: { id: true },
+              });
+            if (pendingTransaction) {
+              throw new HttpError(
+                409,
+                "Wallet has pending transactions and cannot be moved",
+              );
+            }
+
+            const balance = await this.getBalance(
+              transaction,
+              wallet.ledgerAccount.id,
+            );
+            if (amount > balance) {
+              throw new HttpError(409, "Insufficient Wallet balance");
+            }
+
+            const record = await transaction.ledgerTransaction.create({
+              data: {
+                userId,
+                reference: generateTransactionReference(),
+                idempotencyKey,
+                type: LedgerTransactionType.WALLET_RETURN,
+                status: LedgerTransactionStatus.POSTED,
+                currency: wallet.currency,
+                description: `Moved from ${wallet.name} to salary account`,
+                postedAt: new Date(),
+                entries: {
+                  create: [
+                    {
+                      ledgerAccountId: wallet.ledgerAccount.id,
+                      direction: LedgerEntryDirection.DEBIT,
+                      amount,
+                    },
+                    {
+                      ledgerAccountId: salaryAccount.ledgerAccount.id,
+                      direction: LedgerEntryDirection.CREDIT,
+                      amount,
+                    },
+                  ],
+                },
+              },
+              select: movementSelect,
+            });
+            return this.toMovement(record);
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        ),
+      );
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        const existing = await this.prisma.ledgerTransaction.findUnique({
+          where: {
+            userId_idempotencyKey: { userId, idempotencyKey },
+          },
+          select: movementSelect,
+        });
+        if (existing) {
+          return this.getIdempotentMovement(existing, walletId, amount);
+        }
+      }
+      throw error;
+    }
   }
 
   async updateById(
@@ -296,6 +497,100 @@ export class PrismaWalletRepository implements WalletRepository {
       })),
       "CREDIT",
     );
+  }
+
+  private async isFinanciallyEligible(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<boolean> {
+    const user = await transaction.user.findUnique({
+      where: { id: userId },
+      select: {
+        emailVerified: true,
+        kycVerifications: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
+          select: { status: true },
+        },
+      },
+    });
+    return (
+      user?.emailVerified === true &&
+      user.kycVerifications[0]?.status === "VERIFIED"
+    );
+  }
+
+  private async lockLedgerAccounts(
+    transaction: Prisma.TransactionClient,
+    accountIds: string[],
+  ): Promise<void> {
+    const uniqueIds = [...new Set(accountIds)];
+    await transaction.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "LedgerAccount"
+      WHERE "id" IN (${Prisma.join(uniqueIds)})
+      ORDER BY "id"
+      FOR UPDATE
+    `;
+  }
+
+  private getIdempotentMovement(
+    record: MovementRecord,
+    walletId: string,
+    amount: bigint,
+  ): WalletMovement {
+    if (record.type !== LedgerTransactionType.WALLET_RETURN) {
+      throw new HttpError(
+        409,
+        "Idempotency key has already been used for a different operation",
+      );
+    }
+    const movement = this.toMovement(record);
+    if (
+      movement.walletId !== walletId ||
+      movement.amount !== formatMinorUnits(amount)
+    ) {
+      throw new HttpError(
+        409,
+        "Idempotency key has already been used for a different Wallet movement",
+      );
+    }
+    return movement;
+  }
+
+  private toMovement(record: MovementRecord): WalletMovement {
+    const debit = record.entries.find(
+      (entry) =>
+        entry.direction === LedgerEntryDirection.DEBIT &&
+        entry.ledgerAccount.walletId !== null,
+    );
+    const credit = record.entries.find(
+      (entry) =>
+        entry.direction === LedgerEntryDirection.CREDIT &&
+        entry.ledgerAccount.salaryAccountId !== null,
+    );
+    if (
+      record.type !== LedgerTransactionType.WALLET_RETURN ||
+      record.status !== LedgerTransactionStatus.POSTED ||
+      !debit?.ledgerAccount.walletId ||
+      !credit?.ledgerAccount.salaryAccountId ||
+      record.postedAt === null ||
+      debit.amount !== credit.amount
+    ) {
+      throw new Error("Stored Wallet movement has an invalid ledger shape");
+    }
+    return {
+      id: record.id,
+      reference: record.reference,
+      walletId: debit.ledgerAccount.walletId,
+      salaryAccountId: credit.ledgerAccount.salaryAccountId,
+      amount: formatMinorUnits(credit.amount),
+      currency: record.currency,
+      status: "POSTED",
+      settlement: "INTERNAL_LEDGER_ONLY",
+      createdAt: record.createdAt,
+      postedAt: record.postedAt,
+    };
   }
 
   private toWallet(record: WalletRecord, balance: bigint): Wallet {

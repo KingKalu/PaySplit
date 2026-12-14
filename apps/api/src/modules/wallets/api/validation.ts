@@ -45,3 +45,25 @@ export const updateWalletSchema = z
   .refine((wallet) => Object.keys(wallet).length > 0, {
     message: "At least one Wallet field must be provided",
   });
+
+const movementAmountSchema = z
+  .string()
+  .trim()
+  .regex(/^(?:0|[1-9]\d{0,16})(?:\.\d{1,2})?$/)
+  .refine(isValidWalletTargetAmount, {
+    message: "Amount must be positive and have at most two decimal places",
+  })
+  .transform((value) => {
+    const [wholeUnits, fractionalUnits = ""] = value.split(".");
+    return BigInt(wholeUnits) * 100n + BigInt(fractionalUnits.padEnd(2, "0"));
+  })
+  .refine((value) => value <= 9_223_372_036_854_775_807n, {
+    message: "Amount exceeds the supported ledger limit",
+  });
+
+export const walletMovementSchema = z
+  .object({
+    amount: movementAmountSchema,
+    idempotencyKey: z.uuid(),
+  })
+  .strict();

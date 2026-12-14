@@ -29,7 +29,7 @@ Users can review salary received, allocations, Wallet balances, Beneficiary tran
 - Enable users to create understandable fixed-amount and percentage split rules.
 - Execute eligible salary splits automatically and support a manual Run Now action without allocating the same funds twice.
 - Allow users to reconfigure a destination’s existing split rule from its detail view.
-- Allow users to move eligible funds from a Wallet back to their salary account, subject to provider support.
+- Allow users to reallocate eligible Wallet funds to their salary-account ledger.
 - Give users a clear overview of salary received, allocations, remaining salary and Wallet balances.
 - Maintain a reliable, searchable history of financial transactions.
 - Provide downloadable transaction receipts and account statements.
@@ -98,7 +98,7 @@ A user wants to configure salary allocations in advance, track the next expected
 - Monthly automatic salary split.
 - Manual Run Now action.
 - Insufficient-funds and remainder handling.
-- Supported movement of money from a Wallet back to the salary account.
+- Internal ledger reallocation of money from a Wallet back to the salary account.
 - Dashboard and financial summaries.
 - Transaction history and transaction detail views.
 - Downloadable transaction receipts.
@@ -140,7 +140,7 @@ The main journey should feel connected from registration through everyday salary
 - **Create split rules:** The user creates a separate fixed-amount or percentage rule for each destination and assigns each rule a priority. A destination can have only one rule.
 - **Receive salary:** The user's employer pays salary into their dedicated PaySplit collection account.
 - **Execute split:** Once the salary payment is confirmed and available, PaySplit automatically executes the active rules according to their priority.
-- **Review and manage money:** The user views allocations, Wallet balances and target progress where configured, Beneficiary transfers and salary remaining in the collection account. Where supported, the user can move money from a Wallet back to the salary account.
+- **Review and manage money:** The user views allocations, Wallet balances and target progress where configured, Beneficiary transfers and salary remaining in the collection account. The user can reallocate eligible Wallet funds to their salary-account ledger.
 - **Review records:** The user accesses transaction details, receipts and statements.
 - **Manage preferences:** The user manages their profile, security and notification preferences.
 
@@ -348,7 +348,7 @@ Unless explicitly permitted by the provider and applicable policy, users must no
 
 #### FR-11 — Move money from a Wallet back to the salary account
 
-**Priority:** Should have, subject to provider support
+**Priority:** Should have
 **User story:** As a user, I want to move money from my Wallet back to my salary account so that I can access funds I previously allocated.
 
 **Acceptance criteria:**
@@ -356,14 +356,13 @@ Unless explicitly permitted by the provider and applicable policy, users must no
 - The user can initiate a move from an eligible Wallet to their own dedicated salary account.
 - The action is labelled clearly, such as Move to Salary Account.
 - The user enters the amount to move.
-- The confirmation screen shows the source Wallet, destination salary account, amount and applicable fees.
-- The system validates the Wallet's available balance, pending transactions, user eligibility and provider permissions.
+- The confirmation screen shows the source Wallet, destination salary account and amount. No provider payout fee is charged by this internal ledger operation.
+- The system validates the Wallet's available balance, pending transactions and user eligibility.
 - An amount exceeding the available Wallet balance is rejected.
-- The transaction is recorded as an internal movement from the Wallet to the salary account, not as an external Beneficiary transfer.
+- The transaction is recorded as an internal PaySplit ledger movement from the Wallet to the salary account, not as an external Beneficiary transfer. This operation does not initiate a provider payout; a posted status confirms only the ledger reallocation, not a separate bank settlement.
 - The Wallet balance and salary account balance are updated according to the authoritative transaction state.
-- Pending, failed and successful movements are displayed accurately.
+- A successful ledger posting is shown as posted. Rejected requests do not create a movement, and a posted status does not represent a separate provider settlement.
 - Duplicate requests cannot move the same funds more than once.
-- If the provider does not support this movement, the capability must not be presented as available until an approved alternative is established.
 
 #### FR-12 — Add and manage Beneficiaries
 
@@ -730,7 +729,7 @@ Salary received, allocated funds and remaining salary must be displayed separate
 - A Wallet target is informational and does not lock funds or change split execution.
 - Each Wallet and Beneficiary can have no more than one split rule.
 - Users can save a Wallet or Beneficiary without creating a split rule, or save it and proceed directly to rule creation.
-- Users may move eligible Wallet funds back to their own salary account only where the approved provider and operating model support this movement.
+- Users may move eligible Wallet funds back to their own salary-account ledger through an internal PaySplit ledger reallocation. This operation does not call the payment provider or represent a separate bank payout.
 - Moving funds from a Wallet to the salary account is recorded as an internal movement, not an external Beneficiary transfer.
 - Beneficiary transfers are external payments and must be reconciled against provider results.
 - Removing a Wallet or Beneficiary must not delete its financial history or silently redirect existing rules.
@@ -840,7 +839,7 @@ The product should support configuration of supported countries and currencies, 
 - A provider capable of provisioning dedicated virtual salary collection accounts.
 - A provider-supported way to identify and confirm incoming salary payments.
 - A supported payout or transfer provider for Beneficiary payments.
-- Provider support and an approved operating model for moving Wallet funds back to the salary account.
+- The Wallet-to-salary operation in this version is an internal ledger reallocation and does not require a provider payout operation.
 - An approved operating model for receiving, holding, allocating and paying out funds.
 - Regulatory and compliance review for each jurisdiction.
 - A double-entry financial ledger and reconciliation process.
@@ -860,7 +859,6 @@ The product should support configuration of supported countries and currencies, 
 | Percentage calculation is ambiguous                   | Allocations differ from user expectations                         | Use the original confirmed salary payment as the percentage base                          |
 | Insufficient salary                                   | Some rules cannot be fulfilled                                    | Skip rules that cannot be fully funded and record the reason                              |
 | Beneficiary transfer fails or is delayed              | Incorrect balances or duplicate payments                          | Reconcile provider status before retrying                                                 |
-| Wallet-to-salary movement is unsupported              | Users may be unable to move allocated funds back                  | Confirm provider support before promising the feature                                     |
 | KYC provider or liveness failure                      | Users cannot complete verification                                | Provide accurate statuses, safe retries and support guidance                              |
 | Restricted actions are enforced only in the interface | Unverified users may initiate restricted actions                  | Enforce eligibility on the backend                                                        |
 | Ledger and balance mismatch                           | Users lose confidence in financial records                        | Use double-entry accounting and reconciliation                                            |
@@ -875,7 +873,7 @@ The following decisions require product, engineering, compliance or provider con
 - **Salary account provider:** Which provider will provision dedicated virtual salary accounts for users?
 - **Salary confirmation:** What exact provider state confirms that salary is available for allocation?
 - **Salary identification:** How will PaySplit distinguish the user's salary payment from other credits if other credits reach the collection account?
-- **Wallet-to-salary movement:** Does the provider support an internal transfer from a Wallet balance back to the user's dedicated salary account? What fees, limits and settlement times apply?
+- **Wallet-to-salary movement:** The current operation only reallocates balances in PaySplit's ledger. Confirm provider support, fees, limits and settlement behavior before adding any future provider payout from a PaySplit Wallet to a salary collection account.
 - **Equal priority:** Confirm whether earlier-created rules remain the tie-breaker when two rules have equal priority.
 - **KYC provider configuration:** Confirm the exact Nigeria BVN/NIN verification and code-delivery process, and the supported liveness integration.
 - **International launch markets:** Confirm which countries and identity documents are supported at launch.
@@ -907,7 +905,7 @@ The following decisions require product, engineering, compliance or provider con
 - Automatic salary splits and manual Run Now work without duplicate allocation.
 - Insufficient funds, skipped rules and salary remainder are handled as documented.
 - Remaining salary stays in the salary collection account.
-- Supported Wallet-to-salary-account movements are recorded accurately.
+- Wallet-to-salary movements are recorded accurately as internal ledger reallocations and are not represented as provider payouts.
 - The dashboard displays consistent salary, allocation and balance information.
 - Transaction history includes all relevant financial movements with accurate statuses and traceable references.
 - Users can inspect transaction details and access downloadable receipts.

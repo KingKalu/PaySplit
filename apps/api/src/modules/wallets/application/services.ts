@@ -4,6 +4,7 @@ import type {
   UpdateWallet,
   Wallet,
   WalletDetails,
+  WalletMovement,
   WalletRepository,
 } from "../domain/interfaces.js";
 
@@ -37,6 +38,20 @@ export class WalletService {
     }
 
     return details;
+  }
+
+  moveToSalary(
+    userId: string,
+    walletId: string,
+    amount: bigint,
+    idempotencyKey: string,
+  ): Promise<WalletMovement> {
+    return this.walletRepository.moveToSalary(
+      userId,
+      walletId,
+      amount,
+      idempotencyKey,
+    );
   }
 
   async update(

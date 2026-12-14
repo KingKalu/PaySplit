@@ -233,7 +233,7 @@ test("scopes transaction details to the authenticated user", async () => {
   assert.equal(transaction?.destinations[0].id, "beneficiary-1");
 });
 
-test("filters Wallet history by the wallet ledger direction", async () => {
+test("filters Wallet movement history by type, Wallet and ledger direction", async () => {
   const whereQueries: Record<string, unknown>[] = [];
   const transactionClient = {
     ledgerTransaction: {
@@ -257,6 +257,7 @@ test("filters Wallet history by the wallet ledger direction", async () => {
   const repository = new PrismaTransactionRepository(prisma);
 
   await repository.findHistory("user-1", {
+    type: "WALLET_RETURN",
     walletId: "wallet-1",
     direction: "OUT",
     page: 2,
@@ -266,6 +267,7 @@ test("filters Wallet history by the wallet ledger direction", async () => {
   assert.deepEqual(whereQueries[0], whereQueries[1]);
   assert.deepEqual(whereQueries[0], {
     userId: "user-1",
+    type: "WALLET_RETURN",
     AND: [
       {
         entries: {

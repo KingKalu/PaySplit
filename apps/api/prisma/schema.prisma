@@ -297,6 +297,7 @@ model LedgerTransaction {
   status             LedgerTransactionStatus @default(PENDING)
   currency           String                  @db.VarChar(3)
   description        String?                 @db.VarChar(500)
+  idempotencyKey     String?                 @db.VarChar(255)
   reversalOfId       String?                 @db.Uuid
   beneficiaryId      String?                 @db.Uuid
   createdAt          DateTime                @default(now())
@@ -312,6 +313,7 @@ model LedgerTransaction {
   reversalAllocation SplitAllocation?        @relation("SplitAllocationReversalLedgerTransaction")
   entries            LedgerEntry[]
 
+  @@unique([userId, idempotencyKey])
   @@index([status, createdAt])
   @@index([userId, createdAt])
   @@index([userId, beneficiaryId, createdAt])
