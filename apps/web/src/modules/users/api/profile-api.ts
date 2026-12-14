@@ -5,21 +5,24 @@ export type UserProfile = {
   name: string;
   email: string;
   emailVerified: boolean;
+  image: string | null;
   phoneNumber: string | null;
   country: string | null;
   expectedSalaryDay: number | null;
   salaryEmployer: string | null;
   monthlySalaryAmount: string | null;
   nextExpectedSalaryDate: string | null;
+  createdAt: string;
 };
 
 export type UpdateProfileInput = {
   name?: string;
   country?: string;
   phoneNumber?: string | null;
-  expectedSalaryDay?: number;
-  salaryEmployer?: string;
-  monthlySalaryAmount?: string;
+  expectedSalaryDay?: number | null;
+  salaryEmployer?: string | null;
+  monthlySalaryAmount?: string | null;
+  image?: string | null;
 };
 
 type UserProfileResponse = {

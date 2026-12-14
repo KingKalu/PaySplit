@@ -773,22 +773,16 @@ export function DashboardPage() {
             <Bell aria-hidden="true" size={16} strokeWidth={1.8} />
             {!setupComplete && <span className={styles.notificationDot} />}
           </button>
-          <button
-            aria-expanded={showProfile}
-            aria-label="Open account menu"
+          <Link
+            aria-label={`Profile and settings for ${currentUser.data.name}`}
             className={styles.profileButton}
-            onClick={() => {
-              setShowProfile(true);
-              setShowNotifications(false);
-              setShowSearch(false);
-            }}
-            type="button"
+            href="/settings"
           >
             <span className={styles.avatar} aria-hidden="true">
               {currentUser.data.name.slice(0, 1).toUpperCase()}
             </span>
             <span>{greetingName}</span>
-          </button>
+          </Link>
         </div>
       </header>
 

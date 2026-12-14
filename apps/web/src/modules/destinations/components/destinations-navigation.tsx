@@ -8,7 +8,7 @@ import styles from "./destinations-page.module.css";
 type DestinationsNavigationProps = {
   userName: string;
   onSearch: () => void;
-  activeItem?: "transactions" | "destinations" | "split-rules";
+  activeItem?: "transactions" | "destinations" | "split-rules" | "settings";
 };
 
 export function DestinationsNavigation({
@@ -67,7 +67,9 @@ export function DestinationsNavigation({
               ? "Search transactions"
               : activeItem === "destinations"
                 ? "Search destinations"
-                : "Search split rules"
+                : activeItem === "split-rules"
+                  ? "Search split rules"
+                  : "Search profile and settings"
           }
           className={styles.iconButton}
           onClick={onSearch}
@@ -94,9 +96,9 @@ export function DestinationsNavigation({
           )}
         </div>
         <Link
-          aria-label={`Account details for ${userName}`}
+          aria-label={`Profile and settings for ${userName}`}
           className={styles.avatar}
-          href="/dashboard?openAccountDetails=1"
+          href="/settings"
         >
           {initials || "U"}
         </Link>
