@@ -18,6 +18,8 @@ export const transactionHistoryQuerySchema = z
     type: transactionTypeSchema.optional(),
     status: transactionStatusSchema.optional(),
     destinationId: z.uuid().optional(),
+    walletId: z.uuid().optional(),
+    direction: z.enum(["IN", "OUT"]).optional(),
     startDate: z.iso.date().optional(),
     endDate: z.iso.date().optional(),
     search: z.string().trim().min(1).max(200).optional(),
@@ -31,4 +33,8 @@ export const transactionHistoryQuerySchema = z
       message: "startDate must be on or before endDate",
       path: ["endDate"],
     },
-  );
+  )
+  .refine(({ direction, walletId }) => !direction || Boolean(walletId), {
+    message: "walletId is required when filtering by direction",
+    path: ["walletId"],
+  });

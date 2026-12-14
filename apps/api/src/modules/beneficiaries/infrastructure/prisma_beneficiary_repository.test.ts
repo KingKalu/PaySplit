@@ -22,6 +22,7 @@ test("scopes reads, updates, and soft deletion by owner and active status", asyn
   const findFirstWhere: Record<string, unknown>[] = [];
   const updateWhere: Record<string, unknown>[] = [];
   const updateData: Record<string, unknown>[] = [];
+  const deletedRules: Record<string, unknown>[] = [];
 
   const transactionClient = {
     beneficiary: {
@@ -36,6 +37,12 @@ test("scopes reads, updates, and soft deletion by owner and active status", asyn
       async findFirst(args: { where: Record<string, unknown> }) {
         findFirstWhere.push(args.where);
         return beneficiary;
+      },
+    },
+    splitRule: {
+      async deleteMany(args: { where: Record<string, unknown> }) {
+        deletedRules.push(args.where);
+        return { count: 1 };
       },
     },
   };
@@ -95,4 +102,36 @@ test("scopes reads, updates, and soft deletion by owner and active status", asyn
   );
   assert.deepEqual(updateWhere[1], ownedActiveWhere);
   assert.ok(updateData[1].deletedAt instanceof Date);
+  assert.deepEqual(deletedRules, [
+    { userId: "owner-1", beneficiaryId: beneficiary.id },
+  ]);
+});
+
+test("sums only posted successful allocations owned by the user", async () => {
+  let aggregateArgs: Record<string, unknown> | undefined;
+  const prisma = {
+    splitAllocation: {
+      async aggregate(args: Record<string, unknown>) {
+        aggregateArgs = args;
+        return { _sum: { actualAmount: 12500n } };
+      },
+    },
+  } as unknown as PrismaClient;
+  const repository = new PrismaBeneficiaryRepository(prisma);
+
+  assert.equal(
+    await repository.sumSuccessfulTransfersByUserId("owner-1", "beneficiary-1"),
+    12500n,
+  );
+  assert.deepEqual(aggregateArgs, {
+    where: {
+      beneficiaryId: "beneficiary-1",
+      status: "SUCCEEDED",
+      execution: { is: { userId: "owner-1" } },
+      ledgerTransaction: {
+        is: { type: "BENEFICIARY_TRANSFER", status: "POSTED" },
+      },
+    },
+    _sum: { actualAmount: true },
+  });
 });

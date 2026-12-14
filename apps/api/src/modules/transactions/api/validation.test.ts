@@ -25,6 +25,27 @@ test("parses supported transaction filters and pagination defaults", () => {
   );
 });
 
+test("parses wallet direction filters and requires a wallet ID", () => {
+  const walletId = "123e4567-e89b-12d3-a456-426614174000";
+  assert.deepEqual(
+    transactionHistoryQuerySchema.parse({
+      walletId,
+      direction: "OUT",
+      page: "2",
+    }),
+    {
+      walletId,
+      direction: "OUT",
+      page: 2,
+      limit: 50,
+    },
+  );
+  assert.equal(
+    transactionHistoryQuerySchema.safeParse({ direction: "IN" }).success,
+    false,
+  );
+});
+
 test("rejects invalid date order, destination IDs, and pagination", () => {
   assert.equal(
     transactionHistoryQuerySchema.safeParse({

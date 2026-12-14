@@ -61,6 +61,25 @@ export class PrismaBeneficiaryRepository implements BeneficiaryRepository {
     });
   }
 
+  async sumSuccessfulTransfersByUserId(
+    userId: string,
+    beneficiaryId: string,
+  ): Promise<bigint> {
+    const result = await this.prisma.splitAllocation.aggregate({
+      where: {
+        beneficiaryId,
+        status: "SUCCEEDED",
+        execution: { is: { userId } },
+        ledgerTransaction: {
+          is: { type: "BENEFICIARY_TRANSFER", status: "POSTED" },
+        },
+      },
+      _sum: { actualAmount: true },
+    });
+
+    return result._sum.actualAmount ?? 0n;
+  }
+
   updateById(
     userId: string,
     beneficiaryId: string,
@@ -89,11 +108,22 @@ export class PrismaBeneficiaryRepository implements BeneficiaryRepository {
     userId: string,
     beneficiaryId: string,
   ): Promise<boolean> {
-    const result = await this.prisma.beneficiary.updateMany({
-      where: { id: beneficiaryId, userId, deletedAt: null },
-      data: { deletedAt: new Date() },
-    });
+    return this.prisma.$transaction(
+      async (transaction) => {
+        const result = await transaction.beneficiary.updateMany({
+          where: { id: beneficiaryId, userId, deletedAt: null },
+          data: { deletedAt: new Date() },
+        });
+        if (result.count !== 1) {
+          return false;
+        }
 
-    return result.count === 1;
+        await transaction.splitRule.deleteMany({
+          where: { userId, beneficiaryId },
+        });
+        return true;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
   }
 }

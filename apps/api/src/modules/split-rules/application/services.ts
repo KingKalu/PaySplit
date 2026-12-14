@@ -4,6 +4,7 @@ import type {
   CreateSplitRule,
   SplitRule,
   SplitRuleDestinationType,
+  SplitRuleListItem,
   SplitRuleRepository,
   SplitRuleStatus,
   UpdateSplitRule,
@@ -28,7 +29,7 @@ export class SplitRuleService {
     return result.rule;
   }
 
-  list(userId: string): Promise<SplitRule[]> {
+  list(userId: string): Promise<SplitRuleListItem[]> {
     return this.repository.findAllByUserId(userId);
   }
 
@@ -85,6 +86,23 @@ export class SplitRuleService {
       "ACTIVE",
     );
     return this.getStatusChangedRule(result, "PAUSED", "ACTIVE");
+  }
+
+  async activate(userId: string, ruleId: string): Promise<SplitRule> {
+    const result = await this.repository.changeStatus(
+      userId,
+      ruleId,
+      "DRAFT",
+      "ACTIVE",
+    );
+    if (result.kind === "NOT_FOUND") {
+      throw new HttpError(404, "Split rule not found");
+    }
+    if (result.kind === "STATUS_CONFLICT") {
+      throw new HttpError(409, "Only draft split rules can be activated");
+    }
+
+    return result.rule;
   }
 
   async delete(userId: string, ruleId: string): Promise<void> {

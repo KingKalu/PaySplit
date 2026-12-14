@@ -279,6 +279,37 @@ export function DashboardPage() {
   }, [profile.data]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("openAccountDetails") === "1") {
+      setShowProfile(true);
+      window.history.replaceState(window.history.state, "", "/dashboard");
+      return;
+    }
+
+    const walletId = params.get("createRuleWalletId");
+    const requestedStep = params.get("openSetupStep");
+    if (!walletId && requestedStep !== "recipient") return;
+    if (!kyc.data) return;
+
+    if (kyc.data.status !== "VERIFIED") {
+      setShowOnboarding(true);
+      window.history.replaceState(window.history.state, "", "/dashboard");
+      return;
+    }
+
+    if (walletId) {
+      if (!wallets.data?.some((wallet) => wallet.id === walletId)) return;
+      setDestinationType("WALLET");
+      setDestinationId(walletId);
+      setStep("rules");
+    } else {
+      setStep("recipient");
+    }
+    setShowSetup(true);
+    window.history.replaceState(window.history.state, "", "/dashboard");
+  }, [kyc.data, wallets.data]);
+
+  useEffect(() => {
     const userId = currentUser.data?.id;
     if (
       !userId ||
@@ -713,8 +744,8 @@ export function DashboardPage() {
             Dashboard
           </a>
           <a href="#activity">Transactions</a>
-          <a href="#wallets">Destination</a>
-          <a href="#split-rules">Split Rules</a>
+          <Link href="/destinations">Destination</Link>
+          <Link href="/split-rules">Split Rules</Link>
         </nav>
         <div className={styles.headerActions}>
           <button
@@ -1227,13 +1258,13 @@ export function DashboardPage() {
         >
           <div className={styles.panelHeading}>
             <h2>Wallets</h2>
-            <a
+            <Link
               className={styles.inlineLink}
-              href="#wallets"
+              href="/destinations"
               aria-label="View all Wallets"
             >
               <ChevronRight aria-hidden="true" size={15} />
-            </a>
+            </Link>
           </div>
           {wallets.data?.length ? (
             <ul className={styles.walletList}>

@@ -1,10 +1,12 @@
 import type { Prisma, PrismaClient } from "../../../generated/prisma/client.js";
+import { formatMinorUnits } from "../../../shared/domain/minor-units.js";
 import type {
   ChangeSplitRuleStatusResult,
   CreateSplitRule,
   CreateSplitRuleResult,
   SplitRule,
   SplitRuleDestinationType,
+  SplitRuleListItem,
   SplitRuleRepository,
   SplitRuleStatus,
   UpdateSplitRule,
@@ -96,13 +98,49 @@ export class PrismaSplitRuleRepository implements SplitRuleRepository {
     }
   }
 
-  async findAllByUserId(userId: string): Promise<SplitRule[]> {
-    const rules = await this.prisma.splitRule.findMany({
-      where: { userId },
-      orderBy: [{ priority: "asc" }, { createdAt: "asc" }, { id: "asc" }],
-    });
+  async findAllByUserId(userId: string): Promise<SplitRuleListItem[]> {
+    const now = new Date();
+    const monthStart = new Date(now);
+    monthStart.setUTCDate(1);
+    monthStart.setUTCHours(0, 0, 0, 0);
 
-    return rules.map(toSplitRule);
+    return this.prisma.$transaction(async (transaction) => {
+      const [rules, allocations] = await Promise.all([
+        transaction.splitRule.findMany({
+          where: { userId },
+          orderBy: [{ priority: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+        }),
+        transaction.splitAllocation.groupBy({
+          by: ["splitRuleId"],
+          where: {
+            splitRuleId: { not: null },
+            status: "SUCCEEDED",
+            actualAmount: { not: null },
+            execution: { is: { userId } },
+            ledgerTransaction: {
+              is: {
+                status: "POSTED",
+                postedAt: { gte: monthStart, lte: now },
+              },
+            },
+          },
+          _sum: { actualAmount: true },
+        }),
+      ]);
+      const monthlyTotals = new Map(
+        allocations.map(({ splitRuleId, _sum }) => [
+          splitRuleId,
+          _sum.actualAmount ?? 0n,
+        ]),
+      );
+
+      return rules.map((rule) => ({
+        ...toSplitRule(rule),
+        allocatedThisMonth: formatMinorUnits(
+          monthlyTotals.get(rule.id) ?? 0n,
+        ),
+      }));
+    });
   }
 
   async findById(userId: string, ruleId: string): Promise<SplitRule | null> {

@@ -89,6 +89,17 @@ export const resumeSplitRuleController: RequestHandler = async (req, res) => {
   });
 };
 
+export const activateSplitRuleController: RequestHandler = async (req, res) => {
+  const userId = getAuthenticatedUserId(req.user?.id);
+
+  res.json({
+    rule: await splitRuleService.activate(
+      userId,
+      getSplitRuleId(req.params.id),
+    ),
+  });
+};
+
 export const deleteSplitRuleController: RequestHandler = async (req, res) => {
   const userId = getAuthenticatedUserId(req.user?.id);
 

@@ -27,6 +27,8 @@ export type TransactionFilters = {
   type?: LedgerTransactionType;
   status?: LedgerTransactionStatus;
   destinationId?: string;
+  walletId?: string;
+  direction?: "IN" | "OUT";
   startDate?: string;
   endDate?: string;
   search?: string;

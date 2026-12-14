@@ -1,6 +1,8 @@
 import {
+  LedgerEntryDirection,
   LedgerAccountType,
   LedgerTransactionStatus,
+  LedgerTransactionType,
   Prisma,
   PrismaClient,
 } from "../../../generated/prisma/client.js";
@@ -11,6 +13,7 @@ import type {
   CreateWallet,
   UpdateWallet,
   Wallet,
+  WalletDetails,
   WalletDeletionResult,
   WalletRepository,
 } from "../domain/interfaces.js";
@@ -85,6 +88,65 @@ export class PrismaWalletRepository implements WalletRepository {
 
         const [wallet] = await this.addBalances(transaction, [record]);
         return wallet;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  async findDetailsById(
+    userId: string,
+    walletId: string,
+  ): Promise<WalletDetails | null> {
+    return this.prisma.$transaction(
+      async (transaction) => {
+        const record = await transaction.wallet.findFirst({
+          where: { id: walletId, userId, deletedAt: null },
+          select: walletSelect,
+        });
+        if (!record) {
+          return null;
+        }
+        if (!record.ledgerAccount) {
+          throw new Error(`Wallet ${walletId} has no ledger account`);
+        }
+
+        const [wallet] = await this.addBalances(transaction, [record]);
+        const [allocated, movedBack] = await Promise.all([
+          transaction.ledgerEntry.aggregate({
+            where: {
+              ledgerAccountId: record.ledgerAccount.id,
+              direction: LedgerEntryDirection.CREDIT,
+              transaction: {
+                is: {
+                  status: LedgerTransactionStatus.POSTED,
+                  type: LedgerTransactionType.WALLET_ALLOCATION,
+                },
+              },
+            },
+            _sum: { amount: true },
+          }),
+          transaction.ledgerEntry.aggregate({
+            where: {
+              ledgerAccountId: record.ledgerAccount.id,
+              direction: LedgerEntryDirection.DEBIT,
+              transaction: {
+                is: {
+                  status: LedgerTransactionStatus.POSTED,
+                  type: LedgerTransactionType.WALLET_RETURN,
+                },
+              },
+            },
+            _sum: { amount: true },
+          }),
+        ]);
+
+        return {
+          wallet,
+          activitySummary: {
+            totalAllocated: formatMinorUnits(allocated._sum.amount ?? 0n),
+            totalMovedBack: formatMinorUnits(movedBack._sum.amount ?? 0n),
+          },
+        };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
     );

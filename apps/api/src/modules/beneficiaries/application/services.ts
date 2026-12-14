@@ -5,6 +5,7 @@ import type {
 import { HttpError } from "../../../core/http/error-handler.js";
 import type {
   Beneficiary,
+  BeneficiaryDetails,
   BeneficiaryRepository,
   CreateBeneficiary,
   UpdateBeneficiary,
@@ -34,6 +35,20 @@ export class BeneficiaryService {
     }
 
     return beneficiary;
+  }
+
+  async getDetails(
+    userId: string,
+    beneficiaryId: string,
+  ): Promise<BeneficiaryDetails> {
+    const beneficiary = await this.get(userId, beneficiaryId);
+    const totalAllocated =
+      await this.beneficiaryRepository.sumSuccessfulTransfersByUserId(
+        userId,
+        beneficiaryId,
+      );
+
+    return { beneficiary, totalAllocated };
   }
 
   async update(

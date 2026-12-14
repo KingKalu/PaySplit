@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
+import { formatMinorUnits } from "../../../shared/domain/minor-units.js";
 import { PaymentProviderError } from "../../../shared/domain/payment-provider.js";
 import type { Beneficiary } from "../domain/interfaces.js";
 import { maskBeneficiaryAccountNumber } from "../domain/policy.js";
@@ -52,12 +53,17 @@ export const listBeneficiariesController: RequestHandler = async (req, res) => {
 
 export const getBeneficiaryController: RequestHandler = async (req, res) => {
   const userId = getAuthenticatedUserId(req.user?.id);
-  const beneficiary = await beneficiaryService.get(
+  const details = await beneficiaryService.getDetails(
     userId,
     getBeneficiaryId(req.params.id),
   );
 
-  res.json({ beneficiary: toBeneficiaryResponse(beneficiary) });
+  res.json({
+    beneficiary: {
+      ...toBeneficiaryResponse(details.beneficiary),
+      totalAllocated: formatMinorUnits(details.totalAllocated),
+    },
+  });
 };
 
 export const updateBeneficiaryController: RequestHandler = async (req, res) => {

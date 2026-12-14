@@ -172,6 +172,52 @@ test("scopes transaction details to the authenticated user", async () => {
   assert.equal(transaction?.destinations[0].id, "beneficiary-1");
 });
 
+test("filters Wallet history by the wallet ledger direction", async () => {
+  const whereQueries: Record<string, unknown>[] = [];
+  const transactionClient = {
+    ledgerTransaction: {
+      async count(args: { where: Record<string, unknown> }) {
+        whereQueries.push(args.where);
+        return 0;
+      },
+      async findMany(args: { where: Record<string, unknown> }) {
+        whereQueries.push(args.where);
+        return [];
+      },
+    },
+  };
+  const prisma = {
+    async $transaction<T>(
+      operation: (transaction: typeof transactionClient) => Promise<T>,
+    ) {
+      return operation(transactionClient);
+    },
+  } as unknown as PrismaClient;
+  const repository = new PrismaTransactionRepository(prisma);
+
+  await repository.findHistory("user-1", {
+    walletId: "wallet-1",
+    direction: "OUT",
+    page: 2,
+    limit: 8,
+  });
+
+  assert.deepEqual(whereQueries[0], whereQueries[1]);
+  assert.deepEqual(whereQueries[0], {
+    userId: "user-1",
+    AND: [
+      {
+        entries: {
+          some: {
+            ledgerAccount: { walletId: "wallet-1" },
+            direction: "DEBIT",
+          },
+        },
+      },
+    ],
+  });
+});
+
 test("shows confirmed salary receipts as credits to the salary account", async () => {
   const salaryReceipt = {
     ...record,

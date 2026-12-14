@@ -37,6 +37,10 @@ export interface BeneficiaryRepository {
   create(userId: string, input: CreateBeneficiary): Promise<Beneficiary>;
   findAllByUserId(userId: string): Promise<Beneficiary[]>;
   findById(userId: string, beneficiaryId: string): Promise<Beneficiary | null>;
+  sumSuccessfulTransfersByUserId(
+    userId: string,
+    beneficiaryId: string,
+  ): Promise<bigint>;
   updateById(
     userId: string,
     beneficiaryId: string,
@@ -44,3 +48,8 @@ export interface BeneficiaryRepository {
   ): Promise<Beneficiary | null>;
   softDeleteById(userId: string, beneficiaryId: string): Promise<boolean>;
 }
+
+export type BeneficiaryDetails = {
+  beneficiary: Beneficiary;
+  totalAllocated: bigint;
+};

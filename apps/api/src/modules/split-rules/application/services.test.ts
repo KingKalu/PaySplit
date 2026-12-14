@@ -50,7 +50,7 @@ const createService = (
       return result;
     },
     async findAllByUserId() {
-      return [rule];
+      return [{ ...rule, allocatedThisMonth: "0.00" }];
     },
     async findById() {
       return rule;
@@ -100,7 +100,9 @@ test("rejects a second rule for the same destination", async () => {
 
 test("lists the user’s split rules", async () => {
   const service = createService({ kind: "CREATED", rule });
-  assert.deepEqual(await service.list("user-1"), [rule]);
+  assert.deepEqual(await service.list("user-1"), [
+    { ...rule, allocatedThisMonth: "0.00" },
+  ]);
 });
 
 test("retrieves a rule by ID and by destination", async () => {
@@ -165,6 +167,45 @@ test("pauses and resumes rules while rejecting invalid status transitions", asyn
   await assert.rejects(
     draftService.pause("user-1", rule.id),
     (error: unknown) => error instanceof HttpError && error.status === 409,
+  );
+});
+
+test("activates only draft rules", async () => {
+  const transitions: Array<[string, string, string, string]> = [];
+  const service = createService(
+    { kind: "CREATED", rule },
+    {
+      async changeStatus(
+        userId,
+        ruleId,
+        expectedStatus,
+        targetStatus,
+      ): Promise<ChangeSplitRuleStatusResult> {
+        transitions.push([userId, ruleId, expectedStatus, targetStatus]);
+        return { kind: "UPDATED", rule: { ...rule, status: targetStatus } };
+      },
+    },
+  );
+
+  assert.equal((await service.activate("user-1", rule.id)).status, "ACTIVE");
+  assert.deepEqual(transitions, [
+    ["user-1", rule.id, "DRAFT", "ACTIVE"],
+  ]);
+
+  const activeService = createService(
+    { kind: "CREATED", rule },
+    {
+      async changeStatus(): Promise<ChangeSplitRuleStatusResult> {
+        return { kind: "STATUS_CONFLICT" };
+      },
+    },
+  );
+  await assert.rejects(
+    activeService.activate("user-1", rule.id),
+    (error: unknown) =>
+      error instanceof HttpError &&
+      error.status === 409 &&
+      error.message === "Only draft split rules can be activated",
   );
 });
 

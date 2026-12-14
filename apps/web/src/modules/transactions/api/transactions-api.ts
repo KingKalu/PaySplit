@@ -15,10 +15,14 @@ export type Transaction = {
   description: string | null;
   currency: string;
   amount: string | null;
-  sources: Array<{ id: string; type: "WALLET" | "SALARY_ACCOUNT"; name: string }>;
-  destinations: Array<{
+  sources: Array<{
     id: string;
     type: "WALLET" | "SALARY_ACCOUNT";
+    name: string;
+  }>;
+  destinations: Array<{
+    id: string;
+    type: "WALLET" | "SALARY_ACCOUNT" | "BENEFICIARY";
     name: string;
   }>;
   createdAt: string;
@@ -33,9 +37,21 @@ export type TransactionHistory = {
   totalPages: number;
 };
 
-export const getTransactions = async (): Promise<TransactionHistory> => {
+export type TransactionHistoryOptions = {
+  page?: number;
+  limit?: number;
+  destinationId?: string;
+  walletId?: string;
+  direction?: "IN" | "OUT";
+  type?: Transaction["type"];
+  search?: string;
+};
+
+export const getTransactions = async (
+  options: TransactionHistoryOptions = {},
+): Promise<TransactionHistory> => {
   const { data } = await apiClient.get<TransactionHistory>("/transactions", {
-    params: { page: 1, limit: 100 },
+    params: { page: 1, limit: 100, ...options },
   });
   return data;
 };

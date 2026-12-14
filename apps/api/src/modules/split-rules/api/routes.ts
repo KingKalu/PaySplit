@@ -8,6 +8,7 @@ import { requireFinancialEligibility } from "../../kyc/api/dependencies.js";
 import {
   createSplitRuleController,
   deleteSplitRuleController,
+  activateSplitRuleController,
   getSplitRuleController,
   getSplitRuleForDestinationController,
   listSplitRulesController,
@@ -30,6 +31,11 @@ router
   .patch(updateSplitRuleController)
   .delete(deleteSplitRuleController);
 router.post("/:id/pause", pauseSplitRuleController);
+router.post(
+  "/:id/activate",
+  requireFinancialEligibility,
+  activateSplitRuleController,
+);
 router.post(
   "/:id/resume",
   requireFinancialEligibility,

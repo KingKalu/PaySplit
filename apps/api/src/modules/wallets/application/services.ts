@@ -3,6 +3,7 @@ import type {
   CreateWallet,
   UpdateWallet,
   Wallet,
+  WalletDetails,
   WalletRepository,
 } from "../domain/interfaces.js";
 
@@ -24,6 +25,18 @@ export class WalletService {
     }
 
     return wallet;
+  }
+
+  async getDetails(userId: string, walletId: string): Promise<WalletDetails> {
+    const details = await this.walletRepository.findDetailsById(
+      userId,
+      walletId,
+    );
+    if (!details) {
+      throw new HttpError(404, "Wallet not found");
+    }
+
+    return details;
   }
 
   async update(

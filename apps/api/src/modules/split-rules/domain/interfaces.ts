@@ -17,6 +17,10 @@ export type SplitRule = {
   updatedAt: Date;
 };
 
+export type SplitRuleListItem = SplitRule & {
+  allocatedThisMonth: string;
+};
+
 export type CreateSplitRule = {
   name: string;
   destinationType: SplitRuleDestinationType;
@@ -58,7 +62,7 @@ export interface SplitRuleRepository {
     userId: string,
     input: CreateSplitRule,
   ): Promise<CreateSplitRuleResult>;
-  findAllByUserId(userId: string): Promise<SplitRule[]>;
+  findAllByUserId(userId: string): Promise<SplitRuleListItem[]>;
   findById(userId: string, ruleId: string): Promise<SplitRule | null>;
   findByDestination(
     userId: string,

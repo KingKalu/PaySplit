@@ -40,6 +40,9 @@ const createRepository = (
   async findById() {
     return beneficiary;
   },
+  async sumSuccessfulTransfersByUserId() {
+    return 12500n;
+  },
   async updateById(_userId, _beneficiaryId, update) {
     return { ...beneficiary, ...update };
   },
@@ -212,4 +215,22 @@ test("returns 404 for beneficiaries outside the authenticated user's ownership",
       (error: unknown) => error instanceof HttpError && error.status === 404,
     );
   }
+});
+
+test("returns only successful allocated transfers in beneficiary details", async () => {
+  const service = new BeneficiaryService(
+    createRepository({
+      async sumSuccessfulTransfersByUserId(userId, beneficiaryId) {
+        assert.equal(userId, "user-2");
+        assert.equal(beneficiaryId, beneficiary.id);
+        return 12500n;
+      },
+    }),
+    createProvider(),
+  );
+
+  assert.deepEqual(await service.getDetails("user-2", beneficiary.id), {
+    beneficiary,
+    totalAllocated: 12500n,
+  });
 });

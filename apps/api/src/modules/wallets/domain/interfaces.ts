@@ -21,6 +21,16 @@ export type Wallet = {
   updatedAt: Date;
 };
 
+export type WalletActivitySummary = {
+  totalAllocated: string;
+  totalMovedBack: string;
+};
+
+export type WalletDetails = {
+  wallet: Wallet;
+  activitySummary: WalletActivitySummary;
+};
+
 export type CreateWallet = {
   name: string;
   category: WalletCategory;
@@ -42,6 +52,10 @@ export interface WalletRepository {
   create(userId: string, wallet: CreateWallet): Promise<Wallet>;
   findAllByUserId(userId: string): Promise<Wallet[]>;
   findById(userId: string, walletId: string): Promise<Wallet | null>;
+  findDetailsById(
+    userId: string,
+    walletId: string,
+  ): Promise<WalletDetails | null>;
   updateById(
     userId: string,
     walletId: string,

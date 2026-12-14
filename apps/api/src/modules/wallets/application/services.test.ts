@@ -29,6 +29,12 @@ const createRepository = (
   async findById() {
     return wallet;
   },
+  async findDetailsById() {
+    return {
+      wallet,
+      activitySummary: { totalAllocated: "0.00", totalMovedBack: "0.00" },
+    };
+  },
   async updateById(_userId, _walletId, update) {
     return { ...wallet, ...update };
   },
@@ -63,6 +69,45 @@ test("returns 404 when a Wallet is not owned by the requested user", async () =>
 
   await assert.rejects(
     service.get("another-user", wallet.id),
+    (error: unknown) => error instanceof HttpError && error.status === 404,
+  );
+});
+
+test("returns a Wallet with its complete ledger activity summary", async () => {
+  const service = new WalletService(
+    createRepository({
+      async findDetailsById() {
+        return {
+          wallet,
+          activitySummary: {
+            totalAllocated: "1250.00",
+            totalMovedBack: "250.00",
+          },
+        };
+      },
+    }),
+  );
+
+  assert.deepEqual(await service.getDetails("user-1", wallet.id), {
+    wallet,
+    activitySummary: {
+      totalAllocated: "1250.00",
+      totalMovedBack: "250.00",
+    },
+  });
+});
+
+test("returns 404 when Wallet details are not owned by the requested user", async () => {
+  const service = new WalletService(
+    createRepository({
+      async findDetailsById() {
+        return null;
+      },
+    }),
+  );
+
+  await assert.rejects(
+    service.getDetails("another-user", wallet.id),
     (error: unknown) => error instanceof HttpError && error.status === 404,
   );
 });

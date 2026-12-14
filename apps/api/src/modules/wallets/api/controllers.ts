@@ -33,9 +33,12 @@ export const listWalletsController: RequestHandler = async (req, res) => {
 
 export const getWalletController: RequestHandler = async (req, res) => {
   const userId = getAuthenticatedUserId(req.user?.id);
-  const wallet = await walletService.get(userId, getWalletId(req.params.id));
+  const details = await walletService.getDetails(
+    userId,
+    getWalletId(req.params.id),
+  );
 
-  res.json({ wallet });
+  res.json(details);
 };
 
 export const updateWalletController: RequestHandler = async (req, res) => {
