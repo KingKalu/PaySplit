@@ -31,6 +31,19 @@ export type WalletDetails = {
   activitySummary: WalletActivitySummary;
 };
 
+export type WalletMovement = {
+  id: string;
+  reference: string;
+  walletId: string;
+  salaryAccountId: string;
+  amount: string;
+  currency: string;
+  status: "POSTED";
+  settlement: "INTERNAL_LEDGER_ONLY";
+  createdAt: Date;
+  postedAt: Date;
+};
+
 export type CreateWallet = {
   name: string;
   category: WalletCategory;
@@ -56,6 +69,12 @@ export interface WalletRepository {
     userId: string,
     walletId: string,
   ): Promise<WalletDetails | null>;
+  moveToSalary(
+    userId: string,
+    walletId: string,
+    amount: bigint,
+    idempotencyKey: string,
+  ): Promise<WalletMovement>;
   updateById(
     userId: string,
     walletId: string,

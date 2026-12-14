@@ -35,6 +35,20 @@ const createRepository = (
       activitySummary: { totalAllocated: "0.00", totalMovedBack: "0.00" },
     };
   },
+  async moveToSalary() {
+    return {
+      id: "movement-1",
+      reference: "txn_movement_1",
+      walletId: wallet.id,
+      salaryAccountId: "salary-account-1",
+      amount: "150.00",
+      currency: "NGN",
+      status: "POSTED",
+      settlement: "INTERNAL_LEDGER_ONLY",
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      postedAt: new Date("2026-01-01T00:00:00.000Z"),
+    };
+  },
   async updateById(_userId, _walletId, update) {
     return { ...wallet, ...update };
   },
@@ -95,6 +109,44 @@ test("returns a Wallet with its complete ledger activity summary", async () => {
       totalMovedBack: "250.00",
     },
   });
+});
+
+test("forwards Wallet return movements to the repository", async () => {
+  let received: unknown[] = [];
+  const service = new WalletService(
+    createRepository({
+      async moveToSalary(...args) {
+        received = args;
+        return {
+          id: "movement-1",
+          reference: "txn_movement_1",
+          walletId: wallet.id,
+          salaryAccountId: "salary-account-1",
+          amount: "150.00",
+          currency: "NGN",
+          status: "POSTED",
+          settlement: "INTERNAL_LEDGER_ONLY",
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+          postedAt: new Date("2026-01-01T00:00:00.000Z"),
+        };
+      },
+    }),
+  );
+
+  const movement = await service.moveToSalary(
+    "user-1",
+    wallet.id,
+    15000n,
+    "b2b4d7ba-a271-4eaf-93d6-71578a367b94",
+  );
+
+  assert.equal(movement.amount, "150.00");
+  assert.deepEqual(received, [
+    "user-1",
+    wallet.id,
+    15000n,
+    "b2b4d7ba-a271-4eaf-93d6-71578a367b94",
+  ]);
 });
 
 test("returns 404 when Wallet details are not owned by the requested user", async () => {

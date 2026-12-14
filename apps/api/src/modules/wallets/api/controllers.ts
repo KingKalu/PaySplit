@@ -2,7 +2,11 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
 import { walletService } from "./dependencies.js";
-import { createWalletSchema, updateWalletSchema } from "./validation.js";
+import {
+  createWalletSchema,
+  updateWalletSchema,
+  walletMovementSchema,
+} from "./validation.js";
 
 const getAuthenticatedUserId = (userId?: string): string => {
   if (!userId) {
@@ -39,6 +43,24 @@ export const getWalletController: RequestHandler = async (req, res) => {
   );
 
   res.json(details);
+};
+
+export const moveWalletToSalaryController: RequestHandler = async (
+  req,
+  res,
+) => {
+  const userId = getAuthenticatedUserId(req.user?.id);
+  const walletId = getWalletId(req.params.id);
+  const input = walletMovementSchema.parse(req.body);
+
+  res.status(201).json({
+    movement: await walletService.moveToSalary(
+      userId,
+      walletId,
+      input.amount,
+      input.idempotencyKey,
+    ),
+  });
 };
 
 export const updateWalletController: RequestHandler = async (req, res) => {
