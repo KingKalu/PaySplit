@@ -8,10 +8,4 @@ export const useSalaryAccountsQuery = (enabled = true) =>
     queryFn: getSalaryAccounts,
     enabled,
     retry: false,
-    refetchInterval: (query) =>
-      query.state.data?.some(
-        (account) => account.provisioningStatus === "PENDING",
-      )
-        ? 15_000
-        : false,
   });
