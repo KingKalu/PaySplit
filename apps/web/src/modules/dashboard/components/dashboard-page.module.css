@@ -264,8 +264,16 @@
 .dialogHeader {
   padding: 52px 56px 14px;
   background:
-    radial-gradient(ellipse at 12% -25%, rgb(210 215 224 / 70%), transparent 42%),
-    radial-gradient(ellipse at 92% -45%, rgb(221 225 233 / 85%), transparent 46%),
+    radial-gradient(
+      ellipse at 12% -25%,
+      rgb(210 215 224 / 70%),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 92% -45%,
+      rgb(221 225 233 / 85%),
+      transparent 46%
+    ),
     #fff;
   text-align: center;
 }
@@ -444,7 +452,9 @@
   font: inherit;
   font-size: 11px;
   cursor: pointer;
-  transition: background 130ms ease, border-color 130ms ease;
+  transition:
+    background 130ms ease,
+    border-color 130ms ease;
 }
 
 .primaryButton {
@@ -1343,7 +1353,10 @@
 .activityTableHeader,
 .activityRow {
   display: grid;
-  grid-template-columns: minmax(135px, 1.6fr) minmax(90px, 1fr) minmax(80px, 0.9fr) minmax(65px, 0.7fr) minmax(85px, 0.9fr);
+  grid-template-columns: minmax(135px, 1.6fr) minmax(90px, 1fr) minmax(
+      80px,
+      0.9fr
+    ) minmax(65px, 0.7fr) minmax(85px, 0.9fr);
   min-width: 565px;
   align-items: center;
   gap: 8px;
@@ -1807,6 +1820,552 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.page {
+  color-scheme: light;
+  background: #f7f8fa;
+}
+
+.header {
+  height: 40px;
+  padding: 0 clamp(14px, 2.4vw, 36px);
+  border-bottom-color: #e7e9ed;
+}
+
+.brand {
+  gap: 6px;
+  font-size: 11px;
+}
+
+.brand img {
+  width: 16px;
+  height: 16px;
+}
+
+.navigation {
+  gap: clamp(16px, 2.5vw, 30px);
+  font-size: 10px;
+}
+
+.headerActions {
+  gap: 9px;
+}
+
+.iconButton {
+  width: 26px;
+  height: 27px;
+  border: 1px solid #e8ebef;
+  border-radius: 8px;
+}
+
+.profileButton {
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #e8ebef;
+  border-radius: 8px;
+  font-size: 9px;
+}
+
+.profileButton .avatar {
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+}
+
+.hero {
+  min-height: 164px;
+  padding: 14px clamp(14px, 2.4vw, 36px) 12px;
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.hero h1 {
+  font-size: clamp(18px, 2.4vw, 23px);
+}
+
+.hero p:last-child {
+  font-size: 9px;
+}
+
+.heroActions {
+  gap: 7px;
+}
+
+.exportButton,
+.createWalletButton {
+  min-height: 31px;
+  padding: 0 10px;
+  font-size: 9px;
+}
+
+.onboardingBanner {
+  min-height: 56px;
+  margin: 10px clamp(14px, 2.4vw, 36px) 0;
+  padding: 8px 12px;
+  border-color: #d7e9f8;
+  border-radius: 10px;
+  background: #f4faff;
+}
+
+.onboardingBannerIcon {
+  width: 30px;
+  height: 30px;
+}
+
+.onboardingBannerText strong {
+  font-size: 10px;
+}
+
+.onboardingBannerText small {
+  font-size: 9px;
+}
+
+.onboardingBannerButton {
+  min-height: 30px;
+  font-size: 9px;
+}
+
+.metrics {
+  grid-template-columns: minmax(180px, 1.15fr) repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 12px clamp(14px, 2.4vw, 36px) 10px;
+}
+
+.salaryBalance,
+.metricCard {
+  min-height: 82px;
+  padding: 10px 12px;
+  border-color: transparent;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.salaryBalance {
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  color: #202b3c;
+}
+
+.salaryBalance > span:first-child,
+.metricCard a {
+  color: #778191;
+  font-size: 9px;
+}
+
+.balanceLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.salaryBalance > strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1d2736;
+  font-size: clamp(18px, 2.1vw, 24px);
+}
+
+.salaryBalance small,
+.accountDetails {
+  color: #838d9a;
+  font-size: 8px;
+}
+
+.balanceVisibility {
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: #7d8793;
+  cursor: pointer;
+}
+
+.metricCard {
+  min-height: 78px;
+  border-color: #edf0f3;
+  background: #f1f8fd;
+}
+
+.metricCard > strong {
+  color: #1e2938;
+  font-size: clamp(15px, 1.8vw, 20px);
+}
+
+.metricCard small {
+  font-size: 8px;
+}
+
+.dashboardGrid {
+  grid-template-areas:
+    "chart partition"
+    "activity wallets"
+    "rules rules";
+  grid-template-columns: minmax(0, 2fr) minmax(190px, 0.9fr);
+  gap: 9px;
+  padding: 0 clamp(14px, 2.4vw, 36px) 28px;
+}
+
+.panel {
+  padding: 11px;
+  border-color: #e9ebef;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(25 36 52 / 3%);
+}
+
+.panelHeading {
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 0;
+}
+
+.panelHeading h2 {
+  font-size: 10px;
+}
+
+.panelHeading p {
+  margin-top: 3px;
+  font-size: 8px;
+}
+
+.chartLegend {
+  gap: 9px;
+}
+
+.chartLegend span {
+  gap: 4px;
+  font-size: 8px;
+}
+
+.walletLegend,
+.beneficiaryLegend {
+  width: 6px;
+  height: 6px;
+}
+
+.cashFlowChart {
+  position: relative;
+  width: 100%;
+  height: clamp(190px, 29vw, 245px);
+  min-width: 0;
+}
+
+.chartEmptyOverlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: 75%;
+  color: #8b95a2;
+  font-size: 9px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.partitionGraphic {
+  min-height: 168px;
+}
+
+.partitionChart {
+  position: relative;
+  width: min(100%, 166px);
+  height: 166px;
+}
+
+.partitionChart > div:last-child {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.partitionChart small,
+.partitionChart span {
+  color: #778191;
+  font-size: 8px;
+}
+
+.partitionChart strong {
+  max-width: 125px;
+  overflow: hidden;
+  color: #202b3c;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.partitionStats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.partitionStats > div {
+  grid-template-columns: 7px 1fr;
+  gap: 5px;
+  font-size: 8px;
+}
+
+.partitionStats strong {
+  grid-column: 2;
+  font-size: 9px;
+}
+
+.activityFilters {
+  gap: 1px;
+  padding: 2px;
+  border-radius: 7px;
+}
+
+.activityTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.activitySearch {
+  display: flex;
+  width: 110px;
+  min-height: 27px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid #e8ebef;
+  border-radius: 7px;
+  color: #8a94a2;
+}
+
+.activitySearch input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #313c4b;
+  font: inherit;
+  font-size: 8px;
+}
+
+.activitySearch input::placeholder {
+  color: #8a94a2;
+}
+
+.activityFilters button {
+  min-height: 23px;
+  padding: 0 6px;
+  font-size: 8px;
+}
+
+.activityTableHeader,
+.activityRow {
+  grid-template-columns:
+    minmax(130px, 1.5fr)
+    minmax(65px, 0.8fr)
+    minmax(70px, 0.8fr)
+    minmax(58px, 0.65fr)
+    minmax(78px, 0.85fr);
+  min-width: 465px;
+  gap: 6px;
+}
+
+.activityTableHeader {
+  padding: 8px 3px 6px;
+  font-size: 8px;
+}
+
+.activityRow {
+  min-height: 42px;
+  font-size: 8px;
+}
+
+.transactionName {
+  gap: 6px;
+}
+
+.transactionName > i {
+  width: 23px;
+  height: 23px;
+}
+
+.transactionName strong {
+  font-size: 9px;
+}
+
+.transactionName small {
+  font-size: 8px;
+}
+
+.activityEmpty {
+  min-height: 150px;
+}
+
+.walletItem {
+  grid-template-columns: 27px minmax(0, 1fr) auto;
+  min-height: 43px;
+  gap: 7px;
+}
+
+.walletIcon {
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+}
+
+.walletName strong,
+.walletItem > b {
+  font-size: 9px;
+}
+
+.walletName small {
+  font-size: 8px;
+}
+
+.walletEmpty {
+  min-height: 140px;
+}
+
+.ruleList li {
+  min-height: 42px;
+}
+
+.inlineLink {
+  font-size: 9px;
+}
+
+@media (max-width: 620px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboardGrid {
+    grid-template-areas:
+      "chart partition"
+      "activity activity"
+      "wallets wallets"
+      "rules rules";
+    grid-template-columns: minmax(0, 1.5fr) minmax(160px, 0.8fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .header {
+    height: 48px;
+    padding: 0 12px;
+  }
+
+  .navigation {
+    gap: 10px;
+    font-size: 8px;
+  }
+
+  .navigation a:nth-child(n + 3) {
+    display: none;
+  }
+
+  .headerActions {
+    gap: 5px;
+  }
+
+  .profileButton {
+    padding: 3px 5px;
+  }
+
+  .hero {
+    min-height: 225px;
+    flex-wrap: wrap;
+    align-content: space-between;
+    align-items: flex-end;
+    padding: 14px 14px 12px;
+  }
+
+  .heroGreeting {
+    width: 100%;
+  }
+
+  .heroActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .onboardingBanner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .onboardingBannerText {
+    min-width: calc(100% - 55px);
+  }
+
+  .onboardingBannerButton {
+    margin-left: 42px;
+  }
+
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .salaryBalance,
+  .metricCard {
+    min-height: 76px;
+    padding: 9px;
+  }
+
+  .dashboardGrid {
+    grid-template-areas:
+      "chart"
+      "partition"
+      "activity"
+      "wallets"
+      "rules";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 12px 20px;
+  }
+
+  .cashFlowChart {
+    height: 210px;
+  }
+
+  .chartLegend {
+    gap: 5px;
+  }
+
+  .chartLegend span {
+    font-size: 7px;
+  }
+
+  .partitionGraphic {
+    min-height: 175px;
+  }
+
+  .partitionStats {
+    padding: 0 10px 5px;
+  }
+
+  .activityPanel {
+    min-width: 0;
+  }
+
+  .activityFilters button {
+    padding: 0 5px;
+  }
+
+  .activityTools {
+    flex-wrap: wrap;
+  }
+
+  .activitySearch {
+    width: 100%;
+  }
 }
 
 .onboardingList li {
