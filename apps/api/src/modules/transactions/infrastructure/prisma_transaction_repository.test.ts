@@ -171,3 +171,54 @@ test("scopes transaction details to the authenticated user", async () => {
   });
   assert.equal(transaction?.destinations[0].id, "beneficiary-1");
 });
+
+test("shows confirmed salary receipts as credits to the salary account", async () => {
+  const salaryReceipt = {
+    ...record,
+    type: "SALARY_RECEIPT",
+    beneficiary: null,
+    entries: [
+      {
+        direction: "DEBIT",
+        amount: 9900n,
+        ledgerAccount: {
+          walletId: null,
+          salaryAccountId: null,
+          wallet: null,
+          salaryAccount: null,
+        },
+      },
+      {
+        direction: "CREDIT",
+        amount: 9900n,
+        ledgerAccount: {
+          walletId: null,
+          salaryAccountId: "salary-account-1",
+          wallet: null,
+          salaryAccount: { bankName: "Example Bank" },
+        },
+      },
+    ],
+  };
+  const prisma = {
+    ledgerTransaction: {
+      async findFirst() {
+        return salaryReceipt;
+      },
+    },
+  } as unknown as PrismaClient;
+  const repository = new PrismaTransactionRepository(prisma);
+
+  const transaction = await repository.findById("user-1", record.id);
+
+  assert.equal(transaction?.type, "SALARY_RECEIPT");
+  assert.equal(transaction?.amount, "99.00");
+  assert.deepEqual(transaction?.sources, []);
+  assert.deepEqual(transaction?.destinations, [
+    {
+      id: "salary-account-1",
+      type: "SALARY_ACCOUNT",
+      name: "Example Bank",
+    },
+  ]);
+});

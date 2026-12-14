@@ -25,6 +25,7 @@ export type CreateSalaryAccount = Omit<
 >;
 
 export type CreateSalaryAccountWebhookEvent = {
+  provider: string;
   providerEventId: string;
   eventType: "virtual_account.credited";
   mode: "Test" | "Live";
@@ -41,11 +42,49 @@ export type CreateSalaryAccountWebhookEvent = {
   paidAt: Date | null;
 };
 
+export type IncomingSalaryAccountPaymentEvent = Omit<
+  CreateSalaryAccountWebhookEvent,
+  "provider"
+>;
+
+export type SalaryPaymentRecord = {
+  id: string;
+  userId: string;
+  salaryAccountId: string;
+  provider: string;
+  mode: string;
+  providerReference: string;
+  providerAccountId: string;
+  providerEventId: string;
+  providerTransactionId: string;
+  transactionReference: string;
+  amount: bigint;
+  amountPaid: bigint;
+  fee: bigint;
+  currency: string;
+  paidAt: Date | null;
+  confirmedAt: Date;
+  createdAt: Date;
+};
+
+export type SalaryPaymentHistory = {
+  payments: SalaryPaymentRecord[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
 export interface SalaryAccountRepository {
   findByUserId(userId: string): Promise<SalaryAccount[]>;
-  findByUserIdWithBalances(
-    userId: string,
-  ): Promise<SalaryAccountWithBalance[]>;
+  findByUserIdWithBalances(userId: string): Promise<SalaryAccountWithBalance[]>;
   createMany(accounts: CreateSalaryAccount[]): Promise<SalaryAccount[]>;
-  recordWebhookEvent(event: CreateSalaryAccountWebhookEvent): Promise<boolean>;
+  confirmIncomingPayment(
+    event: CreateSalaryAccountWebhookEvent,
+  ): Promise<boolean>;
+  findPaymentsByUserId(
+    userId: string,
+    page: number,
+    limit: number,
+  ): Promise<SalaryPaymentHistory>;
 }

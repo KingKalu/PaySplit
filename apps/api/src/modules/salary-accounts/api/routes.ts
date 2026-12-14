@@ -7,11 +7,18 @@ import { authProvider } from "../../auth/api/dependencies.js";
 import { requireFinancialEligibility } from "../../kyc/api/dependencies.js";
 import {
   getSalaryAccountsController,
+  getSalaryPaymentsController,
   provisionSalaryAccountController,
 } from "./controllers.js";
 
 const router = Router();
 
+router.get(
+  "/payments",
+  authenticate(authProvider),
+  currentUser,
+  getSalaryPaymentsController,
+);
 router.get(
   "/",
   authenticate(authProvider),

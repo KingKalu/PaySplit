@@ -160,8 +160,11 @@ test("provisions all provider bank accounts for an eligible user", async () => {
       }));
       return saved;
     },
-    async recordWebhookEvent() {
+    async confirmIncomingPayment() {
       return false;
+    },
+    async findPaymentsByUserId() {
+      return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
     },
   };
   const service = new SalaryAccountService(
@@ -201,8 +204,11 @@ test("does not retry idempotency conflicts", async () => {
       async createMany() {
         return [];
       },
-      async recordWebhookEvent() {
+      async confirmIncomingPayment() {
         return false;
+      },
+      async findPaymentsByUserId() {
+        return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
       },
     },
     createKycRepository(createKycVerification()),
@@ -254,8 +260,11 @@ test("retries provider-declared failures three times before returning failed sta
           updatedAt: new Date("2026-01-02T00:00:00.000Z"),
         }));
       },
-      async recordWebhookEvent() {
+      async confirmIncomingPayment() {
         return false;
+      },
+      async findPaymentsByUserId() {
+        return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
       },
     },
     createKycRepository(createKycVerification()),
@@ -300,8 +309,11 @@ test("scopes virtual-account idempotency keys to the PaySplit user", async () =>
         async createMany() {
           return [];
         },
-        async recordWebhookEvent() {
+        async confirmIncomingPayment() {
           return false;
+        },
+        async findPaymentsByUserId() {
+          return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
         },
       },
       createKycRepository(createKycVerification({ userId })),
@@ -336,8 +348,11 @@ test("rejects identity values that do not exactly match the verified fingerprint
     async createMany() {
       return [];
     },
-    async recordWebhookEvent() {
+    async confirmIncomingPayment() {
       return false;
+    },
+    async findPaymentsByUserId() {
+      return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
     },
   };
   const service = new SalaryAccountService(
@@ -403,8 +418,11 @@ test("provisions with a verified supplementary NIN for an international KYC", as
         assert.equal(accounts[0].userId, user.id);
         return [storedAccount];
       },
-      async recordWebhookEvent() {
+      async confirmIncomingPayment() {
         return false;
+      },
+      async findPaymentsByUserId() {
+        return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
       },
     },
     createKycRepository(primaryKyc, supplementaryVerification),
@@ -432,8 +450,11 @@ test("rejects supplementary identifiers that differ from their verified proof", 
     async createMany() {
       return [];
     },
-    async recordWebhookEvent() {
+    async confirmIncomingPayment() {
       return false;
+    },
+    async findPaymentsByUserId() {
+      return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
     },
   };
   const service = new SalaryAccountService(
@@ -490,8 +511,11 @@ test("returns an existing account without provisioning a duplicate", async () =>
     async createMany() {
       return [];
     },
-    async recordWebhookEvent() {
+    async confirmIncomingPayment() {
       return false;
+    },
+    async findPaymentsByUserId() {
+      return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
     },
   };
   const service = new SalaryAccountService(
@@ -544,8 +568,11 @@ test("retries provisioning when previous salary accounts have failed", async () 
           updatedAt: new Date("2026-01-02T00:00:00.000Z"),
         }));
       },
-      async recordWebhookEvent() {
+      async confirmIncomingPayment() {
         return false;
+      },
+      async findPaymentsByUserId() {
+        return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
       },
     },
     createKycRepository(createKycVerification()),
@@ -574,8 +601,11 @@ test("retrieves salary accounts for the requested user", async () => {
     async createMany() {
       return [];
     },
-    async recordWebhookEvent() {
+    async confirmIncomingPayment() {
       return false;
+    },
+    async findPaymentsByUserId() {
+      return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
     },
   };
   const service = new SalaryAccountService(
@@ -592,7 +622,7 @@ test("retrieves salary accounts for the requested user", async () => {
   assert.equal(requestedUserId, user.id);
 });
 
-test("records provider webhook events through the repository", async () => {
+test("records signed incoming payments through the repository", async () => {
   const event = {
     providerEventId: "event-1",
     eventType: "virtual_account.credited" as const,
@@ -620,9 +650,12 @@ test("records provider webhook events through the repository", async () => {
     async createMany() {
       return [];
     },
-    async recordWebhookEvent(receivedEvent) {
+    async confirmIncomingPayment(receivedEvent) {
       recordedEvent = receivedEvent;
       return true;
+    },
+    async findPaymentsByUserId() {
+      return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
     },
   };
   const service = new SalaryAccountService(
@@ -634,8 +667,48 @@ test("records provider webhook events through the repository", async () => {
     fingerprintSecret,
   );
 
-  assert.equal(await service.recordWebhookEvent(event), true);
-  assert.deepEqual(recordedEvent, event);
+  assert.equal(await service.confirmIncomingPayment(event), true);
+  assert.deepEqual(recordedEvent, { ...event, provider: "hepaid" });
+});
+
+test("retrieves salary payment history for the requested user and page", async () => {
+  let request: { userId: string; page: number; limit: number } | undefined;
+  const history = {
+    payments: [],
+    page: 2,
+    limit: 10,
+    total: 15,
+    totalPages: 2,
+  };
+  const repository: SalaryAccountRepository = {
+    async findByUserId() {
+      return [];
+    },
+    async findByUserIdWithBalances() {
+      return [];
+    },
+    async createMany() {
+      return [];
+    },
+    async confirmIncomingPayment() {
+      return false;
+    },
+    async findPaymentsByUserId(userId, page, limit) {
+      request = { userId, page, limit };
+      return history;
+    },
+  };
+  const service = new SalaryAccountService(
+    createProvider(async () => {
+      throw new Error("not used");
+    }),
+    repository,
+    createKycRepository(null),
+    fingerprintSecret,
+  );
+
+  assert.deepEqual(await service.listPayments(user.id, 2, 10), history);
+  assert.deepEqual(request, { userId: user.id, page: 2, limit: 10 });
 });
 
 test("requires KYC records to have a fingerprint before provisioning", async () => {
@@ -652,8 +725,11 @@ test("requires KYC records to have a fingerprint before provisioning", async () 
     async createMany() {
       return [];
     },
-    async recordWebhookEvent() {
+    async confirmIncomingPayment() {
       return false;
+    },
+    async findPaymentsByUserId() {
+      return { payments: [], page: 1, limit: 50, total: 0, totalPages: 0 };
     },
   };
   const service = new SalaryAccountService(

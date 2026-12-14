@@ -14,8 +14,10 @@ import type {
 } from "../../kyc/domain/interfaces.js";
 import type {
   CreateSalaryAccountWebhookEvent,
+  IncomingSalaryAccountPaymentEvent,
   SalaryAccount,
   SalaryAccountWithBalance,
+  SalaryPaymentHistory,
   SalaryAccountRepository,
 } from "../domain/interfaces.js";
 
@@ -95,8 +97,25 @@ export class SalaryAccountService {
     return this.salaryAccountRepository.findByUserIdWithBalances(userId);
   }
 
-  recordWebhookEvent(event: CreateSalaryAccountWebhookEvent): Promise<boolean> {
-    return this.salaryAccountRepository.recordWebhookEvent(event);
+  confirmIncomingPayment(
+    event: IncomingSalaryAccountPaymentEvent,
+  ): Promise<boolean> {
+    return this.salaryAccountRepository.confirmIncomingPayment({
+      ...event,
+      provider: this.paymentProvider.name,
+    });
+  }
+
+  listPayments(
+    userId: string,
+    page: number,
+    limit: number,
+  ): Promise<SalaryPaymentHistory> {
+    return this.salaryAccountRepository.findPaymentsByUserId(
+      userId,
+      page,
+      limit,
+    );
   }
 
   async provisionForUser(

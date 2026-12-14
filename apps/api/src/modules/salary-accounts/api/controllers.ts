@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { HttpError } from "../../../core/http/error-handler.js";
 import { PaymentProviderError } from "../../../shared/domain/payment-provider.js";
+import { formatMinorUnits } from "../../../shared/domain/minor-units.js";
 import { salaryAccountService } from "./dependencies.js";
+import { salaryPaymentHistoryQuerySchema } from "./validation.js";
 
 const provisionSalaryAccountSchema = z
   .object({
@@ -28,6 +30,32 @@ export const getSalaryAccountsController: RequestHandler = async (req, res) => {
       provisioningStatus: account.provisioningStatus,
       createdAt: account.createdAt,
       balance: account.balance,
+    })),
+  });
+};
+
+export const getSalaryPaymentsController: RequestHandler = async (req, res) => {
+  const user = req.user;
+  if (!user) {
+    throw new HttpError(401, "Authentication required");
+  }
+
+  const { page, limit } = salaryPaymentHistoryQuerySchema.parse(req.query);
+  const history = await salaryAccountService.listPayments(user.id, page, limit);
+  res.json({
+    ...history,
+    payments: history.payments.map((payment) => ({
+      id: payment.id,
+      salaryAccountId: payment.salaryAccountId,
+      reference: payment.transactionReference,
+      amount: formatMinorUnits(payment.amount),
+      amountPaid: formatMinorUnits(payment.amountPaid),
+      fee: formatMinorUnits(payment.fee),
+      currency: payment.currency,
+      status: "CONFIRMED",
+      paidAt: payment.paidAt,
+      confirmedAt: payment.confirmedAt,
+      createdAt: payment.createdAt,
     })),
   });
 };
