@@ -8,15 +8,25 @@ import styles from "./destinations-page.module.css";
 type DestinationsNavigationProps = {
   userName: string;
   onSearch: () => void;
-  activeItem?: "transactions" | "destinations" | "split-rules" | "settings";
+  activeItem?:
+    "dashboard" | "transactions" | "destinations" | "split-rules" | "settings";
+  searchOpen?: boolean;
+  hasUnreadNotifications?: boolean;
+  notificationsOpen?: boolean;
+  onNotificationsClick?: () => void;
 };
 
 export function DestinationsNavigation({
   userName,
   onSearch,
   activeItem = "destinations",
+  searchOpen,
+  hasUnreadNotifications = true,
+  notificationsOpen,
+  onNotificationsClick,
 }: DestinationsNavigationProps) {
   const [showNotifications, setShowNotifications] = useState(false);
+  const isNotificationsOpen = notificationsOpen ?? showNotifications;
   const initials = userName
     .trim()
     .split(/\s+/)
@@ -37,7 +47,13 @@ export function DestinationsNavigation({
         <span>PaySplit</span>
       </Link>
       <nav aria-label="Main navigation" className={styles.navigation}>
-        <Link href="/dashboard">Dashboard</Link>
+        <Link
+          aria-current={activeItem === "dashboard" ? "page" : undefined}
+          className={activeItem === "dashboard" ? styles.navActive : ""}
+          href="/dashboard"
+        >
+          Dashboard
+        </Link>
         <Link
           aria-current={activeItem === "transactions" ? "page" : undefined}
           className={activeItem === "transactions" ? styles.navActive : ""}
@@ -63,14 +79,19 @@ export function DestinationsNavigation({
       <div className={styles.userArea}>
         <button
           aria-label={
-            activeItem === "transactions"
-              ? "Search transactions"
-              : activeItem === "destinations"
-                ? "Search destinations"
-                : activeItem === "split-rules"
-                  ? "Search split rules"
-                  : "Search profile and settings"
+            searchOpen
+              ? "Close search"
+              : activeItem === "transactions"
+                ? "Search transactions"
+                : activeItem === "destinations"
+                  ? "Search destinations"
+                  : activeItem === "split-rules"
+                    ? "Search split rules"
+                    : activeItem === "settings"
+                      ? "Search profile and settings"
+                      : "Search dashboard"
           }
+          aria-expanded={searchOpen}
           className={styles.iconButton}
           onClick={onSearch}
           type="button"
@@ -79,16 +100,24 @@ export function DestinationsNavigation({
         </button>
         <div className={styles.notificationWrap}>
           <button
-            aria-expanded={showNotifications}
+            aria-expanded={isNotificationsOpen}
             aria-label="Notifications"
             className={styles.iconButton}
-            onClick={() => setShowNotifications((shown) => !shown)}
+            onClick={() => {
+              if (onNotificationsClick) {
+                onNotificationsClick();
+              } else {
+                setShowNotifications((shown) => !shown);
+              }
+            }}
             type="button"
           >
             <Bell aria-hidden="true" size={17} />
-            <span className={styles.notificationDot} />
+            {hasUnreadNotifications && (
+              <span className={styles.notificationDot} />
+            )}
           </button>
-          {showNotifications && (
+          {!onNotificationsClick && isNotificationsOpen && (
             <div className={styles.notificationPopover} role="status">
               <strong>Notifications</strong>
               <p>You’re all caught up.</p>

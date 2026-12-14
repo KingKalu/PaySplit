@@ -8,7 +8,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Bell,
   Check,
   ChevronRight,
   CircleDollarSign,
@@ -63,6 +62,7 @@ import { useTransactionsQuery } from "../../transactions/queries/use-transaction
 import type { Transaction } from "../../transactions/api/transactions-api";
 import { ModalCloseButton } from "../../../components/modal-close-button";
 import { DashboardBannerCarousel } from "./dashboard-banner-carousel";
+import { DestinationsNavigation } from "../../destinations/components/destinations-navigation";
 import styles from "./dashboard-page.module.css";
 
 type SetupStep = "income" | "wallet" | "recipient" | "rules";
@@ -734,57 +734,21 @@ export function DashboardPage() {
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <Link className={styles.brand} href="/" aria-label="PaySplit home">
-          <Image src={assets.brandMark} alt="" width={28} height={28} />
-          <span>Paysplit</span>
-        </Link>
-        <nav className={styles.navigation} aria-label="Main navigation">
-          <a className={styles.navActive} href="/dashboard">
-            Dashboard
-          </a>
-          <a href="/transactions">Transactions</a>
-          <Link href="/destinations">Destination</Link>
-          <Link href="/split-rules">Split Rules</Link>
-        </nav>
-        <div className={styles.headerActions}>
-          <button
-            aria-expanded={showSearch}
-            aria-label={showSearch ? "Close search" : "Search transactions"}
-            className={styles.iconButton}
-            onClick={() => {
-              setShowSearch(!showSearch);
-              setShowNotifications(false);
-            }}
-            type="button"
-          >
-            <Search aria-hidden="true" size={16} strokeWidth={1.8} />
-          </button>
-          <button
-            aria-expanded={showNotifications}
-            aria-label="Notifications"
-            className={styles.iconButton}
-            onClick={() => {
-              setShowNotifications(!showNotifications);
-              setShowSearch(false);
-            }}
-            type="button"
-          >
-            <Bell aria-hidden="true" size={16} strokeWidth={1.8} />
-            {!setupComplete && <span className={styles.notificationDot} />}
-          </button>
-          <Link
-            aria-label={`Profile and settings for ${currentUser.data.name}`}
-            className={styles.profileButton}
-            href="/settings"
-          >
-            <span className={styles.avatar} aria-hidden="true">
-              {currentUser.data.name.slice(0, 1).toUpperCase()}
-            </span>
-            <span>{greetingName}</span>
-          </Link>
-        </div>
-      </header>
+      <DestinationsNavigation
+        activeItem="dashboard"
+        hasUnreadNotifications={!setupComplete}
+        notificationsOpen={showNotifications}
+        onNotificationsClick={() => {
+          setShowNotifications((shown) => !shown);
+          setShowSearch(false);
+        }}
+        onSearch={() => {
+          setShowSearch((shown) => !shown);
+          setShowNotifications(false);
+        }}
+        searchOpen={showSearch}
+        userName={currentUser.data.name}
+      />
 
       {showSearch && (
         <form
@@ -814,6 +778,7 @@ export function DashboardPage() {
 
       <section className={styles.hero}>
         <div className={styles.heroGreeting}>
+          <p className={styles.eyebrow}>Account overview</p>
           <h1>
             Good {greetingPeriod}, {greetingName}!
           </h1>

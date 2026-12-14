@@ -2712,3 +2712,410 @@
     grid-template-columns: 39px 1fr;
   }
 }
+
+.page {
+  position: relative;
+  background: #f5f7fb;
+}
+
+.hero,
+.onboardingBanner,
+.metrics,
+.dashboardGrid {
+  box-sizing: border-box;
+  width: min(100% - 48px, 1240px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.hero {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 230px) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 0 22px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #172033;
+}
+
+.heroGreeting {
+  position: static;
+  z-index: auto;
+}
+
+.eyebrow {
+  margin: 0 0 7px;
+  color: #168edb;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #182437;
+  font-size: clamp(27px, 3vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.hero p:last-child {
+  margin: 8px 0 0;
+  color: #7d8795;
+  font-size: 13px;
+}
+
+.heroActions {
+  position: static;
+  z-index: auto;
+  gap: 8px;
+  margin: 0;
+}
+
+.exportButton,
+.createWalletButton {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.exportButton {
+  border-color: #dce3eb;
+  background: #fff;
+  color: #526074;
+}
+
+.exportButton:disabled {
+  opacity: 0.65;
+}
+
+.createWalletButton {
+  border-color: #168edb;
+  background: #168edb;
+  font-weight: 620;
+}
+
+.createWalletButton:hover:not(:disabled),
+.onboardingBannerButton:hover:not(:disabled) {
+  border-color: #087dc8;
+  background: #087dc8;
+}
+
+.onboardingBanner {
+  min-height: 68px;
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  border-color: #dceaf5;
+  border-radius: 11px;
+  background: #f3f9ff;
+}
+
+.onboardingBannerText strong {
+  font-size: 12px;
+}
+
+.onboardingBannerText small {
+  font-size: 11px;
+}
+
+.onboardingBannerButton {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border-color: #168edb;
+  background: #168edb;
+  font-size: 11px;
+  font-weight: 620;
+}
+
+.metrics {
+  grid-template-columns: 1.15fr repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 0 16px;
+}
+
+.salaryBalance,
+.metricCard {
+  min-height: 124px;
+  padding: 18px;
+  border: 1px solid #e8ebf1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(26 39 61 / 3%);
+}
+
+.salaryBalance {
+  justify-content: center;
+  gap: 9px;
+  border-color: #d8eaf7;
+  background: linear-gradient(145deg, #eff8ff 0%, #fff 82%);
+  color: #263246;
+}
+
+.salaryBalance > span:first-child,
+.metricCard a {
+  color: #788494;
+  font-size: 11px;
+}
+
+.salaryBalance > strong {
+  color: #1d293b;
+  font-size: clamp(20px, 2.2vw, 26px);
+}
+
+.salaryBalance small,
+.accountDetails {
+  color: #8793a1;
+  font-size: 10px;
+}
+
+.metricCard > strong {
+  color: #1b293d;
+  font-size: clamp(20px, 2.2vw, 27px);
+}
+
+.metricCard small {
+  font-size: 10px;
+}
+
+.dashboardGrid {
+  grid-template-areas:
+    "chart partition"
+    "activity wallets"
+    "activity rules";
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr);
+  gap: 15px;
+  padding: 0 0 40px;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid #e8ebf1;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgb(27 43 67 / 3%);
+}
+
+.panelHeading {
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 15px;
+}
+
+.panelHeading h2 {
+  color: #202b3d;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.panelHeading p {
+  margin-top: 6px;
+  color: #87909d;
+  font-size: 11px;
+}
+
+.chartLegend span {
+  font-size: 10px;
+}
+
+.activityTableHeader {
+  font-size: 10px;
+}
+
+.activityRow {
+  min-height: 54px;
+  font-size: 10px;
+}
+
+.transactionName strong {
+  font-size: 11px;
+}
+
+.transactionName small {
+  font-size: 9px;
+}
+
+.statusBadge {
+  font-size: 9px;
+}
+
+.transactionAmount {
+  font-size: 11px;
+}
+
+.walletItem {
+  min-height: 58px;
+}
+
+.walletName strong,
+.walletItem > b {
+  font-size: 11px;
+}
+
+.walletName small {
+  font-size: 10px;
+}
+
+.ruleList li {
+  min-height: 54px;
+}
+
+.ruleList strong,
+.ruleList b {
+  font-size: 11px;
+}
+
+.ruleList small {
+  font-size: 10px;
+}
+
+.searchBar {
+  top: 74px;
+  right: clamp(18px, 4vw, 64px);
+}
+
+.notificationPopover {
+  top: 74px;
+  right: clamp(18px, 4vw, 64px);
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 230px);
+  }
+
+  .heroActions {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboardGrid {
+    grid-template-areas:
+      "chart chart"
+      "partition wallets"
+      "activity activity"
+      "rules rules";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .hero,
+  .onboardingBanner,
+  .metrics,
+  .dashboardGrid {
+    width: min(100% - 32px, 1240px);
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 0 18px;
+  }
+
+  .heroActions {
+    grid-column: auto;
+    justify-self: stretch;
+  }
+
+  .heroActions button {
+    flex: 1;
+  }
+
+  .onboardingBanner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .onboardingBannerText {
+    min-width: calc(100% - 60px);
+  }
+
+  .onboardingBannerButton {
+    width: 100%;
+    margin-left: 48px;
+  }
+
+  .dashboardGrid {
+    grid-template-areas:
+      "chart"
+      "partition"
+      "activity"
+      "wallets"
+      "rules";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
+  .activityTools {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero,
+  .onboardingBanner,
+  .metrics,
+  .dashboardGrid {
+    width: min(100% - 24px, 1240px);
+  }
+
+  .hero h1 {
+    font-size: clamp(24px, 7vw, 30px);
+  }
+
+  .hero {
+    padding-top: 16px;
+  }
+
+  .heroActions {
+    gap: 7px;
+  }
+
+  .heroActions button {
+    min-width: 0;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .onboardingBanner {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .onboardingBannerButton {
+    margin-left: 0;
+  }
+
+  .metrics {
+    gap: 9px;
+  }
+
+  .salaryBalance,
+  .metricCard {
+    min-height: 112px;
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
