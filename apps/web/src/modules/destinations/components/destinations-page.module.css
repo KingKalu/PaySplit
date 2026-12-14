@@ -26,7 +26,7 @@
 .brand {
   gap: 6px;
   color: #202b3d;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -41,7 +41,7 @@
   height: 100%;
   gap: clamp(16px, 2.5vw, 30px);
   color: #777f8d;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .navigation a {
@@ -58,7 +58,7 @@
 .userArea {
   gap: 9px;
   color: #566173;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .iconButton {
@@ -125,7 +125,7 @@
   border-radius: 50%;
   background: #e6f4ff;
   color: #168edb;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -138,7 +138,7 @@
   border: 1px solid #e8ebef;
   border-radius: 8px;
   color: #4a5362;
-  font-size: 9px;
+  font-size: 10px;
   text-decoration: none;
 }
 

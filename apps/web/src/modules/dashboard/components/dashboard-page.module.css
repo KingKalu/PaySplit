@@ -2753,7 +2753,7 @@
 .hero h1 {
   margin: 0 0 6px;
   color: #f7f9fc;
-  font-size: clamp(20px, 2.5vw, 25px);
+  font-size: clamp(21px, 2.6vw, 27px);
   font-weight: 450;
   letter-spacing: -0.025em;
 }
@@ -2761,7 +2761,7 @@
 .hero p:last-child {
   margin: 0;
   color: #bdc7d2;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .heroActions {
@@ -2776,7 +2776,7 @@
   min-height: 34px;
   padding: 0 12px;
   border-radius: 7px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .exportButton {
@@ -2811,11 +2811,11 @@
 }
 
 .onboardingBannerText strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .onboardingBannerText small {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .onboardingBannerButton {
@@ -2824,7 +2824,7 @@
   border-radius: 8px;
   border-color: #168edb;
   background: #168edb;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 620;
 }
 
@@ -2853,7 +2853,7 @@
 .salaryBalance > span:first-child,
 .metricCard a {
   color: #778191;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .salaryBalance > strong {
@@ -2861,13 +2861,13 @@
   align-items: center;
   gap: 6px;
   color: #1d2736;
-  font-size: clamp(19px, 2.3vw, 25px);
+  font-size: clamp(20px, 2.4vw, 27px);
 }
 
 .salaryBalance small,
 .accountDetails {
   color: #838d9a;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .balanceLabel {
@@ -2882,12 +2882,12 @@
 
 .metricCard > strong {
   color: #1e2938;
-  font-size: clamp(17px, 1.8vw, 21px);
+  font-size: clamp(18px, 1.9vw, 23px);
 }
 
 .metricCard small {
   color: #818b99;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .metricCard a {
@@ -2928,14 +2928,14 @@
 
 .panelHeading h2 {
   color: #202b3d;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .panelHeading p {
   margin-top: 4px;
   color: #87909d;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .chartPanel {
@@ -2973,16 +2973,16 @@
 
 .chartSummary strong {
   color: #263246;
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .chartSummary span {
   color: #7d8795;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .chartLegend span {
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .chartRange {
@@ -3004,7 +3004,7 @@
   color: inherit;
   background: transparent;
   font: inherit;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .cashFlowChart {
@@ -3032,7 +3032,7 @@
   align-items: center;
   gap: 7px;
   color: #697789;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .partitionStats > div > b {
@@ -3048,7 +3048,7 @@
 
 .partitionStats strong {
   color: #202b3c;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .partitionStats svg {
@@ -3075,16 +3075,16 @@
 .activityFilters button {
   min-height: 22px;
   padding: 0 6px;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .activityTableHeader {
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .activityRow {
   min-height: 39px;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .activityTableHeader,
@@ -3097,20 +3097,20 @@
 }
 
 .transactionName strong {
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .transactionName small {
-  font-size: 7px;
+  font-size: 8px;
 }
 
 .statusBadge {
   padding: 3px 5px;
-  font-size: 7px;
+  font-size: 8px;
 }
 
 .transactionAmount {
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .categoryBadge {
@@ -3119,7 +3119,7 @@
   border-radius: 6px;
   background: #f2f4f7;
   color: #596679;
-  font-size: 7px;
+  font-size: 8px;
   white-space: nowrap;
 }
 
@@ -3133,11 +3133,11 @@
 
 .walletName strong,
 .walletItem > b {
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .walletName small {
-  font-size: 7px;
+  font-size: 8px;
 }
 
 .walletColor0 {
@@ -3271,7 +3271,7 @@
   }
 
   .hero h1 {
-    font-size: clamp(20px, 7vw, 25px);
+    font-size: clamp(21px, 7vw, 27px);
   }
 
   .hero {
@@ -3299,7 +3299,7 @@
   .heroActions button {
     min-width: 0;
     padding: 0 9px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .onboardingBanner {

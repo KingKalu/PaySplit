@@ -35,13 +35,13 @@
 .cardLabel {
   gap: 5px;
   color: #e4e9ed;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .viewLink {
   gap: 5px;
   color: #35a9f3;
-  font-size: 10px;
+  font-size: 11px;
   text-decoration: none;
 }
 
@@ -54,7 +54,7 @@
   min-height: 46px;
   margin: 18px 0 4px;
   color: #f3f6f8;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   animation: messageFade 450ms ease-out both;
 }
@@ -103,7 +103,7 @@
   }
 
   .card {
-    height: 106px;
+    height: 116px;
     border-bottom: 1px solid rgb(79 163 203 / 18%);
     border-radius: 10px;
   }

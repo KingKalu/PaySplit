@@ -1033,12 +1033,12 @@ export function DashboardPage() {
                 <XAxis
                   axisLine={{ stroke: "#e5e9ef" }}
                   dataKey="label"
-                  tick={{ fill: "#8791a0", fontSize: 10 }}
+                  tick={{ fill: "#8791a0", fontSize: 11 }}
                   tickLine={false}
                 />
                 <YAxis
                   axisLine={false}
-                  tick={{ fill: "#8791a0", fontSize: 9 }}
+                  tick={{ fill: "#8791a0", fontSize: 10 }}
                   tickFormatter={(value: number) => formatCompactMoney(value)}
                   tickLine={false}
                   width={48}
@@ -1048,7 +1048,7 @@ export function DashboardPage() {
                     border: "1px solid #e8ecf1",
                     borderRadius: 8,
                     boxShadow: "0 8px 24px rgb(22 37 58 / 10%)",
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                   formatter={(value, name) => [
                     formatMoney(String(value)),
