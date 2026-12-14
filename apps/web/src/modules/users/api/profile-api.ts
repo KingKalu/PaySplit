@@ -14,8 +14,9 @@ export type UserProfile = {
 };
 
 export type UpdateProfileInput = {
+  name?: string;
   country?: string;
-  phoneNumber?: string;
+  phoneNumber?: string | null;
   expectedSalaryDay?: number;
   salaryEmployer?: string;
   monthlySalaryAmount?: string;

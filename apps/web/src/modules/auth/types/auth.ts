@@ -11,6 +11,7 @@ export type AuthUser = {
 export type SignInInput = {
   email: string;
   password: string;
+  rememberMe?: boolean;
 };
 
 export type SignUpInput = SignInInput & {

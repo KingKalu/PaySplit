@@ -47,3 +47,24 @@ export const verifyEmail = async (
 ): Promise<void> => {
   await apiClient.post("/auth/verify-email", { email, otp });
 };
+
+export const requestPasswordReset = async (email: string): Promise<void> => {
+  await apiClient.post("/auth/password-reset/request", { email });
+};
+
+export const resetPassword = async (
+  token: string,
+  newPassword: string,
+): Promise<void> => {
+  await apiClient.post("/auth/password-reset/reset", { token, newPassword });
+};
+
+export const changePassword = async (
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> => {
+  await apiClient.post("/auth/change-password", {
+    currentPassword,
+    newPassword,
+  });
+};

@@ -1,6 +1,7 @@
 export interface LoginCommand {
   email: string;
   password: string;
+  rememberMe?: boolean;
 }
 
 export interface SignUpCommand {

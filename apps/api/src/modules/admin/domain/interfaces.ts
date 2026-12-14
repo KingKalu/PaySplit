@@ -1,0 +1,149 @@
+export type AdminVerificationStatus =
+  | "UNVERIFIED"
+  | "PENDING"
+  | "VERIFIED"
+  | "FAILED";
+
+export type AdminVerificationFilter = "all" | "verified" | "unverified";
+
+export type AdminUsersQuery = {
+  search: string;
+  verification: AdminVerificationFilter;
+  page: number;
+  limit: number;
+};
+
+export type AdminUserSummary = {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber: string | null;
+  verificationStatus: AdminVerificationStatus;
+  createdAt: Date;
+  salaryAccountCount: number;
+};
+
+export type AdminUserList = {
+  users: AdminUserSummary[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export type AdminSalaryPaymentSummary = {
+  id: string;
+  userId: string;
+  userName: string;
+  reference: string;
+  amountPaid: string;
+  currency: string;
+  confirmedAt: Date;
+};
+
+export type AdminOverview = {
+  totalUsers: number;
+  verifiedUsers: number;
+  pendingVerifications: number;
+  activeSalaryAccounts: number;
+  liveSalaryPaid: string;
+  monthlySalaryPaid: Array<{ month: string; amount: string }>;
+  recentUsers: AdminUserSummary[];
+  recentSalaryPayments: AdminSalaryPaymentSummary[];
+};
+
+export type AdminUserDetails = {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    phoneNumber: string | null;
+    country: string | null;
+    createdAt: Date;
+    verification: {
+      status: AdminVerificationStatus;
+      method: string | null;
+      identifierLast4: string | null;
+      verifiedAt: Date | null;
+    };
+    salaryAccountIdentityVerification: {
+      status: AdminVerificationStatus;
+      method: string | null;
+      identifierLast4: string | null;
+      verifiedAt: Date | null;
+    };
+    salaryAccounts: Array<{
+      id: string;
+      bankName: string;
+      bankCode: string;
+      accountNumber: string;
+      provisioningStatus: string;
+      createdAt: Date;
+    }>;
+  };
+  transactions: Array<{
+    id: string;
+    reference: string;
+    type: string;
+    status: string;
+    description: string | null;
+    destination: string;
+    currency: string;
+    amount: string | null;
+    createdAt: Date;
+    postedAt: Date | null;
+  }>;
+  splitExecutions: Array<{
+    id: string;
+    reference: string;
+    trigger: string;
+    status: string;
+    currency: string;
+    sourceAmount: string;
+    createdAt: Date;
+    completedAt: Date | null;
+    allocations: Array<{
+      id: string;
+      destinationName: string;
+      destinationType: string;
+      status: string;
+      requestedAmount: string;
+      actualAmount: string | null;
+      currency: string;
+    }>;
+  }>;
+  wallets: Array<{
+    id: string;
+    name: string;
+    category: string;
+    currency: string;
+    targetAmount: string | null;
+    balance: string;
+    createdAt: Date;
+  }>;
+  beneficiaries: Array<{
+    id: string;
+    name: string;
+    category: string;
+    bankName: string;
+    accountName: string;
+    accountNumber: string;
+    createdAt: Date;
+  }>;
+  salaryPayments: Array<{
+    id: string;
+    reference: string;
+    amountPaid: string;
+    fee: string;
+    currency: string;
+    mode: string;
+    confirmedAt: Date;
+  }>;
+};
+
+export interface AdminRepository {
+  getOverview(): Promise<AdminOverview>;
+  listUsers(query: AdminUsersQuery): Promise<AdminUserList>;
+  findUserDetails(userId: string): Promise<AdminUserDetails | null>;
+}

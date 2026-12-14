@@ -10,8 +10,11 @@ export class AuthService {
   ) {}
 
   login(command: LoginCommand): Promise<Response> {
-    return this.provider.signIn(command.email, command.password);
-
+    return this.provider.signIn(
+      command.email,
+      command.password,
+      command.rememberMe,
+    );
   }
 
   signUp(command: SignUpCommand): Promise<Response> {
@@ -31,6 +34,22 @@ export class AuthService {
 
   verifyEmail(email: string, otp: string): Promise<Response> {
     return this.provider.verifyEmail(email, otp);
+  }
+
+  requestPasswordReset(email: string, redirectTo: string): Promise<Response> {
+    return this.provider.requestPasswordReset(email, redirectTo);
+  }
+
+  resetPassword(token: string, newPassword: string): Promise<Response> {
+    return this.provider.resetPassword(token, newPassword);
+  }
+
+  changePassword(
+    headers: Headers,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<Response> {
+    return this.provider.changePassword(headers, currentPassword, newPassword);
   }
 
   createSession(session: Session): Promise<Session> {

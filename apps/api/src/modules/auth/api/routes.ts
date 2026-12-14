@@ -6,13 +6,19 @@ import {
 import { authProvider } from "./dependencies.js";
 import {
   currentUserController,
+  changePasswordController,
+  requestPasswordResetController,
   resendVerificationController,
+  resetPasswordController,
   signInController,
   signOutController,
   signUpController,
   verifyEmailController,
 } from "./controllers.js";
-import { resendVerificationRateLimit } from "./middleware.js";
+import {
+  passwordResetRateLimit,
+  resendVerificationRateLimit,
+} from "./middleware.js";
 
 const router = Router();
 const authRouter = Router();
@@ -20,6 +26,18 @@ const authRouter = Router();
 authRouter.post("/sign-in", signInController);
 authRouter.post("/sign-up", signUpController);
 authRouter.post("/sign-out", signOutController);
+authRouter.post(
+  "/password-reset/request",
+  passwordResetRateLimit,
+  requestPasswordResetController,
+);
+authRouter.post("/password-reset/reset", resetPasswordController);
+authRouter.post(
+  "/change-password",
+  authenticate(authProvider),
+  currentUser,
+  changePasswordController,
+);
 authRouter.post(
   "/resend-verification",
   resendVerificationRateLimit,

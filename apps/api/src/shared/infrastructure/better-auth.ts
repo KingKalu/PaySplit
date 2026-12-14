@@ -31,6 +31,20 @@ const createBetterAuth = (
       requireEmailVerification: true,
       minPasswordLength: 12,
       maxPasswordLength: 128,
+      async sendResetPassword({ user, url }) {
+        await emailProvider.send({
+          to: user.email,
+          subject: "Reset your PaySplit password",
+          text: [
+            `Hello ${user.name},`,
+            "",
+            "Use the link below to reset your PaySplit password:",
+            url,
+            "",
+            "If you did not request a password reset, you can ignore this email.",
+          ].join("\n"),
+        });
+      },
     },
 
     emailVerification: {
@@ -120,9 +134,17 @@ export class BetterAuthProvider implements IAuthProvider {
     });
   }
 
-  signIn(email: string, password: string): Promise<Response> {
+  signIn(
+    email: string,
+    password: string,
+    rememberMe?: boolean,
+  ): Promise<Response> {
     return this.auth.api.signInEmail({
-      body: { email, password },
+      body: {
+        email,
+        password,
+        ...(rememberMe === undefined ? {} : { rememberMe }),
+      },
       asResponse: true,
     });
   }
@@ -137,6 +159,32 @@ export class BetterAuthProvider implements IAuthProvider {
   getSession(headers: Headers): Promise<Response> {
     return this.auth.api.getSession({
       headers,
+      asResponse: true,
+    });
+  }
+
+  requestPasswordReset(email: string, redirectTo: string): Promise<Response> {
+    return this.auth.api.requestPasswordReset({
+      body: { email, redirectTo: resolveCallbackURL(redirectTo) },
+      asResponse: true,
+    });
+  }
+
+  resetPassword(token: string, newPassword: string): Promise<Response> {
+    return this.auth.api.resetPassword({
+      body: { token, newPassword },
+      asResponse: true,
+    });
+  }
+
+  changePassword(
+    headers: Headers,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<Response> {
+    return this.auth.api.changePassword({
+      headers,
+      body: { currentPassword, newPassword, revokeOtherSessions: true },
       asResponse: true,
     });
   }

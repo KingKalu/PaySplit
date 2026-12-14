@@ -2,6 +2,7 @@ import { type RequestHandler, type Response as ExpressResponse } from "express";
 import { z } from "zod";
 import type { LoginCommand, SignUpCommand } from "../application/commands.js";
 import { getAuthHeaders } from "../../../core/http/authentication.js";
+import { settings } from "../../../core/settings.js";
 import { authService } from "./dependencies.js";
 
 const strongPasswordSchema = z
@@ -43,6 +44,52 @@ export const signInController: RequestHandler<
   LoginCommand
 > = async (req, res) => {
   await forwardAuthResponse(await authService.login(req.body), res);
+};
+
+const requestPasswordResetSchema = z.object({ email: z.email() });
+
+export const requestPasswordResetController: RequestHandler = async (
+  req,
+  res,
+) => {
+  const { email } = requestPasswordResetSchema.parse(req.body);
+  await forwardAuthResponse(
+    await authService.requestPasswordReset(
+      email,
+      new URL("/admin/reset-password", settings.frontendUrl).toString(),
+    ),
+    res,
+  );
+};
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(1),
+  newPassword: strongPasswordSchema,
+});
+
+export const resetPasswordController: RequestHandler = async (req, res) => {
+  const { token, newPassword } = resetPasswordSchema.parse(req.body);
+  await forwardAuthResponse(
+    await authService.resetPassword(token, newPassword),
+    res,
+  );
+};
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: strongPasswordSchema,
+});
+
+export const changePasswordController: RequestHandler = async (req, res) => {
+  const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+  await forwardAuthResponse(
+    await authService.changePassword(
+      getAuthHeaders(req),
+      currentPassword,
+      newPassword,
+    ),
+    res,
+  );
 };
 
 export const signUpController: RequestHandler<
