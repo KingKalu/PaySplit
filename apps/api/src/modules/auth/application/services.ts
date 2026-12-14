@@ -1,6 +1,6 @@
 import type { IAuthProvider } from "../../../shared/domain/interfaces.js";
 import type { AuthRepository } from "../domain/interfaces.js";
-import type { Session } from "../domain/entities.js";
+import { Session } from "../domain/entities.js";
 import type { LoginCommand, SignUpCommand } from "./commands.js";
 
 export class AuthService {
@@ -11,6 +11,7 @@ export class AuthService {
 
   login(command: LoginCommand): Promise<Response> {
     return this.provider.signIn(command.email, command.password);
+
   }
 
   signUp(command: SignUpCommand): Promise<Response> {

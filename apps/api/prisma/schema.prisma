@@ -98,6 +98,28 @@ enum LedgerEntryDirection {
   CREDIT
 }
 
+enum SplitExecutionTrigger {
+  AUTOMATIC
+  MANUAL
+}
+
+enum SplitExecutionStatus {
+  QUEUED
+  PROCESSING
+  PENDING
+  SUCCEEDED
+  PARTIALLY_COMPLETED
+  FAILED
+}
+
+enum SplitAllocationStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  SKIPPED
+  REVERSED
+}
+
 model User {
   id                                 String                              @id @default(uuid()) @db.Uuid
   name                               String
@@ -119,6 +141,7 @@ model User {
   salaryAccountIdentityVerifications SalaryAccountIdentityVerification[]
   salaryAccounts                     SalaryAccount[]
   salaryPayments                     SalaryPayment[]
+  splitExecutions                    SplitExecution[]
   wallets                            Wallet[]
   beneficiaries                      Beneficiary[]
   splitRules                         SplitRule[]
@@ -180,25 +203,27 @@ model SalaryAccount {
   user               User                            @relation(fields: [userId], references: [id], onDelete: Cascade)
   ledgerAccount      LedgerAccount?
   salaryPayments     SalaryPayment[]
+  splitExecutions    SplitExecution[]
 
   @@unique([providerReference, bankCode])
   @@index([userId, createdAt])
 }
 
 model Wallet {
-  id            String         @id @default(uuid()) @db.Uuid
-  userId        String         @db.Uuid
-  name          String         @db.VarChar(100)
-  category      WalletCategory
-  targetAmount  Decimal?       @db.Decimal(19, 2)
-  description   String?        @db.VarChar(500)
-  currency      String         @default("NGN") @db.VarChar(3)
-  deletedAt     DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
-  ledgerAccount LedgerAccount?
-  splitRules    SplitRule[]
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @db.Uuid
+  name             String            @db.VarChar(100)
+  category         WalletCategory
+  targetAmount     Decimal?          @db.Decimal(19, 2)
+  description      String?           @db.VarChar(500)
+  currency         String            @default("NGN") @db.VarChar(3)
+  deletedAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  user             User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  ledgerAccount    LedgerAccount?
+  splitRules       SplitRule[]
+  splitAllocations SplitAllocation[]
 
   @@index([userId, deletedAt, createdAt])
 }
@@ -219,6 +244,7 @@ model Beneficiary {
   user             User                @relation(fields: [userId], references: [id], onDelete: Restrict)
   splitRules       SplitRule[]
   transactions     LedgerTransaction[]
+  splitAllocations SplitAllocation[]
 
   @@index([userId, deletedAt, createdAt])
 }
@@ -239,6 +265,7 @@ model SplitRule {
   user             User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
   wallet           Wallet?                   @relation(fields: [walletId], references: [id], onDelete: Restrict)
   beneficiary      Beneficiary?              @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  splitAllocations SplitAllocation[]
 
   @@unique([walletId])
   @@unique([beneficiaryId])
@@ -263,24 +290,27 @@ model LedgerAccount {
 }
 
 model LedgerTransaction {
-  id            String                  @id @default(uuid()) @db.Uuid
-  userId        String?                 @db.Uuid
-  reference     String                  @unique
-  type          LedgerTransactionType
-  status        LedgerTransactionStatus @default(PENDING)
-  currency      String                  @db.VarChar(3)
-  description   String?                 @db.VarChar(500)
-  reversalOfId  String?                 @db.Uuid
-  beneficiaryId String?                 @db.Uuid
-  createdAt     DateTime                @default(now())
-  updatedAt     DateTime                @updatedAt
-  postedAt      DateTime?
-  user          User?                   @relation(fields: [userId], references: [id], onDelete: Restrict)
-  beneficiary   Beneficiary?            @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
-  reversalOf    LedgerTransaction?      @relation("LedgerReversals", fields: [reversalOfId], references: [id], onDelete: Restrict)
-  reversals     LedgerTransaction[]     @relation("LedgerReversals")
-  salaryPayment SalaryPayment?
-  entries       LedgerEntry[]
+  id                 String                  @id @default(uuid()) @db.Uuid
+  userId             String?                 @db.Uuid
+  reference          String                  @unique
+  type               LedgerTransactionType
+  status             LedgerTransactionStatus @default(PENDING)
+  currency           String                  @db.VarChar(3)
+  description        String?                 @db.VarChar(500)
+  reversalOfId       String?                 @db.Uuid
+  beneficiaryId      String?                 @db.Uuid
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  postedAt           DateTime?
+  user               User?                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  beneficiary        Beneficiary?            @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  reversalOf         LedgerTransaction?      @relation("LedgerReversals", fields: [reversalOfId], references: [id], onDelete: Restrict)
+  reversals          LedgerTransaction[]     @relation("LedgerReversals")
+  salaryPayment      SalaryPayment?
+  splitAllocation    SplitAllocation?        @relation("SplitAllocationLedgerTransaction")
+  feeAllocation      SplitAllocation?        @relation("SplitAllocationFeeLedgerTransaction")
+  reversalAllocation SplitAllocation?        @relation("SplitAllocationReversalLedgerTransaction")
+  entries            LedgerEntry[]
 
   @@index([status, createdAt])
   @@index([userId, createdAt])
@@ -346,9 +376,83 @@ model SalaryPayment {
   user                  User              @relation(fields: [userId], references: [id], onDelete: Restrict)
   salaryAccount         SalaryAccount     @relation(fields: [salaryAccountId], references: [id], onDelete: Restrict)
   ledgerTransaction     LedgerTransaction @relation(fields: [ledgerTransactionId], references: [id], onDelete: Restrict)
+  splitExecution        SplitExecution?
 
   @@index([userId, confirmedAt])
   @@index([salaryAccountId, confirmedAt])
+}
+
+model SplitExecution {
+  id              String                @id @default(uuid()) @db.Uuid
+  userId          String                @db.Uuid
+  salaryAccountId String                @db.Uuid
+  salaryPaymentId String?               @unique @db.Uuid
+  trigger         SplitExecutionTrigger
+  idempotencyKey  String                @db.VarChar(255)
+  reference       String                @unique @db.VarChar(100)
+  currency        String                @db.VarChar(3)
+  sourceAmount    BigInt
+  availableAmount BigInt
+  remainingAmount BigInt
+  status          SplitExecutionStatus  @default(QUEUED)
+  failureReason   String?               @db.VarChar(500)
+  leaseExpiresAt  DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  completedAt     DateTime?
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  salaryAccount   SalaryAccount         @relation(fields: [salaryAccountId], references: [id], onDelete: Restrict)
+  salaryPayment   SalaryPayment?        @relation(fields: [salaryPaymentId], references: [id], onDelete: Restrict)
+  allocations     SplitAllocation[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([status, leaseExpiresAt, createdAt])
+  @@index([userId, createdAt])
+}
+
+model SplitAllocation {
+  id                          String                    @id @default(uuid()) @db.Uuid
+  executionId                 String                    @db.Uuid
+  splitRuleId                 String?                   @db.Uuid
+  walletId                    String?                   @db.Uuid
+  beneficiaryId               String?                   @db.Uuid
+  destinationType             SplitRuleDestinationType
+  destinationName             String                    @db.VarChar(100)
+  bankCode                    String?                   @db.VarChar(20)
+  bankName                    String?                   @db.VarChar(100)
+  accountNumber               String?                   @db.VarChar(20)
+  accountName                 String?                   @db.VarChar(100)
+  paymentNarration            String?                   @db.VarChar(200)
+  ruleName                    String                    @db.VarChar(100)
+  allocationMethod            SplitRuleAllocationMethod
+  allocationValue             Decimal                   @db.Decimal(19, 4)
+  priority                    Int
+  requestedAmount             BigInt
+  availableAmount             BigInt
+  actualAmount                BigInt?
+  providerFee                 BigInt                    @default(0)
+  status                      SplitAllocationStatus     @default(PENDING)
+  skipReason                  String?
+  failureReason               String?
+  providerTransferReference   String?                   @unique @db.VarChar(100)
+  providerTransferId          String?
+  providerMode                String?
+  ledgerTransactionId         String?                   @unique @db.Uuid
+  feeLedgerTransactionId      String?                   @unique @db.Uuid
+  reversalLedgerTransactionId String?                   @unique @db.Uuid
+  createdAt                   DateTime                  @default(now())
+  updatedAt                   DateTime                  @updatedAt
+  completedAt                 DateTime?
+  execution                   SplitExecution            @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  splitRule                   SplitRule?                @relation(fields: [splitRuleId], references: [id], onDelete: SetNull)
+  wallet                      Wallet?                   @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  beneficiary                 Beneficiary?              @relation(fields: [beneficiaryId], references: [id], onDelete: SetNull)
+  ledgerTransaction           LedgerTransaction?        @relation("SplitAllocationLedgerTransaction", fields: [ledgerTransactionId], references: [id], onDelete: Restrict)
+  feeLedgerTransaction        LedgerTransaction?        @relation("SplitAllocationFeeLedgerTransaction", fields: [feeLedgerTransactionId], references: [id], onDelete: Restrict)
+  reversalLedgerTransaction   LedgerTransaction?        @relation("SplitAllocationReversalLedgerTransaction", fields: [reversalLedgerTransactionId], references: [id], onDelete: Restrict)
+
+  @@index([executionId, priority, createdAt])
+  @@index([status, updatedAt])
 }
 
 model Session {

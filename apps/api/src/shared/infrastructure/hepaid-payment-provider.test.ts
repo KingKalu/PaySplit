@@ -237,6 +237,94 @@ test("resolves account names using the HePaid name-enquiry endpoint", async () =
   );
 });
 
+test("creates idempotent HePaid bank transfers and retrieves their status", async () => {
+  const calls: Array<{ url: string; method: string | undefined }> = [];
+  await withMockFetch(
+    async (input, init) => {
+      calls.push({
+        url: input.toString(),
+        method: init?.method,
+      });
+      if (init?.method === "POST") {
+        const headers = new Headers(init.headers);
+        assert.equal(headers.get("idempotency-key"), "split-allocation-1");
+        assert.deepEqual(JSON.parse(String(init.body)), {
+          reference: "split-transfer-1",
+          amount: 12500,
+          currency: "NGN",
+          recipient: {
+            bankCode: "044",
+            bankName: "Access Bank",
+            accountNumber: "0123456789",
+            accountName: "JANE DOE",
+          },
+          narration: "Monthly savings",
+        });
+      }
+      return Response.json({
+        success: true,
+        data: {
+          id: "hepaid-transfer-1",
+          reference: "split-transfer-1",
+          mode: "Test",
+          status: init?.method === "POST" ? "Pending" : "Succeeded",
+          amount: 12500,
+          currency: "NGN",
+          fee: 100,
+          failureReason: null,
+          completedAt: init?.method === "POST" ? null : "2026-01-01T00:00:00Z",
+          recipient: {
+            bankCode: "044",
+            bankName: "Access Bank",
+            accountNumber: "0123456789",
+            accountName: "JANE DOE",
+          },
+        },
+        error: null,
+      });
+    },
+    async () => {
+      assert.equal(
+        (
+          await provider.createBankTransfer({
+            reference: "split-transfer-1",
+            idempotencyKey: "split-allocation-1",
+            amount: 12500,
+            currency: "NGN",
+            recipient: {
+              bankCode: "044",
+              bankName: "Access Bank",
+              accountNumber: "0123456789",
+              accountName: "JANE DOE",
+            },
+            narration: "Monthly savings",
+          })
+        ).status,
+        "PENDING",
+      );
+      assert.deepEqual(await provider.getBankTransfer("split-transfer-1"), {
+        id: "hepaid-transfer-1",
+        reference: "split-transfer-1",
+        mode: "Test",
+        status: "SUCCEEDED",
+        amount: 12500,
+        currency: "NGN",
+        fee: 100,
+        failureReason: null,
+        completedAt: new Date("2026-01-01T00:00:00Z"),
+      });
+    },
+  );
+
+  assert.deepEqual(calls, [
+    { url: "https://hepaid.test/v1/transfers", method: "POST" },
+    {
+      url: "https://hepaid.test/v1/transfers/split-transfer-1",
+      method: "GET",
+    },
+  ]);
+});
+
 test("surfaces HePaid error codes without including raw provider details", async () => {
   await withMockFetch(
     async () =>

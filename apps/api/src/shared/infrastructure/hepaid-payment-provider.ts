@@ -3,6 +3,8 @@ import { settings } from "../../core/settings.js";
 import { PaymentProviderError } from "../domain/payment-provider.js";
 import type {
   CreatePaymentInput,
+  CreateBankTransferInput,
+  BankTransferResult,
   PaymentProvider,
   PaymentResult,
   ResolveBankAccountInput,
@@ -59,6 +61,18 @@ const resolvedBankAccountSchema = z.object({
   bankName: z.string().nullable(),
 });
 
+const bankTransferResponseSchema = z.object({
+  id: z.string(),
+  reference: z.string(),
+  mode: z.enum(["Test", "Live"]),
+  status: z.enum(["Pending", "Processing", "Succeeded", "Failed", "Reversed"]),
+  amount: z.number().int().safe().nonnegative(),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  fee: z.number().int().safe().nonnegative(),
+  failureReason: z.string().nullable(),
+  completedAt: z.string().datetime({ offset: true }).nullable(),
+});
+
 const getSafeProviderCode = (code: unknown): string | null =>
   typeof code === "string" && /^[a-z0-9_]+$/.test(code) ? code : null;
 
@@ -103,6 +117,23 @@ const mapPaymentStatus = (
       return "FAILED";
     case "Abandoned":
       return "ABANDONED";
+  }
+};
+
+const mapTransferStatus = (
+  status: z.infer<typeof bankTransferResponseSchema>["status"],
+): BankTransferResult["status"] => {
+  switch (status) {
+    case "Pending":
+      return "PENDING";
+    case "Processing":
+      return "PROCESSING";
+    case "Succeeded":
+      return "SUCCEEDED";
+    case "Failed":
+      return "FAILED";
+    case "Reversed":
+      return "REVERSED";
   }
 };
 
@@ -187,6 +218,50 @@ export class HePaidPaymentProvider implements PaymentProvider {
       accountNumber: input.accountNumber,
     });
     return this.get(`banks/resolve?${query}`, resolvedBankAccountSchema);
+  }
+
+  async createBankTransfer(
+    input: CreateBankTransferInput,
+  ): Promise<BankTransferResult> {
+    const data = await this.post(
+      "transfers",
+      input.idempotencyKey,
+      {
+        reference: input.reference,
+        amount: input.amount,
+        currency: input.currency,
+        recipient: input.recipient,
+        narration: input.narration,
+      },
+      bankTransferResponseSchema,
+    );
+
+    return this.toBankTransferResult(data);
+  }
+
+  async getBankTransfer(reference: string): Promise<BankTransferResult> {
+    const data = await this.get(
+      `transfers/${encodeURIComponent(reference)}`,
+      bankTransferResponseSchema,
+    );
+
+    return this.toBankTransferResult(data);
+  }
+
+  private toBankTransferResult(
+    data: z.infer<typeof bankTransferResponseSchema>,
+  ): BankTransferResult {
+    return {
+      id: data.id,
+      reference: data.reference,
+      mode: data.mode,
+      status: mapTransferStatus(data.status),
+      amount: data.amount,
+      currency: data.currency,
+      fee: data.fee,
+      failureReason: data.failureReason,
+      completedAt: data.completedAt ? new Date(data.completedAt) : null,
+    };
   }
 
   private toPaymentResult(data: z.infer<typeof paymentResponseSchema>) {

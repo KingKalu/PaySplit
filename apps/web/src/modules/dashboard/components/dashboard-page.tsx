@@ -25,6 +25,7 @@ import { useWalletsQuery } from "../../wallets/queries/use-wallets-query";
 import type { WalletCategory } from "../../wallets/api/wallets-api";
 import { useCreateSplitRuleMutation } from "../../split-rules/mutations/use-create-split-rule-mutation";
 import { useSplitRulesQuery } from "../../split-rules/queries/use-split-rules-query";
+import { useRunSplitNowMutation } from "../../split-executions/mutations/use-run-split-now-mutation";
 import { useSalaryAccountsQuery } from "../../salary-accounts/queries/use-salary-accounts-query";
 import { getSalaryAccountProvisioningStatus } from "../../salary-accounts/api/salary-accounts-api";
 import { useTransactionsQuery } from "../../transactions/queries/use-transactions-query";
@@ -173,6 +174,7 @@ export function DashboardPage() {
   const createWallet = useCreateWalletMutation();
   const createBeneficiary = useCreateBeneficiaryMutation();
   const createRule = useCreateSplitRuleMutation();
+  const runSplitNow = useRunSplitNowMutation();
   const signOut = useSignOutMutation();
   const [step, setStep] = useState<SetupStep>("income");
   const [showSetup, setShowSetup] = useState(false);
@@ -211,6 +213,7 @@ export function DashboardPage() {
   const [allocationValue, setAllocationValue] = useState("");
   const [priority, setPriority] = useState("1");
   const [formError, setFormError] = useState("");
+  const [splitRunError, setSplitRunError] = useState("");
   const banksQuery = useSupportedBanksQuery(
     isSignedIn && step === "recipient",
   );
@@ -419,6 +422,17 @@ export function DashboardPage() {
       setShowSetup(false);
     } catch (error) {
       setFormError(apiErrorMessage(error, "We couldn’t save this split rule."));
+    }
+  };
+
+  const handleRunSplitNow = async () => {
+    setSplitRunError("");
+    try {
+      await runSplitNow.mutateAsync(globalThis.crypto.randomUUID());
+    } catch (error) {
+      setSplitRunError(
+        apiErrorMessage(error, "We couldn’t start the split. Please try again."),
+      );
     }
   };
 
@@ -907,9 +921,23 @@ export function DashboardPage() {
               <h2>Salary Partition</h2>
               <p>Recent allocation breakdown</p>
             </div>
-            <a className={styles.inlineLink} href="#rules-list">
-              See rules <span aria-hidden="true">›</span>
-            </a>
+            <div>
+              {isKycVerified &&
+                hasActiveSalaryAccount &&
+                rules.data?.some((rule) => rule.status === "ACTIVE") && (
+                  <button
+                    className={styles.inlineLink}
+                    disabled={runSplitNow.isPending}
+                    onClick={() => void handleRunSplitNow()}
+                    type="button"
+                  >
+                    {runSplitNow.isPending ? "Running…" : "Run now"}
+                  </button>
+                )}
+              <a className={styles.inlineLink} href="#rules-list">
+                {" "}See rules <span aria-hidden="true">›</span>
+              </a>
+            </div>
           </div>
           <div className={styles.partitionGraphic}>
             <div
@@ -946,6 +974,7 @@ export function DashboardPage() {
               <strong>{formatMoney(String(beneficiaryAllocations))}</strong>
             </div>
           </div>
+          {splitRunError && <p className={styles.error}>{splitRunError}</p>}
         </article>
 
         <article className={`${styles.panel} ${styles.activityPanel}`} id="activity">

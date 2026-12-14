@@ -11,6 +11,8 @@ import healthRouter from "./modules/health/api/routes.js";
 import kycRouter from "./modules/kyc/api/routes.js";
 import salaryAccountsRouter from "./modules/salary-accounts/api/routes.js";
 import splitRulesRouter from "./modules/split-rules/api/routes.js";
+import splitExecutionsRouter from "./modules/split-executions/api/routes.js";
+import { splitExecutionService } from "./modules/split-executions/api/dependencies.js";
 import hepaidWebhookRouter from "./modules/salary-accounts/api/webhook-routes.js";
 import transactionsRouter from "./modules/transactions/api/routes.js";
 import usersRouter from "./modules/users/api/routes.js";
@@ -56,6 +58,7 @@ app.use("/api/v1/kyc", kycRouter);
 app.use("/api/v1/beneficiaries", beneficiariesRouter);
 app.use("/api/v1/salary-accounts", salaryAccountsRouter);
 app.use("/api/v1/split-rules", splitRulesRouter);
+app.use("/api/v1/split-executions", splitExecutionsRouter);
 app.use("/api/v1/transactions", transactionsRouter);
 app.use("/api/v1/users", usersRouter);
 app.use("/api/v1/wallets", walletsRouter);
@@ -64,4 +67,10 @@ app.use(errorHandler);
 
 app.listen(settings.port, () => {
   console.log(`Server running on port ${settings.port}`);
+  const splitExecutionWorker = setInterval(() => {
+    void splitExecutionService.processPending().catch((error: unknown) => {
+      console.error("Split execution worker failed", error);
+    });
+  }, 5_000);
+  splitExecutionWorker.unref();
 });

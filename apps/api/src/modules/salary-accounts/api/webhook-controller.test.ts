@@ -120,6 +120,11 @@ test("confirms only signed successful credits and acknowledges duplicates", asyn
       },
     },
     webhookSecret,
+    {
+      async ensureAutomaticForProviderTransaction(providerTransactionId) {
+        assert.equal(providerTransactionId, "provider-transaction-1");
+      },
+    },
   );
   const request = createRequest(
     rawBody,

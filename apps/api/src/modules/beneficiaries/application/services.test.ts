@@ -73,6 +73,12 @@ const createProvider = (
       accountName: "Jane Doe",
     };
   },
+  async createBankTransfer() {
+    throw new Error("not used");
+  },
+  async getBankTransfer() {
+    throw new Error("not used");
+  },
   ...overrides,
 });
 
