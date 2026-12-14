@@ -5,6 +5,35 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Bell,
+  ChevronRight,
+  CircleDollarSign,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  House,
+  Landmark,
+  Plane,
+  Plus,
+  Search,
+  ShieldCheck,
+  WalletCards,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { assets } from "../../../config/assets";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { useSignOutMutation } from "../../auth/mutations/use-auth-mutations";
@@ -122,6 +151,14 @@ const formatMoney = (value: string | null | undefined): string => {
     : "—";
 };
 
+const formatCompactMoney = (value: number): string =>
+  new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    notation: value >= 1_000_000 ? "compact" : "standard",
+    maximumFractionDigits: 0,
+  }).format(value);
+
 const formatDate = (value: string | Date | null | undefined): string => {
   if (!value) return "—";
   const date = new Date(value);
@@ -134,9 +171,20 @@ const formatDate = (value: string | Date | null | undefined): string => {
       }).format(date);
 };
 
+const walletIcons = {
+  SAVINGS: WalletCards,
+  EMERGENCY: ShieldCheck,
+  RENT: House,
+  BILLS: CircleDollarSign,
+  EDUCATION: GraduationCap,
+  TRAVEL: Plane,
+  INVESTMENT: CircleDollarSign,
+  OTHER: WalletCards,
+} satisfies Record<WalletCategory, typeof WalletCards>;
+
 const getTransactionTitle = (transaction: Transaction): string =>
   transaction.description ??
-  ({
+  {
     SALARY_RECEIPT: "Salary received",
     WALLET_ALLOCATION: "Wallet allocation",
     WALLET_RETURN: "Wallet return",
@@ -144,7 +192,8 @@ const getTransactionTitle = (transaction: Transaction): string =>
     FEE: "Transaction fee",
     REVERSAL: "Transaction reversal",
     OTHER: "Account activity",
-  }[transaction.type] ?? "Account activity");
+  }[transaction.type] ??
+  "Account activity";
 
 const getTransactionDestination = (transaction: Transaction): string =>
   transaction.destinations.map((destination) => destination.name).join(", ") ||
@@ -184,6 +233,7 @@ export function DashboardPage() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [showAccountNumber, setShowAccountNumber] = useState(false);
+  const [showSalaryBalance, setShowSalaryBalance] = useState(true);
   const [searchText, setSearchText] = useState("");
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("ALL");
   const [signOutError, setSignOutError] = useState("");
@@ -214,9 +264,7 @@ export function DashboardPage() {
   const [priority, setPriority] = useState("1");
   const [formError, setFormError] = useState("");
   const [splitRunError, setSplitRunError] = useState("");
-  const banksQuery = useSupportedBanksQuery(
-    isSignedIn && step === "recipient",
-  );
+  const banksQuery = useSupportedBanksQuery(isSignedIn && step === "recipient");
 
   useEffect(() => {
     if (!profile.data) return;
@@ -337,7 +385,9 @@ export function DashboardPage() {
     setAccountLookupError("");
     setResolvedAccount(null);
     if (!bankCode || !/^\d{10}$/.test(accountNumber)) {
-      setAccountLookupError("Choose a bank and enter a valid 10-digit account number.");
+      setAccountLookupError(
+        "Choose a bank and enter a valid 10-digit account number.",
+      );
       return;
     }
 
@@ -357,9 +407,7 @@ export function DashboardPage() {
     }
   };
 
-  const handleBeneficiarySubmit = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const handleBeneficiarySubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
     if (!resolvedAccount || !selectedBank) {
@@ -431,7 +479,10 @@ export function DashboardPage() {
       await runSplitNow.mutateAsync(globalThis.crypto.randomUUID());
     } catch (error) {
       setSplitRunError(
-        apiErrorMessage(error, "We couldn’t start the split. Please try again."),
+        apiErrorMessage(
+          error,
+          "We couldn’t start the split. Please try again.",
+        ),
       );
     }
   };
@@ -476,7 +527,9 @@ export function DashboardPage() {
         <p>We couldn’t load your setup details. Please try again.</p>
         <button
           type="button"
-          onClick={() => void Promise.all(dataQueries.map((query) => query.refetch()))}
+          onClick={() =>
+            void Promise.all(dataQueries.map((query) => query.refetch()))
+          }
         >
           Try again
         </button>
@@ -508,10 +561,11 @@ export function DashboardPage() {
     hasVerifiedSalaryIdentity && currentUser.data.emailVerified;
   const isOnboardingComplete =
     isKycVerified && hasActiveSalaryAccount && setupComplete;
-  const walletBalance = wallets.data?.reduce(
-    (total, wallet) => total + Number(wallet.balance),
-    0,
-  ) ?? 0;
+  const walletBalance =
+    wallets.data?.reduce(
+      (total, wallet) => total + Number(wallet.balance),
+      0,
+    ) ?? 0;
   const transactionRows = transactions.data?.transactions ?? [];
   const settledSplits = transactionRows.filter(
     (transaction) =>
@@ -590,9 +644,8 @@ export function DashboardPage() {
       month.allocated += amount;
     }
   }
-  const chartMax = Math.max(
-    ...chartMonths.flatMap((month) => [month.salary, month.allocated]),
-    1,
+  const hasCashFlowActivity = chartMonths.some(
+    (month) => month.salary > 0 || month.allocated > 0,
   );
   const filteredTransactions = transactionRows.filter((transaction) => {
     const isWallet =
@@ -606,7 +659,11 @@ export function DashboardPage() {
     const search = searchText.trim().toLowerCase();
     const matchesSearch =
       !search ||
-      [transaction.description, transaction.reference, getTransactionDestination(transaction)]
+      [
+        transaction.description,
+        transaction.reference,
+        getTransactionDestination(transaction),
+      ]
         .filter((value): value is string => Boolean(value))
         .some((value) => value.toLowerCase().includes(search));
     return matchesType && matchesSearch;
@@ -650,7 +707,7 @@ export function DashboardPage() {
             }}
             type="button"
           >
-            <Image src={assets.kycSearchIcon} alt="" width={17} height={17} />
+            <Search aria-hidden="true" size={16} strokeWidth={1.8} />
           </button>
           <button
             aria-expanded={showNotifications}
@@ -662,12 +719,7 @@ export function DashboardPage() {
             }}
             type="button"
           >
-            <Image
-              src={assets.kycNotificationIcon}
-              alt=""
-              width={17}
-              height={17}
-            />
+            <Bell aria-hidden="true" size={16} strokeWidth={1.8} />
             {!setupComplete && <span className={styles.notificationDot} />}
           </button>
           <button
@@ -695,7 +747,7 @@ export function DashboardPage() {
           onSubmit={(event) => event.preventDefault()}
           role="search"
         >
-          <Image src={assets.kycSearchIcon} alt="" width={16} height={16} />
+          <Search aria-hidden="true" size={16} />
           <input
             autoFocus
             onChange={(event) => setSearchText(event.target.value)}
@@ -744,7 +796,7 @@ export function DashboardPage() {
             }}
             type="button"
           >
-            <span aria-hidden="true">＋</span> Create Wallet
+            <Plus aria-hidden="true" size={15} /> Create Wallet
           </button>
         </div>
       </section>
@@ -770,11 +822,34 @@ export function DashboardPage() {
 
       <section className={styles.metrics} aria-label="Financial overview">
         <article className={styles.salaryBalance}>
-          <span>Salary Account Balance</span>
+          <span className={styles.balanceLabel}>
+            <Landmark aria-hidden="true" size={13} />
+            Salary Account Balance
+          </span>
           <strong>
             {activeSalaryAccount
-              ? formatMoney(activeSalaryAccount.balance)
+              ? showSalaryBalance
+                ? formatMoney(activeSalaryAccount.balance)
+                : "₦ ••••••"
               : "Not set"}
+            {activeSalaryAccount && (
+              <button
+                aria-label={
+                  showSalaryBalance
+                    ? "Hide salary balance"
+                    : "Show salary balance"
+                }
+                className={styles.balanceVisibility}
+                onClick={() => setShowSalaryBalance((visible) => !visible)}
+                type="button"
+              >
+                {showSalaryBalance ? (
+                  <Eye aria-hidden="true" size={16} />
+                ) : (
+                  <EyeOff aria-hidden="true" size={16} />
+                )}
+              </button>
+            )}
           </strong>
           {activeSalaryAccount ? (
             <span className={styles.accountDetails}>
@@ -799,14 +874,14 @@ export function DashboardPage() {
                       ? "Verified BVN or NIN required"
                       : canRetrySalaryAccountProvisioning
                         ? "Salary account setup needs attention"
-                      : "A salary account has not been provisioned"}
+                        : "A salary account has not been provisioned"}
             </small>
           )}
         </article>
         <article className={styles.metricCard}>
           <a href="#activity">
             <span>Split Allocation</span>
-            <span aria-hidden="true">›</span>
+            <ChevronRight aria-hidden="true" size={14} />
           </a>
           <strong>{formatMoney(String(splitTotal))}</strong>
           <small>
@@ -817,7 +892,7 @@ export function DashboardPage() {
         <article className={styles.metricCard}>
           <a href="#wallets">
             <span>Total in Wallets</span>
-            <span aria-hidden="true">›</span>
+            <ChevronRight aria-hidden="true" size={14} />
           </a>
           <strong>{formatMoney(String(walletBalance))}</strong>
           <small>
@@ -828,7 +903,7 @@ export function DashboardPage() {
         <article className={styles.metricCard}>
           <a href="#split-rules">
             <span>Expected Next Split Run</span>
-            <span aria-hidden="true">›</span>
+            <ChevronRight aria-hidden="true" size={14} />
           </a>
           <strong>
             {profile.data?.nextExpectedSalaryDate
@@ -836,9 +911,13 @@ export function DashboardPage() {
               : "Not set"}
           </strong>
           <small>
-            Split execution:{" "}
-            <b className={styles.unavailable}>
-              Unavailable
+            Account status:{" "}
+            <b
+              className={
+                hasActiveSalaryAccount ? styles.available : styles.unavailable
+              }
+            >
+              {hasActiveSalaryAccount ? "Active" : "Unavailable"}
             </b>
           </small>
         </article>
@@ -849,10 +928,10 @@ export function DashboardPage() {
           <div className={styles.panelHeading}>
             <div>
               <h2>Salary Allocation &amp; Split Cash Flow</h2>
-            <p>
-              Posted salary receipts and allocations by month, based on the latest
-              100 transactions
-            </p>
+              <p>
+                Posted salary receipts and allocations by month, based on the
+                latest 100 transactions
+              </p>
             </div>
             <div className={styles.chartLegend}>
               <span>
@@ -863,53 +942,68 @@ export function DashboardPage() {
               </span>
             </div>
           </div>
-          {transactionRows.some(
-            (transaction) =>
-              transaction.status === "POSTED" &&
-              (transaction.type === "SALARY_RECEIPT" ||
-                transaction.type === "WALLET_ALLOCATION" ||
-                transaction.type === "BENEFICIARY_TRANSFER"),
-          ) ? (
-            <div
-              aria-label="Posted salary receipts and allocations from the latest 100 transactions for the last ten months"
-              className={styles.chart}
-              role="img"
-            >
-              <div className={styles.chartScale} aria-hidden="true">
-                <span>₦{Math.round(chartMax).toLocaleString("en-NG")}</span>
-                <span>₦{Math.round(chartMax / 2).toLocaleString("en-NG")}</span>
-                <span>₦0</span>
-              </div>
-              <div className={styles.chartPlot}>
-                {chartMonths.map((month) => (
-                  <div className={styles.chartMonth} key={month.key}>
-                    <div className={styles.chartBars}>
-                      <span
-                        className={styles.salaryBar}
-                        style={{
-                          height: `${(month.salary / chartMax) * 100}%`,
-                        }}
-                        title={`Salary received ${formatMoney(String(month.salary))}`}
-                      />
-                      <span
-                        className={styles.allocationBar}
-                        style={{
-                          height: `${(month.allocated / chartMax) * 100}%`,
-                        }}
-                        title={`Allocated ${formatMoney(String(month.allocated))}`}
-                      />
-                    </div>
-                    <small>{month.label}</small>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className={styles.chartEmpty}>
-              <span>No salary or split activity yet</span>
-              <small>Confirmed transactions will appear here.</small>
-            </div>
-          )}
+          <div
+            aria-label="Posted salary receipts and allocations from the latest 100 transactions for the last ten months"
+            className={styles.cashFlowChart}
+            role="img"
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                accessibilityLayer
+                data={chartMonths}
+                margin={{ top: 8, right: 4, bottom: 0, left: 4 }}
+              >
+                <CartesianGrid
+                  stroke="#edf0f4"
+                  strokeDasharray="3 4"
+                  vertical={false}
+                />
+                <XAxis
+                  axisLine={{ stroke: "#e5e9ef" }}
+                  dataKey="label"
+                  tick={{ fill: "#8791a0", fontSize: 10 }}
+                  tickLine={false}
+                />
+                <YAxis
+                  axisLine={false}
+                  tick={{ fill: "#8791a0", fontSize: 9 }}
+                  tickFormatter={(value: number) => formatCompactMoney(value)}
+                  tickLine={false}
+                  width={48}
+                />
+                <Tooltip
+                  contentStyle={{
+                    border: "1px solid #e8ecf1",
+                    borderRadius: 8,
+                    boxShadow: "0 8px 24px rgb(22 37 58 / 10%)",
+                    fontSize: 11,
+                  }}
+                  formatter={(value, name) => [
+                    formatMoney(String(value)),
+                    name === "salary" ? "Salary received" : "Allocated",
+                  ]}
+                  labelFormatter={(label) => String(label)}
+                />
+                <Bar
+                  dataKey="salary"
+                  fill="#36a9f1"
+                  maxBarSize={28}
+                  radius={[5, 5, 0, 0]}
+                />
+                <Bar
+                  dataKey="allocated"
+                  fill="#172a35"
+                  maxBarSize={28}
+                  radius={[5, 5, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+            {!hasCashFlowActivity && (
+              <span className={styles.chartEmptyOverlay}>
+                Confirmed salary and allocation activity will appear here
+              </span>
+            )}
+          </div>
         </article>
 
         <article
@@ -935,30 +1029,44 @@ export function DashboardPage() {
                   </button>
                 )}
               <a className={styles.inlineLink} href="#rules-list">
-                {" "}See rules <span aria-hidden="true">›</span>
+                See rules <ChevronRight aria-hidden="true" size={12} />
               </a>
             </div>
           </div>
           <div className={styles.partitionGraphic}>
-            <div
-              aria-label={`${Math.round(walletShare)}% allocated to Wallets`}
-              className={styles.partitionRing}
-              role="img"
-              style={{
-                background:
-                  totalAllocated > 0
-                    ? `conic-gradient(#34a8f4 ${walletShare}%, #1b2b35 ${walletShare}% 100%)`
-                    : undefined,
-              }}
-            >
+            <div className={styles.partitionChart}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    aria-label={`${Math.round(walletShare)}% allocated to Wallets`}
+                    data={[
+                      { name: "Wallets", value: walletAllocations || 1 },
+                      {
+                        name: "Beneficiaries",
+                        value: beneficiaryAllocations || 1,
+                      },
+                    ]}
+                    dataKey="value"
+                    innerRadius="75%"
+                    outerRadius="92%"
+                    paddingAngle={2}
+                    stroke="none"
+                    startAngle={90}
+                    endAngle={-270}
+                  >
+                    <Cell fill="#36a9f1" />
+                    <Cell fill="#172a35" />
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
               <div>
-                <small>Salary Account</small>
+                <small>Salary remaining</small>
                 <strong>
                   {activeSalaryAccount
                     ? formatMoney(activeSalaryAccount.balance)
                     : "—"}
                 </strong>
-                <span>current balance</span>
+                <span>available balance</span>
               </div>
             </div>
           </div>
@@ -977,29 +1085,49 @@ export function DashboardPage() {
           {splitRunError && <p className={styles.error}>{splitRunError}</p>}
         </article>
 
-        <article className={`${styles.panel} ${styles.activityPanel}`} id="activity">
+        <article
+          className={`${styles.panel} ${styles.activityPanel}`}
+          id="activity"
+        >
           <div className={styles.panelHeading}>
             <div>
               <h2>Recent Activity &amp; Splits</h2>
-              <p>Latest {Math.min(transactions.data?.total ?? 0, 100)} transactions</p>
+              <p>
+                Latest {Math.min(transactions.data?.total ?? 0, 100)}{" "}
+                transactions
+              </p>
             </div>
-            <div className={styles.activityFilters} aria-label="Transaction filters">
-              {(
-                [
-                  ["ALL", "All Transactions"],
-                  ["WALLETS", "Wallets"],
-                  ["BENEFICIARIES", "Beneficiaries"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  aria-pressed={activityFilter === value}
-                  key={value}
-                  onClick={() => setActivityFilter(value)}
-                  type="button"
-                >
-                  {label}
-                </button>
-              ))}
+            <div className={styles.activityTools}>
+              <label className={styles.activitySearch}>
+                <Search aria-hidden="true" size={12} />
+                <input
+                  aria-label="Search transactions"
+                  onChange={(event) => setSearchText(event.target.value)}
+                  placeholder="Search"
+                  value={searchText}
+                />
+              </label>
+              <div
+                className={styles.activityFilters}
+                aria-label="Transaction filters"
+              >
+                {(
+                  [
+                    ["ALL", "All"],
+                    ["WALLETS", "Wallets"],
+                    ["BENEFICIARIES", "Beneficiaries"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    aria-pressed={activityFilter === value}
+                    key={value}
+                    onClick={() => setActivityFilter(value)}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           {filteredTransactions.length ? (
@@ -1015,14 +1143,20 @@ export function DashboardPage() {
                 <div className={styles.activityRow} key={transaction.id}>
                   <span className={styles.transactionName}>
                     <i aria-hidden="true">
-                      {transaction.type === "SALARY_RECEIPT" ? "↓" : "↗"}
+                      {transaction.type === "SALARY_RECEIPT" ? (
+                        <ArrowDownLeft size={14} />
+                      ) : (
+                        <ArrowUpRight size={14} />
+                      )}
                     </i>
                     <span>
                       <strong>{getTransactionDestination(transaction)}</strong>
                       <small>{getTransactionTitle(transaction)}</small>
                     </span>
                   </span>
-                  <span>{transaction.type.replaceAll("_", " ").toLowerCase()}</span>
+                  <span>
+                    {transaction.type.replaceAll("_", " ").toLowerCase()}
+                  </span>
                   <span>{formatDate(transaction.createdAt)}</span>
                   <span>
                     <i
@@ -1067,7 +1201,10 @@ export function DashboardPage() {
           ) : null}
         </article>
 
-        <article className={`${styles.panel} ${styles.walletPanel}`} id="wallets">
+        <article
+          className={`${styles.panel} ${styles.walletPanel}`}
+          id="wallets"
+        >
           <div className={styles.panelHeading}>
             <h2>Wallets</h2>
             <a
@@ -1075,25 +1212,28 @@ export function DashboardPage() {
               href="#wallets"
               aria-label="View all Wallets"
             >
-              ›
+              <ChevronRight aria-hidden="true" size={15} />
             </a>
           </div>
           {wallets.data?.length ? (
             <ul className={styles.walletList}>
-              {wallets.data.slice(0, 5).map((wallet, index) => (
-                <li className={styles.walletItem} key={wallet.id}>
-                  <span
-                    className={`${styles.walletIcon} ${styles[`walletColor${index % 4}`]}`}
-                  >
-                    {wallet.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className={styles.walletName}>
-                    <strong>{wallet.name}</strong>
-                    <small>{wallet.category.toLowerCase()}</small>
-                  </span>
-                  <b>{formatMoney(wallet.balance)}</b>
-                </li>
-              ))}
+              {wallets.data.slice(0, 5).map((wallet, index) => {
+                const WalletIcon = walletIcons[wallet.category];
+                return (
+                  <li className={styles.walletItem} key={wallet.id}>
+                    <span
+                      className={`${styles.walletIcon} ${styles[`walletColor${index % 4}`]}`}
+                    >
+                      <WalletIcon aria-hidden="true" size={16} />
+                    </span>
+                    <span className={styles.walletName}>
+                      <strong>{wallet.name}</strong>
+                      <small>{wallet.category.toLowerCase()}</small>
+                    </span>
+                    <b>{formatMoney(wallet.balance)}</b>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <div className={styles.walletEmpty}>
@@ -1113,7 +1253,10 @@ export function DashboardPage() {
           )}
         </article>
 
-        <article className={`${styles.panel} ${styles.rulesPanel}`} id="rules-list">
+        <article
+          className={`${styles.panel} ${styles.rulesPanel}`}
+          id="rules-list"
+        >
           <div className={styles.panelHeading}>
             <h2>Split Rules</h2>
             <span>{rules.data?.length ?? 0} total</span>
@@ -1123,8 +1266,9 @@ export function DashboardPage() {
               {rules.data.slice(0, 4).map((rule) => {
                 const destination =
                   rule.destinationType === "WALLET"
-                    ? wallets.data?.find((wallet) => wallet.id === rule.walletId)
-                        ?.name
+                    ? wallets.data?.find(
+                        (wallet) => wallet.id === rule.walletId,
+                      )?.name
                     : beneficiaries.data?.find(
                         (beneficiary) => beneficiary.id === rule.beneficiaryId,
                       )?.name;
@@ -1145,7 +1289,9 @@ export function DashboardPage() {
               })}
             </ul>
           ) : (
-            <p className={styles.emptyState}>Your split rules will appear here.</p>
+            <p className={styles.emptyState}>
+              Your split rules will appear here.
+            </p>
           )}
         </article>
       </section>
@@ -1389,13 +1535,13 @@ export function DashboardPage() {
                         ? "Setup needs attention"
                         : canRetrySalaryAccountProvisioning
                           ? "Not provisioned; retry available"
-                        : !isKycVerified
-                          ? "Available after KYC"
-                          : !currentUser.data.emailVerified
-                            ? "Email verification required"
-                            : !hasVerifiedSalaryIdentity
-                              ? "BVN or NIN verification required"
-                              : "Dedicated account for salary"}
+                          : !isKycVerified
+                            ? "Available after KYC"
+                            : !currentUser.data.emailVerified
+                              ? "Email verification required"
+                              : !hasVerifiedSalaryIdentity
+                                ? "BVN or NIN verification required"
+                                : "Dedicated account for salary"}
                   </small>
                 </span>
                 {hasActiveSalaryAccount ? (
@@ -1468,7 +1614,9 @@ export function DashboardPage() {
             />
             <header className={styles.dialogHeader}>
               <h2 id="setup-title">Configure your Salary Partitions</h2>
-              <p>Complete 5 steps to activate automated payroll distribution.</p>
+              <p>
+                Complete 5 steps to activate automated payroll distribution.
+              </p>
             </header>
 
             <ol className={styles.progress} aria-label="Setup progress">
@@ -1502,7 +1650,9 @@ export function DashboardPage() {
                     <input
                       autoComplete="organization"
                       maxLength={100}
-                      onChange={(event) => setSalaryEmployer(event.target.value)}
+                      onChange={(event) =>
+                        setSalaryEmployer(event.target.value)
+                      }
                       placeholder="e.g. Talent Nation"
                       required
                       value={salaryEmployer}
@@ -1531,13 +1681,14 @@ export function DashboardPage() {
                         }
                         value={expectedSalaryDay}
                       >
-                        {Array.from({ length: 31 }, (_, index) => index + 1).map(
-                          (day) => (
-                            <option key={day} value={day}>
-                              {ordinal(day)}
-                            </option>
-                          ),
-                        )}
+                        {Array.from(
+                          { length: 31 },
+                          (_, index) => index + 1,
+                        ).map((day) => (
+                          <option key={day} value={day}>
+                            {ordinal(day)}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   </div>
@@ -1552,7 +1703,9 @@ export function DashboardPage() {
                     </button>
                     <button
                       className={styles.primaryButton}
-                      disabled={updateProfile.isPending || !salaryEmployer.trim()}
+                      disabled={
+                        updateProfile.isPending || !salaryEmployer.trim()
+                      }
                       type="submit"
                     >
                       {updateProfile.isPending ? "Saving…" : "Next"}
@@ -1579,7 +1732,9 @@ export function DashboardPage() {
                       <span>Select Category</span>
                       <select
                         onChange={(event) =>
-                          setWalletCategory(event.target.value as WalletCategory)
+                          setWalletCategory(
+                            event.target.value as WalletCategory,
+                          )
                         }
                         value={walletCategory}
                       >
@@ -1685,7 +1840,9 @@ export function DashboardPage() {
                           maxLength={10}
                           onChange={(event) => {
                             setAccountNumber(
-                              event.target.value.replace(/\D/g, "").slice(0, 10),
+                              event.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 10),
                             );
                             setResolvedAccount(null);
                             setAccountLookupError("");
@@ -1795,13 +1952,14 @@ export function DashboardPage() {
                         onChange={(event) => setPriority(event.target.value)}
                         value={priority}
                       >
-                        {Array.from({ length: 10 }, (_, index) => index + 1).map(
-                          (level) => (
-                            <option key={level} value={level}>
-                              {level}
-                            </option>
-                          ),
-                        )}
+                        {Array.from(
+                          { length: 10 },
+                          (_, index) => index + 1,
+                        ).map((level) => (
+                          <option key={level} value={level}>
+                            {level}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   </div>
@@ -1841,7 +1999,11 @@ export function DashboardPage() {
                     </label>
                   </fieldset>
                   <label className={styles.field}>
-                    <span>{destinationType === "WALLET" ? "Select Wallet *" : "Select Beneficiary *"}</span>
+                    <span>
+                      {destinationType === "WALLET"
+                        ? "Select Wallet *"
+                        : "Select Beneficiary *"}
+                    </span>
                     <select
                       onChange={(event) => setDestinationId(event.target.value)}
                       required
@@ -1883,7 +2045,9 @@ export function DashboardPage() {
                       inputMode="decimal"
                       max={allocationMethod === "PERCENTAGE" ? 100 : undefined}
                       min="0.01"
-                      onChange={(event) => setAllocationValue(event.target.value)}
+                      onChange={(event) =>
+                        setAllocationValue(event.target.value)
+                      }
                       placeholder={
                         allocationMethod === "FIXED_AMOUNT"
                           ? "e.g. ₦30,000"
@@ -1897,8 +2061,8 @@ export function DashboardPage() {
                   </div>
                   {formError && <p className={styles.error}>{formError}</p>}
                   <p className={styles.draftNotice}>
-                    This rule will be saved as a draft. It won’t move money until
-                    split execution is available.
+                    This rule will be saved as a draft. It won’t move money
+                    until split execution is available.
                   </p>
                   <footer className={styles.formFooter}>
                     <button
