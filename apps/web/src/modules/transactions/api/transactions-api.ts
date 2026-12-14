@@ -40,10 +40,14 @@ export type TransactionHistory = {
 export type TransactionHistoryOptions = {
   page?: number;
   limit?: number;
+  destinationType?: "WALLET" | "BENEFICIARY";
   destinationId?: string;
   walletId?: string;
   direction?: "IN" | "OUT";
   type?: Transaction["type"];
+  status?: Transaction["status"];
+  startDate?: string;
+  endDate?: string;
   search?: string;
 };
 

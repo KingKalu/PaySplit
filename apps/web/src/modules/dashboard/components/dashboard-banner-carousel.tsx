@@ -68,7 +68,7 @@ export function DashboardBannerCarousel() {
             />
             Notification
           </span>
-          <a className={styles.viewLink} href="#activity">
+          <a className={styles.viewLink} href="/transactions">
             View <span aria-hidden="true">›</span>
           </a>
         </header>

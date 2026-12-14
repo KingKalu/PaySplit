@@ -38,6 +38,67 @@ const record = {
   ],
 };
 
+test("filters history by destination type", async () => {
+  const whereQueries: Record<string, unknown>[] = [];
+  const transactionClient = {
+    ledgerTransaction: {
+      count: async ({ where }: { where: Record<string, unknown> }) => {
+        whereQueries.push(where);
+        return 0;
+      },
+      findMany: async ({ where }: { where: Record<string, unknown> }) => {
+        whereQueries.push(where);
+        return [];
+      },
+    },
+  };
+  const prisma = {
+    $transaction: async (
+      operation: (client: typeof transactionClient) => Promise<unknown>,
+    ) => operation(transactionClient),
+  } as unknown as PrismaClient;
+  const repository = new PrismaTransactionRepository(prisma);
+
+  await repository.findHistory("user-1", {
+    destinationType: "WALLET",
+    page: 1,
+    limit: 10,
+  });
+  assert.deepEqual(whereQueries, [
+    {
+      userId: "user-1",
+      AND: [
+        {
+          entries: {
+            some: { ledgerAccount: { walletId: { not: null } } },
+          },
+        },
+      ],
+    },
+    {
+      userId: "user-1",
+      AND: [
+        {
+          entries: {
+            some: { ledgerAccount: { walletId: { not: null } } },
+          },
+        },
+      ],
+    },
+  ]);
+
+  whereQueries.length = 0;
+  await repository.findHistory("user-1", {
+    destinationType: "BENEFICIARY",
+    page: 1,
+    limit: 10,
+  });
+  assert.deepEqual(whereQueries, [
+    { userId: "user-1", AND: [{ beneficiaryId: { not: null } }] },
+    { userId: "user-1", AND: [{ beneficiaryId: { not: null } }] },
+  ]);
+});
+
 test("combines destination and search filters and returns beneficiary details", async () => {
   const whereQueries: Record<string, unknown>[] = [];
   const transactionClient = {

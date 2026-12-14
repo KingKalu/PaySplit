@@ -17,6 +17,7 @@ export const transactionHistoryQuerySchema = z
   .object({
     type: transactionTypeSchema.optional(),
     status: transactionStatusSchema.optional(),
+    destinationType: z.enum(["WALLET", "BENEFICIARY"]).optional(),
     destinationId: z.uuid().optional(),
     walletId: z.uuid().optional(),
     direction: z.enum(["IN", "OUT"]).optional(),

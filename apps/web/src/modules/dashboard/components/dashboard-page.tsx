@@ -743,7 +743,7 @@ export function DashboardPage() {
           <a className={styles.navActive} href="/dashboard">
             Dashboard
           </a>
-          <a href="#activity">Transactions</a>
+          <a href="/transactions">Transactions</a>
           <Link href="/destinations">Destination</Link>
           <Link href="/split-rules">Split Rules</Link>
         </nav>
@@ -930,7 +930,7 @@ export function DashboardPage() {
           )}
         </article>
         <article className={styles.metricCard}>
-          <a href="#activity">
+          <a href="/transactions">
             <span>Split Allocation</span>
             <ChevronRight aria-hidden="true" size={14} />
           </a>
@@ -1246,7 +1246,7 @@ export function DashboardPage() {
             </div>
           )}
           {transactions.data?.total ? (
-            <a className={styles.ledgerLink} href="#activity">
+            <a className={styles.ledgerLink} href="/transactions">
               View Full Ledger <span aria-hidden="true">›</span>
             </a>
           ) : null}

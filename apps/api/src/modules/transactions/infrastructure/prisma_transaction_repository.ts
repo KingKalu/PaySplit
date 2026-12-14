@@ -136,6 +136,17 @@ export class PrismaTransactionRepository implements TransactionRepository {
         },
       });
     }
+    if (filters.destinationType === "WALLET") {
+      conditions.push({
+        entries: {
+          some: {
+            ledgerAccount: { walletId: { not: null } },
+          },
+        },
+      });
+    } else if (filters.destinationType === "BENEFICIARY") {
+      conditions.push({ beneficiaryId: { not: null } });
+    }
     if (filters.search) {
       conditions.push({
         OR: [

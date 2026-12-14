@@ -8,7 +8,7 @@ import styles from "./destinations-page.module.css";
 type DestinationsNavigationProps = {
   userName: string;
   onSearch: () => void;
-  activeItem?: "destinations" | "split-rules";
+  activeItem?: "transactions" | "destinations" | "split-rules";
 };
 
 export function DestinationsNavigation({
@@ -38,7 +38,13 @@ export function DestinationsNavigation({
       </Link>
       <nav aria-label="Main navigation" className={styles.navigation}>
         <Link href="/dashboard">Dashboard</Link>
-        <Link href="/dashboard#activity">Transactions</Link>
+        <Link
+          aria-current={activeItem === "transactions" ? "page" : undefined}
+          className={activeItem === "transactions" ? styles.navActive : ""}
+          href="/transactions"
+        >
+          Transactions
+        </Link>
         <Link
           aria-current={activeItem === "destinations" ? "page" : undefined}
           className={activeItem === "destinations" ? styles.navActive : ""}
@@ -57,7 +63,11 @@ export function DestinationsNavigation({
       <div className={styles.userArea}>
         <button
           aria-label={
-            activeItem === "destinations" ? "Search destinations" : "Search split rules"
+            activeItem === "transactions"
+              ? "Search transactions"
+              : activeItem === "destinations"
+                ? "Search destinations"
+                : "Search split rules"
           }
           className={styles.iconButton}
           onClick={onSearch}

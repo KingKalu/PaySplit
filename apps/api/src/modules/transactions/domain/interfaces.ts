@@ -26,6 +26,7 @@ export type Transaction = {
 export type TransactionFilters = {
   type?: LedgerTransactionType;
   status?: LedgerTransactionStatus;
+  destinationType?: "WALLET" | "BENEFICIARY";
   destinationId?: string;
   walletId?: string;
   direction?: "IN" | "OUT";
