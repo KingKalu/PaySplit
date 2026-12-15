@@ -10,6 +10,15 @@ const listUsersQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+const userTransactionsQuerySchema = z
+  .object({
+    search: z.string().trim().max(100).default(""),
+    destinationType: z.enum(["ALL", "WALLET", "BENEFICIARY"]).default("ALL"),
+    page: z.coerce.number().int().min(1).max(1_000_000).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+  })
+  .strict();
+
 const salaryPaymentsQuerySchema = z
   .object({
     userId: z.uuid().optional(),
@@ -48,6 +57,15 @@ export const getAdminUserDetailsController: RequestHandler = async (
 ) => {
   const { userId } = z.object({ userId: z.uuid() }).parse(req.params);
   res.json(await adminService.getUserDetails(userId));
+};
+
+export const listAdminUserTransactionsController: RequestHandler = async (
+  req,
+  res,
+) => {
+  const { userId } = z.object({ userId: z.uuid() }).parse(req.params);
+  const query = userTransactionsQuerySchema.parse(req.query);
+  res.json(await adminService.listUserTransactions(userId, query));
 };
 
 export const listAdminSalaryPaymentsController: RequestHandler = async (

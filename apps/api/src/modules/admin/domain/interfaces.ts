@@ -38,6 +38,9 @@ export type AdminSalaryPaymentSummary = {
   confirmedAt: Date;
 };
 
+export type AdminOverviewSalaryPaymentSummary =
+  AdminSalaryPaymentSummary & { userEmail: string };
+
 export type AdminOverview = {
   totalUsers: number;
   verifiedUsers: number;
@@ -46,7 +49,7 @@ export type AdminOverview = {
   liveSalaryPaid: string;
   monthlySalaryPaid: Array<{ month: string; amount: string }>;
   recentUsers: AdminUserSummary[];
-  recentSalaryPayments: AdminSalaryPaymentSummary[];
+  recentSalaryPayments: AdminOverviewSalaryPaymentSummary[];
 };
 
 export type AdminUserDetails = {
@@ -54,9 +57,12 @@ export type AdminUserDetails = {
     id: string;
     name: string;
     email: string;
+    image: string | null;
     emailVerified: boolean;
     phoneNumber: string | null;
     country: string | null;
+    expectedSalaryDay: number | null;
+    activeSplitRuleCount: number;
     createdAt: Date;
     verification: {
       status: AdminVerificationStatus;
@@ -79,18 +85,6 @@ export type AdminUserDetails = {
       createdAt: Date;
     }>;
   };
-  transactions: Array<{
-    id: string;
-    reference: string;
-    type: string;
-    status: string;
-    description: string | null;
-    destination: string;
-    currency: string;
-    amount: string | null;
-    createdAt: Date;
-    postedAt: Date | null;
-  }>;
   splitExecutions: Array<{
     id: string;
     reference: string;
@@ -137,6 +131,37 @@ export type AdminUserDetails = {
     mode: string;
     confirmedAt: Date;
   }>;
+};
+
+export type AdminUserTransaction = {
+  id: string;
+  reference: string;
+  type: string;
+  status: string;
+  description: string | null;
+  destination: string;
+  destinationType: "WALLET" | "BENEFICIARY" | "SALARY_ACCOUNT" | "OTHER";
+  category: string;
+  direction: "CREDIT" | "DEBIT";
+  currency: string;
+  amount: string | null;
+  createdAt: Date;
+  postedAt: Date | null;
+};
+
+export type AdminUserTransactionsQuery = {
+  search: string;
+  destinationType: "ALL" | "WALLET" | "BENEFICIARY";
+  page: number;
+  limit: number;
+};
+
+export type AdminUserTransactionList = {
+  transactions: AdminUserTransaction[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
 };
 
 export type AdminSalaryPaymentQuery = {
@@ -195,6 +220,10 @@ export interface AdminRepository {
   getOverview(): Promise<AdminOverview>;
   listUsers(query: AdminUsersQuery): Promise<AdminUserList>;
   findUserDetails(userId: string): Promise<AdminUserDetails | null>;
+  listUserTransactions(
+    userId: string,
+    query: AdminUserTransactionsQuery,
+  ): Promise<AdminUserTransactionList>;
   listSalaryPayments(
     query: AdminSalaryPaymentQuery,
   ): Promise<AdminSalaryPaymentList>;

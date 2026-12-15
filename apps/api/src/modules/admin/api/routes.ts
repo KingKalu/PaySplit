@@ -19,6 +19,7 @@ import {
   getAdminSplitExecutionController,
   listAdminSalaryPaymentsController,
   getAdminUserDetailsController,
+  listAdminUserTransactionsController,
   listAdminUsersController,
   updateAdminProfileController,
 } from "./controllers.js";
@@ -47,6 +48,10 @@ router.patch("/profile", updateAdminProfileController);
 router.get("/overview", getAdminOverviewController);
 router.get("/users", listAdminUsersController);
 router.get("/salary-payments", listAdminSalaryPaymentsController);
+router.get(
+  "/users/:userId/transactions",
+  listAdminUserTransactionsController,
+);
 router.get("/users/:userId", getAdminUserDetailsController);
 router.get(
   "/users/:userId/split-executions/:executionId",

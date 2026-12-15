@@ -1,27 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Banknote, CircleAlert } from "lucide-react";
-import { PageTitle } from "../../../components/page-title";
-import type { AdminUserDetails } from "../api/admin-api";
-import { useAdminUserDetailsQuery } from "../queries/use-admin-queries";
+import Image from "next/image";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Search,
+  WalletCards,
+} from "lucide-react";
+import type {
+  AdminUserDetails,
+  AdminUserTransactionsQuery,
+} from "../api/admin-api";
+import {
+  useAdminUserDetailsQuery,
+  useAdminUserTransactionsQuery,
+} from "../queries/use-admin-queries";
 import styles from "./admin.module.css";
 
 const tabs = [
   "Transactions",
   "Split",
   "Wallets",
-  "Beneficiaries",
+  "Beneficiary",
   "Profile & Verification",
 ] as const;
 
 type UserDetailTab = (typeof tabs)[number];
+type ActivityFilter = "ALL" | "WALLET" | "BENEFICIARY";
+const TRANSACTIONS_PER_PAGE = 10;
+
+const categoryLabels: Record<string, string> = {
+  EMERGENCY: "Emergency",
+  FAMILY_SUPPORT: "Family Support",
+  FOOD_AND_DRINKS: "Food & Drinks",
+  SALARY: "Salary",
+  SAVINGS: "Savings",
+};
 
 const formatMoney = (amount: string, currency: string) =>
   new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency,
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(Number(amount));
 
@@ -36,23 +61,97 @@ const formatDate = (date: string | null) =>
       }).format(new Date(date))
     : "Not available";
 
+const formatShortDate = (date: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  }).format(new Date(date));
+
+const formatActivityDate = (date: string) => {
+  const datePart = new Intl.DateTimeFormat("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  }).format(new Date(date));
+  const timePart = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Africa/Lagos",
+  })
+    .format(new Date(date))
+    .replace(" ", "");
+
+  return `${datePart} | ${timePart}`;
+};
+
+const formatExpectedSalaryDay = (day: number | null) => {
+  if (day === null) return "Not set";
+  const suffix =
+    day % 100 >= 11 && day % 100 <= 13
+      ? "th"
+      : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[day % 10] ??
+        "th";
+  return `${day}${suffix} of month`;
+};
+
+const formatCategory = (category: string) =>
+  categoryLabels[category] ??
+  category
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+const getPageTokens = (
+  currentPage: number,
+  pageCount: number,
+): Array<number | "ellipsis"> => {
+  if (pageCount <= 7) {
+    return Array.from({ length: pageCount }, (_, index) => index + 1);
+  }
+  if (currentPage <= 4) {
+    return [1, 2, 3, 4, 5, "ellipsis", pageCount];
+  }
+  if (currentPage >= pageCount - 3) {
+    return [1, "ellipsis", ...Array.from({ length: 5 }, (_, i) => pageCount - 4 + i)];
+  }
+  return [
+    1,
+    "ellipsis",
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    "ellipsis",
+    pageCount,
+  ];
+};
+
 const statusClass = (status: string) => {
-  if (["VERIFIED", "POSTED", "SUCCEEDED", "ACTIVE"].includes(status)) {
+  if (
+    ["VERIFIED", "POSTED", "SUCCEEDED", "ACTIVE", "SUCCESS"].includes(
+      status.toUpperCase(),
+    )
+  ) {
     return styles.statusVerified;
   }
-  if (["PENDING", "QUEUED", "PROCESSING"].includes(status)) {
+  if (["PENDING", "QUEUED", "PROCESSING"].includes(status.toUpperCase())) {
     return styles.statusPending;
   }
-  if (["FAILED", "REVERSED", "PARTIALLY_COMPLETED"].includes(status)) {
+  if (
+    ["FAILED", "REVERSED", "PARTIALLY_COMPLETED"].includes(status.toUpperCase())
+  ) {
     return styles.statusFailed;
   }
   return styles.statusUnverified;
 };
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, label }: { status: string; label?: string }) {
   return (
     <span className={`${styles.statusBadge} ${statusClass(status)}`}>
-      {status.replaceAll("_", " ")}
+      {label ?? status.replaceAll("_", " ")}
     </span>
   );
 }
@@ -68,24 +167,27 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
   const { data, error, isLoading, refetch } = useAdminUserDetailsQuery(userId);
 
   if (isLoading) {
-    return <div className={styles.stateMessage}>Loading customer details...</div>;
+    return (
+      <div className={styles.userManagerState}>
+        Loading customer details...
+      </div>
+    );
   }
   if (error || !data) {
     return (
-      <>
-        <Link className={styles.textLink} href="/admin/users">
-          <ArrowLeft size={14} /> Back to users
-        </Link>
-        <div className={styles.stateMessage}>
-          <div>
-            <strong>Could not load customer</strong>
-            <p>The customer may not exist or the request failed.</p>
-            <button type="button" className={styles.secondaryButton} onClick={() => void refetch()}>
-              Try again
-            </button>
-          </div>
+      <div className={styles.userManagerState}>
+        <div>
+          <strong>Could not load customer</strong>
+          <p>The customer may not exist or the request failed.</p>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => void refetch()}
+          >
+            Try again
+          </button>
         </div>
-      </>
+      </div>
     );
   }
 
@@ -96,37 +198,102 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
     .map((part) => part.slice(0, 1))
     .join("")
     .toUpperCase();
+  const walletCurrencies = [
+    ...new Set(data.wallets.map((wallet) => wallet.currency)),
+  ];
+  const walletBalanceFootnote =
+    walletCurrencies.length === 0
+      ? "No wallet balances"
+      : walletCurrencies.length === 1
+        ? `Cumulative balance: ${walletCurrencies[0]} ${new Intl.NumberFormat(
+            "en-NG",
+            { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+          ).format(
+            data.wallets.reduce(
+              (total, wallet) => total + Number(wallet.balance),
+              0,
+            ),
+          )}`
+        : `Balances across ${walletCurrencies.length} currencies`;
+  const beneficiaryCategoryCount = new Set(
+    data.beneficiaries.map((beneficiary) => beneficiary.category),
+  ).size;
 
   return (
-    <>
-      <div className={styles.pageHeading}>
-        <div>
-          <Link className={styles.textLink} href="/admin/users">
-            <ArrowLeft size={14} /> Back to users
-          </Link>
-        </div>
-        <button
-          type="button"
-          className={styles.disabledAction}
-          title="Salary pay-ins are disabled until provider-backed test-pay-in support is approved."
-          disabled
-        >
-          <Banknote size={15} />
-          Pay salary
-        </button>
+    <div className={styles.userManagerPage}>
+      <div className={styles.userManagerHeading}>
+        <h1>Users</h1>
+        <nav className={styles.userBreadcrumbs} aria-label="Breadcrumb">
+          <Link href="/admin">Dashboard</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/admin/users">Manage Users</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{user.name}</span>
+        </nav>
       </div>
 
       <section className={styles.userHeader}>
-        <div className={styles.avatar}>{initials || "U"}</div>
+        <div className={styles.userPhoto}>
+          {user.image ? (
+            <Image
+              src={user.image}
+              alt=""
+              width={46}
+              height={46}
+              unoptimized
+            />
+          ) : (
+            <span>{initials || "U"}</span>
+          )}
+        </div>
         <div className={styles.userTitle}>
-          <PageTitle>{user.name}</PageTitle>
+          <div className={styles.userNameLine}>
+            <h2>{user.name}</h2>
+            <StatusBadge
+              status={user.verification.status}
+              label={
+                user.verification.status === "VERIFIED"
+                  ? "Verified"
+                  : user.verification.status
+                      .toLowerCase()
+                      .replaceAll("_", " ")
+                      .replace(/^\w/, (letter) => letter.toUpperCase())
+              }
+            />
+          </div>
           <div className={styles.userMeta}>
             <span>{user.email}</span>
-            <span>{user.phoneNumber ?? "No phone number"}</span>
-            <span>Joined {formatDate(user.createdAt)}</span>
+            <span>Country: {user.country ?? "Not provided"}</span>
+            <span>Joined: {formatShortDate(user.createdAt)}</span>
           </div>
         </div>
-        <StatusBadge status={user.verification.status} />
+      </section>
+
+      <section className={styles.userSummaryGrid} aria-label="Customer summary">
+        <UserSummaryCard
+          label="Active Wallet"
+          value={data.wallets.length.toLocaleString()}
+          footnote={walletBalanceFootnote}
+        />
+        <UserSummaryCard
+          label="Saved Beneficiaries"
+          value={data.beneficiaries.length.toLocaleString()}
+          footnote={
+            beneficiaryCategoryCount > 0
+              ? `Across ${beneficiaryCategoryCount} categories`
+              : "No beneficiaries saved"
+          }
+        />
+        <UserSummaryCard
+          label="Active Split Rule"
+          value={user.activeSplitRuleCount.toLocaleString()}
+          footnote="Currently active rules"
+        />
+        <UserSummaryCard
+          label="Expected Salary Date"
+          value={formatExpectedSalaryDay(user.expectedSalaryDay)}
+          footnote="Saved expected payday"
+        />
       </section>
 
       <nav className={styles.tabs} aria-label="Customer details">
@@ -143,57 +310,350 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
         ))}
       </nav>
 
-      {activeTab === "Transactions" && (
-        <TransactionsTab data={data} />
-      )}
+      {activeTab === "Transactions" && <TransactionsTab userId={user.id} />}
       {activeTab === "Split" && <SplitTab data={data} />}
       {activeTab === "Wallets" && <WalletsTab data={data} />}
-      {activeTab === "Beneficiaries" && <BeneficiariesTab data={data} />}
+      {activeTab === "Beneficiary" && <BeneficiariesTab data={data} />}
       {activeTab === "Profile & Verification" && <ProfileTab data={data} />}
-    </>
+    </div>
   );
 }
 
-function TransactionsTab({ data }: { data: AdminUserDetails }) {
-  if (data.transactions.length === 0) {
-    return <div className={styles.stateMessage}>No transaction history is available.</div>;
-  }
+function TransactionsTab({ userId }: { userId: string }) {
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [filter, setFilter] = useState<ActivityFilter>("ALL");
+  const [page, setPage] = useState(1);
+  const [selectedTransactions, setSelectedTransactions] = useState<Set<string>>(
+    new Set(),
+  );
+  const query: AdminUserTransactionsQuery = {
+    search: debouncedSearch,
+    destinationType: filter,
+    page,
+    limit: TRANSACTIONS_PER_PAGE,
+  };
+  const {
+    data: activity,
+    error,
+    isLoading,
+    refetch,
+  } = useAdminUserTransactionsQuery(userId, query);
+  const pageTransactions = Array.isArray(activity?.transactions)
+    ? activity.transactions
+    : [];
+  const activityUnavailable = Boolean(
+    error || !activity || !Array.isArray(activity.transactions),
+  );
+  const pageCount = Math.max(1, activity?.totalPages ?? 0);
+  const currentPage = Math.min(page, pageCount);
+  const pageTokens = getPageTokens(currentPage, pageCount);
+  const allPageSelected =
+    pageTransactions.length > 0 &&
+    pageTransactions.every((transaction) =>
+      selectedTransactions.has(transaction.id),
+    );
+
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setDebouncedSearch(search.trim()),
+      250,
+    );
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  const togglePageSelection = (checked: boolean) => {
+    setSelectedTransactions((current) => {
+      const next = new Set(current);
+      for (const transaction of pageTransactions) {
+        if (checked) next.add(transaction.id);
+        else next.delete(transaction.id);
+      }
+      return next;
+    });
+  };
+
+  const toggleTransactionSelection = (id: string, checked: boolean) => {
+    setSelectedTransactions((current) => {
+      const next = new Set(current);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.panelHeader}>
-        <div>
-          <h2>Transaction history</h2>
-          <p>Most recent 50 ledger transactions</p>
+    <section className={styles.financialActivity}>
+      <header className={styles.financialActivityHeader}>
+        <h2>Financial Activity</h2>
+        <div className={styles.financialActivityControls}>
+          <label className={styles.activitySearch}>
+            <Search size={14} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search financial activity"
+              placeholder="Search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+          <div className={styles.activityFilters} aria-label="Filter activity">
+            {(
+              [
+                ["ALL", "All"],
+                ["WALLET", "Wallet"],
+                ["BENEFICIARY", "Beneficiary"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={filter === value}
+                className={
+                  filter === value ? styles.activityFilterActive : undefined
+                }
+                onClick={() => {
+                  setFilter(value);
+                  setPage(1);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <div className={styles.tableWrap}>
-        <table className={styles.dataTable}>
+      </header>
+      <div className={styles.activityTableWrap}>
+        <table className={styles.activityTable}>
           <thead>
             <tr>
+                <th className={styles.activitySelectCell}>
+                  <input
+                    type="checkbox"
+                    aria-label="Select all activities on this page"
+                    checked={allPageSelected}
+                    onChange={(event) =>
+                      togglePageSelection(event.target.checked)
+                    }
+                  />
+                </th>
               <th>Reference</th>
               <th>Destination</th>
-              <th>Type</th>
+              <th>Category</th>
               <th>Date</th>
               <th>Status</th>
               <th>Amount</th>
+              <th aria-label="Details" />
             </tr>
           </thead>
           <tbody>
-            {data.transactions.map((transaction) => (
+            {isLoading ? (
+              <tr>
+                <td colSpan={8} className={styles.activityEmptyCell}>
+                  Loading activity...
+                </td>
+              </tr>
+            ) : activityUnavailable ? (
+              <tr>
+                <td colSpan={8} className={styles.activityEmptyCell}>
+                  <div className={styles.activityError}>
+                    <CircleAlert size={14} aria-hidden="true" />
+                    <span>Could not load financial activity.</span>
+                    <button type="button" onClick={() => void refetch()}>
+                      Try again
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ) : pageTransactions.map((transaction) => (
               <tr key={transaction.id}>
-                <td><strong>{transaction.reference}</strong></td>
-                <td>{transaction.destination}</td>
-                <td>{transaction.type.replaceAll("_", " ")}</td>
-                <td>{formatDate(transaction.createdAt)}</td>
-                <td><StatusBadge status={transaction.status} /></td>
-                <td>{transaction.amount ? formatMoney(transaction.amount, transaction.currency) : "—"}</td>
+                <td className={styles.activitySelectCell}>
+                  <input
+                    type="checkbox"
+                    aria-label={`Select transaction ${transaction.reference}`}
+                    checked={selectedTransactions.has(transaction.id)}
+                    onChange={(event) =>
+                      toggleTransactionSelection(
+                        transaction.id,
+                        event.target.checked,
+                      )
+                    }
+                  />
+                </td>
+                <td className={styles.activityReference}>
+                  {transaction.reference}
+                </td>
+                <td>
+                  <span className={styles.activityDestination}>
+                    <span
+                      className={`${styles.activityDestinationIcon} ${
+                        transaction.destinationType === "BENEFICIARY"
+                          ? styles.activityBeneficiaryIcon
+                          : transaction.direction === "CREDIT"
+                            ? styles.activityCreditIcon
+                            : styles.activityWalletIcon
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {transaction.destinationType === "BENEFICIARY" ? (
+                        <ArrowUpRight size={10} />
+                      ) : transaction.direction === "CREDIT" ? (
+                        <ArrowDownLeft size={10} />
+                      ) : (
+                        <WalletCards size={10} />
+                      )}
+                    </span>
+                    <span>{transaction.destination}</span>
+                  </span>
+                </td>
+                <td>
+                  <span className={styles.activityCategory}>
+                    {formatCategory(transaction.category)}
+                  </span>
+                </td>
+                <td>{formatActivityDate(transaction.createdAt)}</td>
+                <td>
+                  <StatusBadge
+                    status={transaction.status}
+                    label={
+                      transaction.status === "POSTED"
+                        ? "Success"
+                        : transaction.status
+                            .toLowerCase()
+                            .replaceAll("_", " ")
+                            .replace(/^\w/, (letter) => letter.toUpperCase())
+                    }
+                  />
+                </td>
+                <td
+                  className={
+                    transaction.amount
+                      ? transaction.direction === "CREDIT"
+                        ? styles.activityAmountCredit
+                        : transaction.destinationType === "BENEFICIARY"
+                          ? styles.activityAmountBeneficiary
+                          : styles.activityAmountWallet
+                      : styles.activityAmountUnavailable
+                  }
+                >
+                  {transaction.amount
+                    ? `${transaction.direction === "CREDIT" ? "+" : "-"}${formatMoney(
+                        transaction.amount,
+                        transaction.currency,
+                      )}`
+                    : "—"}
+                </td>
+                <td>
+                  <ChevronRight
+                    className={styles.activityRowChevron}
+                    size={14}
+                    aria-hidden="true"
+                  />
+                </td>
               </tr>
             ))}
+            {!isLoading &&
+              !activityUnavailable &&
+              pageTransactions.length === 0 && (
+              <tr>
+                <td colSpan={8} className={styles.activityEmptyCell}>
+                  {debouncedSearch || filter !== "ALL"
+                    ? "No activities match your search or filter."
+                    : "No transaction history is available."}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
+      <footer className={styles.activityPagination}>
+        <span>
+          {activity && !activityUnavailable
+            ? `Showing ${
+                activity.total === 0
+                  ? 0
+                  : (currentPage - 1) * activity.limit + 1
+              } to ${Math.min(currentPage * activity.limit, activity.total)} of ${activity.total.toLocaleString("en-US")} activity entries`
+            : error
+                || activity
+              ? "Activity unavailable"
+              : "Loading activity..."}
+        </span>
+        <nav
+          className={styles.activityPaginationControls}
+          aria-label="Activity pagination"
+        >
+          <button
+            type="button"
+            aria-label="Previous activity page"
+            disabled={!activity || currentPage === 1}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+          >
+            <ChevronLeft size={13} />
+          </button>
+          {pageTokens.map((token, index) =>
+            token === "ellipsis" ? (
+              <span
+                className={styles.activityPaginationEllipsis}
+                key={`ellipsis-${index}`}
+                aria-hidden="true"
+              >
+                ...
+              </span>
+            ) : (
+              <button
+                type="button"
+                key={token}
+                aria-label={`Activity page ${token}`}
+                aria-current={currentPage === token ? "page" : undefined}
+                className={
+                  currentPage === token
+                    ? styles.activityCurrentPage
+                    : undefined
+                }
+                onClick={() => setPage(token)}
+              >
+                {token}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            aria-label="Next activity page"
+            disabled={!activity || currentPage === pageCount}
+            onClick={() =>
+              setPage((current) => Math.min(pageCount, current + 1))
+            }
+          >
+            <ChevronRight size={13} />
+          </button>
+        </nav>
+      </footer>
     </section>
+  );
+}
+
+function UserSummaryCard({
+  label,
+  value,
+  footnote,
+}: {
+  label: string;
+  value: string;
+  footnote: string;
+}) {
+  return (
+    <article className={styles.userSummaryCard}>
+      <div className={styles.userSummaryLabel}>
+        <span>{label}</span>
+        <ChevronRight size={13} aria-hidden="true" />
+      </div>
+      <strong className={styles.userSummaryValue}>{value}</strong>
+      <span className={styles.userSummaryFootnote}>{footnote}</span>
+    </article>
   );
 }
 

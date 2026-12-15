@@ -4,6 +4,8 @@ import type {
   AdminUserList,
   AdminUserDetails,
   AdminUsersQuery,
+  AdminUserTransactionList,
+  AdminUserTransactionsQuery,
   AdminOverview,
   AdminSalaryPaymentList,
   AdminSalaryPaymentQuery,
@@ -29,6 +31,13 @@ export class AdminService {
     }
 
     return details;
+  }
+
+  listUserTransactions(
+    userId: string,
+    query: AdminUserTransactionsQuery,
+  ): Promise<AdminUserTransactionList> {
+    return this.repository.listUserTransactions(userId, query);
   }
 
   listSalaryPayments(

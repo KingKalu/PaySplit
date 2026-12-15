@@ -25,6 +25,7 @@ export type AdminOverview = {
     id: string;
     userId: string;
     userName: string;
+    userEmail: string;
     reference: string;
     amountPaid: string;
     currency: string;
@@ -59,9 +60,12 @@ export type AdminUserDetails = {
     id: string;
     name: string;
     email: string;
+    image: string | null;
     emailVerified: boolean;
     phoneNumber: string | null;
     country: string | null;
+    expectedSalaryDay: number | null;
+    activeSplitRuleCount: number;
     createdAt: string;
     verification: {
       status: AdminVerificationStatus;
@@ -84,18 +88,6 @@ export type AdminUserDetails = {
       createdAt: string;
     }>;
   };
-  transactions: Array<{
-    id: string;
-    reference: string;
-    type: string;
-    status: string;
-    description: string | null;
-    destination: string;
-    currency: string;
-    amount: string | null;
-    createdAt: string;
-    postedAt: string | null;
-  }>;
   splitExecutions: Array<{
     id: string;
     reference: string;
@@ -144,6 +136,35 @@ export type AdminUserDetails = {
   }>;
 };
 
+export type AdminUserTransactionsQuery = {
+  search: string;
+  destinationType: "ALL" | "WALLET" | "BENEFICIARY";
+  page: number;
+  limit: number;
+};
+
+export type AdminUserTransactionList = {
+  transactions: Array<{
+    id: string;
+    reference: string;
+    type: string;
+    status: string;
+    description: string | null;
+    destination: string;
+    destinationType: "WALLET" | "BENEFICIARY" | "SALARY_ACCOUNT" | "OTHER";
+    category: string;
+    direction: "CREDIT" | "DEBIT";
+    currency: string;
+    amount: string | null;
+    createdAt: string;
+    postedAt: string | null;
+  }>;
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
 export const getAdminOverview = async (): Promise<AdminOverview> => {
   const { data } = await apiClient.get<AdminOverview>("/admin/overview");
   return data;
@@ -163,6 +184,17 @@ export const getAdminUserDetails = async (
 ): Promise<AdminUserDetails> => {
   const { data } = await apiClient.get<AdminUserDetails>(
     `/admin/users/${encodeURIComponent(userId)}`,
+  );
+  return data;
+};
+
+export const getAdminUserTransactions = async (
+  userId: string,
+  query: AdminUserTransactionsQuery,
+): Promise<AdminUserTransactionList> => {
+  const { data } = await apiClient.get<AdminUserTransactionList>(
+    `/admin/users/${encodeURIComponent(userId)}/transactions`,
+    { params: query },
   );
   return data;
 };
