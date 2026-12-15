@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { assets } from "../../../config/assets";
 import { ModalCloseButton } from "../../../components/modal-close-button";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { getAuthErrorMessage } from "../../auth/utils/get-auth-error-message";
 import { AuthDialog } from "../../auth/components/auth-dialog";
@@ -218,12 +219,10 @@ export function KycPage() {
       return;
     }
     if (status.data.method) {
-      setIdentityMethod(status.data.method);
-      setIdentityRegion(
-        status.data.method === "BVN" || status.data.method === "NIN"
-          ? "NG"
-          : "INTERNATIONAL",
-      );
+      const isNigerianIdentity =
+        status.data.method === "BVN" || status.data.method === "NIN";
+      setIdentityMethod(isNigerianIdentity ? status.data.method : "BVN");
+      setIdentityRegion("NG");
     }
     setStep(
       profile.data.country &&
@@ -250,9 +249,9 @@ export function KycPage() {
 
   const handleIdentityContinue = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (identityRegion === "INTERNATIONAL" && !documentImage) {
+    if (identityRegion === "INTERNATIONAL") {
       setIdentityFormError(
-        "Upload your passport or driver’s license to continue.",
+        "International ID verification is temporarily unavailable. Select Nigeria Identity to continue.",
       );
       return;
     }
@@ -511,6 +510,7 @@ export function KycPage() {
             initialView="sign-in"
             onClose={() => router.push("/")}
             onContinue={() => setShowAuth(false)}
+            onGoToDashboard={() => router.push("/dashboard")}
           />
         )}
       </KycShell>
@@ -576,7 +576,7 @@ export function KycPage() {
     <KycShell userName={currentUser.data.name}>
       <div className={styles.pageHeading}>
         <div>
-          <h1>Complete KYC</h1>
+          <PageTitle>Complete KYC</PageTitle>
           <p className={styles.breadcrumb}>
             <Link href="/">Dashboard</Link>
             <span aria-hidden="true">/</span>
@@ -666,8 +666,11 @@ export function KycPage() {
               }
               submissionError={submissionError}
               onRegionChange={(region) => {
+                if (region === "INTERNATIONAL") {
+                  return;
+                }
                 setIdentityRegion(region);
-                setIdentityMethod(region === "NG" ? "BVN" : "PASSPORT");
+                setIdentityMethod("BVN");
                 setIdentifier("");
                 setDocumentImage(null);
                 setIdentityFormError("");
@@ -1134,18 +1137,20 @@ function IdentityDetails({
             <span className={styles.radioMark} aria-hidden="true" />
           </label>
           <label
-            className={`${styles.regionChoice} ${region === "INTERNATIONAL" ? styles.selectedRegion : ""}`}
+            aria-disabled="true"
+            className={`${styles.regionChoice} ${styles.disabledRegion}`}
           >
             <input
               type="radio"
               name="identityRegion"
               value="INTERNATIONAL"
-              checked={region === "INTERNATIONAL"}
+              checked={false}
+              disabled
               onChange={() => onRegionChange("INTERNATIONAL")}
             />
             <span>
               <strong>International ID</strong>
-              <small>Passport / Driver’s License</small>
+              <small>Temporarily unavailable</small>
             </span>
             <span className={styles.radioMark} aria-hidden="true" />
           </label>

@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { DestinationsNavigation } from "../../destinations/components/destinations-navigation";
 import type {
@@ -286,7 +287,7 @@ export function TransactionsPage() {
         <div className={styles.pageHeading}>
           <div>
             <p className={styles.eyebrow}>Account activity</p>
-            <h1>Transactions</h1>
+            <PageTitle>Transactions</PageTitle>
             <p className={styles.headingText}>
               Review salary receipts, wallet activity, and beneficiary transfers.
             </p>
@@ -317,7 +318,7 @@ export function TransactionsPage() {
 
           <div className={styles.filters}>
             <label className={styles.searchBox}>
-              <Search aria-hidden="true" size={17} />
+              <Search aria-hidden="true" size={16} />
               <span className={styles.visuallyHidden}>Search transactions</span>
               <input
                 ref={searchInputRef}

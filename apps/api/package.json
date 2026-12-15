@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "prisma generate && tsx watch src/index.ts",
     "build": "prisma generate && tsc",
+    "test": "tsx --test 'src/**/*.test.ts'",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
@@ -16,6 +17,7 @@
     "@getbrevo/brevo": "^6.2.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@react-pdf/renderer": "^4.9.2",
     "@types/express": "^5.0.6",
     "better-auth": "1.7.30",
     "cors": "^2.8.6",
@@ -25,6 +27,8 @@
     "helmet": "^9.0.0",
     "morgan": "^1.12.1",
     "nodemailer": "^10.6.6",
+    "papaparse": "^5.7.1",
+    "react": "19.2.8",
     "resend": "^6.43.2",
     "zod": "^4.6.7"
   },
@@ -33,6 +37,8 @@
     "@types/morgan": "^1.9.10",
     "@types/node": "26.4.1",
     "@types/nodemailer": "^8.0.2",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "19.2.18",
     "prisma": "7.10.1",
     "tsx": "^4.23.15"
   }

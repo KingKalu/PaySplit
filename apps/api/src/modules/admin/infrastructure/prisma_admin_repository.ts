@@ -1,8 +1,11 @@
 import {
+  BeneficiaryCategory,
   LedgerEntryDirection,
   LedgerTransactionStatus,
+  LedgerTransactionType,
   Prisma,
   PrismaClient,
+  WalletCategory,
 } from "../../../generated/prisma/client.js";
 import { formatMinorUnits } from "../../../shared/domain/minor-units.js";
 import type {
@@ -11,8 +14,18 @@ import type {
   AdminUserDetails,
   AdminUserList,
   AdminUsersQuery,
+  AdminUserTransaction,
+  AdminUserTransactionList,
+  AdminUserTransactionsQuery,
+  AdminSalaryPaymentList,
+  AdminSalaryPaymentQuery,
+  AdminSplitExecutionDetail,
+  AdminProfile,
 } from "../domain/interfaces.js";
-import { getAdminVerificationStatus, maskAccountNumber } from "../domain/policy.js";
+import {
+  getAdminVerificationStatus,
+  maskAccountNumber,
+} from "../domain/policy.js";
 
 const userSummarySelect = {
   id: true,
@@ -31,13 +44,47 @@ const userSummarySelect = {
   },
 } satisfies Prisma.UserSelect;
 
+const adminUserTransactionSelect = {
+  id: true,
+  reference: true,
+  type: true,
+  status: true,
+  description: true,
+  currency: true,
+  createdAt: true,
+  postedAt: true,
+  beneficiary: { select: { name: true, category: true } },
+  salaryPayment: { select: { amountPaid: true } },
+  splitAllocation: {
+    select: {
+      destinationName: true,
+      requestedAmount: true,
+      actualAmount: true,
+    },
+  },
+  entries: {
+    select: {
+      direction: true,
+      amount: true,
+      ledgerAccount: {
+        select: {
+          wallet: { select: { name: true, category: true } },
+          salaryAccount: { select: { bankName: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.LedgerTransactionSelect;
+
 const adminUserDetailSelect = {
   id: true,
   name: true,
   email: true,
+  image: true,
   emailVerified: true,
   phoneNumber: true,
   country: true,
+  expectedSalaryDay: true,
   createdAt: true,
   kycVerifications: {
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -96,40 +143,9 @@ const adminUserDetailSelect = {
       createdAt: true,
     },
   },
-  transactions: {
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: 50,
-    select: {
-      id: true,
-      reference: true,
-      type: true,
-      status: true,
-      description: true,
-      currency: true,
-      createdAt: true,
-      postedAt: true,
-      beneficiary: { select: { name: true } },
-      salaryPayment: { select: { amountPaid: true } },
-      splitAllocation: {
-        select: {
-          destinationName: true,
-          requestedAmount: true,
-          actualAmount: true,
-        },
-      },
-      entries: {
-        select: {
-          direction: true,
-          amount: true,
-          ledgerAccount: {
-            select: {
-              wallet: { select: { name: true } },
-              salaryAccount: { select: { bankName: true } },
-            },
-          },
-        },
-      },
-    },
+  splitRules: {
+    where: { status: "ACTIVE" },
+    select: { id: true },
   },
   splitExecutions: {
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -175,6 +191,10 @@ type UserSummaryRecord = Prisma.UserGetPayload<{
   select: typeof userSummarySelect;
 }>;
 
+type AdminUserTransactionRecord = Prisma.LedgerTransactionGetPayload<{
+  select: typeof adminUserTransactionSelect;
+}>;
+
 const toUserSummary = (user: UserSummaryRecord) => ({
   id: user.id,
   name: user.name,
@@ -187,6 +207,210 @@ const toUserSummary = (user: UserSummaryRecord) => ({
   salaryAccountCount: user.salaryAccounts.length,
 });
 
+const toAdminUserTransaction = (
+  transaction: AdminUserTransactionRecord,
+): AdminUserTransaction => {
+  const walletEntry = transaction.entries.find(
+    (entry) => entry.ledgerAccount.wallet,
+  );
+  const salaryAccountEntry = transaction.entries.find(
+    (entry) => entry.ledgerAccount.salaryAccount,
+  );
+  const creditAmount = transaction.entries
+    .filter((entry) => entry.direction === LedgerEntryDirection.CREDIT)
+    .reduce((total, entry) => total + entry.amount, 0n);
+  const debitAmount = transaction.entries
+    .filter((entry) => entry.direction === LedgerEntryDirection.DEBIT)
+    .reduce((total, entry) => total + entry.amount, 0n);
+  const amount =
+    transaction.splitAllocation?.actualAmount ??
+    transaction.salaryPayment?.amountPaid ??
+    transaction.splitAllocation?.requestedAmount ??
+    (creditAmount || debitAmount);
+  const destination =
+    transaction.beneficiary?.name ??
+    transaction.splitAllocation?.destinationName ??
+    transaction.entries
+      .map(
+        (entry) =>
+          entry.ledgerAccount.wallet?.name ??
+          entry.ledgerAccount.salaryAccount?.bankName,
+      )
+      .find((name) => name !== null && name !== undefined) ??
+    transaction.description ??
+    "PaySplit";
+  const destinationType = transaction.beneficiary
+    ? "BENEFICIARY"
+    : walletEntry
+      ? "WALLET"
+      : salaryAccountEntry
+        ? "SALARY_ACCOUNT"
+        : "OTHER";
+  const category =
+    transaction.beneficiary?.category ??
+    walletEntry?.ledgerAccount.wallet?.category ??
+    (transaction.type === "SALARY_RECEIPT" ? "SALARY" : transaction.type);
+  const direction =
+    salaryAccountEntry?.direction ??
+    (transaction.type === "SALARY_RECEIPT" ||
+    transaction.type === "WALLET_RETURN"
+      ? LedgerEntryDirection.CREDIT
+      : LedgerEntryDirection.DEBIT);
+
+  return {
+    id: transaction.id,
+    reference: transaction.reference,
+    type: transaction.type,
+    status: transaction.status,
+    description: transaction.description,
+    destination,
+    destinationType,
+    category,
+    direction,
+    currency: transaction.currency,
+    amount: amount > 0n ? formatMinorUnits(amount) : null,
+    createdAt: transaction.createdAt,
+    postedAt: transaction.postedAt,
+  };
+};
+
+const transactionTypeLabels: Record<LedgerTransactionType, string> = {
+  SALARY_RECEIPT: "salary receipt",
+  WALLET_ALLOCATION: "wallet allocation",
+  WALLET_RETURN: "wallet return",
+  BENEFICIARY_TRANSFER: "beneficiary transfer",
+  FEE: "fee",
+  REVERSAL: "reversal",
+  OTHER: "other",
+};
+
+const transactionStatusLabels: Record<LedgerTransactionStatus, string> = {
+  PENDING: "pending",
+  POSTED: "posted success",
+  FAILED: "failed",
+};
+
+const buildAdminUserTransactionWhere = (
+  userId: string,
+  query: AdminUserTransactionsQuery,
+): Prisma.LedgerTransactionWhereInput => {
+  const search = query.search.trim();
+  const normalizedSearch = search.toLowerCase();
+  const matchingTypes = (
+    Object.entries(transactionTypeLabels) as Array<
+      [LedgerTransactionType, string]
+    >
+  )
+    .filter(([type, label]) =>
+      `${type.toLowerCase()} ${label}`.includes(normalizedSearch),
+    )
+    .map(([type]) => type);
+  const matchingStatuses = (
+    Object.entries(transactionStatusLabels) as Array<
+      [LedgerTransactionStatus, string]
+    >
+  )
+    .filter(([status, label]) =>
+      `${status.toLowerCase()} ${label}`.includes(normalizedSearch),
+    )
+    .map(([status]) => status);
+  const matchingBeneficiaryCategories = Object.values(BeneficiaryCategory).filter(
+    (category) =>
+      category.toLowerCase().replaceAll("_", " ").includes(normalizedSearch),
+  );
+  const matchingWalletCategories = Object.values(WalletCategory).filter(
+    (category) =>
+      category.toLowerCase().replaceAll("_", " ").includes(normalizedSearch),
+  );
+  const searchFilter: Prisma.LedgerTransactionWhereInput = search
+    ? {
+        OR: [
+          { reference: { contains: search, mode: "insensitive" } },
+          { description: { contains: search, mode: "insensitive" } },
+          {
+            beneficiary: {
+              is: {
+                OR: [
+                  { name: { contains: search, mode: "insensitive" } },
+                  { category: { in: matchingBeneficiaryCategories } },
+                ],
+              },
+            },
+          },
+          {
+            splitAllocation: {
+              is: {
+                destinationName: { contains: search, mode: "insensitive" },
+              },
+            },
+          },
+          {
+            entries: {
+              some: {
+                ledgerAccount: {
+                  is: {
+                    OR: [
+                      {
+                        wallet: {
+                          is: {
+                            OR: [
+                              {
+                                name: {
+                                  contains: search,
+                                  mode: "insensitive",
+                                },
+                              },
+                              {
+                                category: { in: matchingWalletCategories },
+                              },
+                            ],
+                          },
+                        },
+                      },
+                      {
+                        salaryAccount: {
+                          is: {
+                            bankName: {
+                              contains: search,
+                              mode: "insensitive",
+                            },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+          ...(matchingTypes.length > 0
+            ? [{ type: { in: matchingTypes } }]
+            : []),
+          ...(matchingStatuses.length > 0
+            ? [{ status: { in: matchingStatuses } }]
+            : []),
+        ],
+      }
+    : {};
+
+  return {
+    userId,
+    user: { is: { role: "CUSTOMER" } },
+    ...(query.destinationType === "WALLET"
+      ? {
+          entries: {
+            some: {
+              ledgerAccount: { is: { wallet: { isNot: null } } },
+            },
+          },
+        }
+      : query.destinationType === "BENEFICIARY"
+        ? { beneficiary: { isNot: null } }
+        : {}),
+    ...searchFilter,
+  };
+};
+
 const latestKycJoin = Prisma.sql`
   LEFT JOIN LATERAL (
     SELECT verification.status
@@ -197,9 +421,7 @@ const latestKycJoin = Prisma.sql`
   ) AS latest_kyc ON true
 `;
 
-const buildUserListFilter = (
-  query: AdminUsersQuery,
-): Prisma.Sql => {
+const buildUserListFilter = (query: AdminUsersQuery): Prisma.Sql => {
   const search = query.search.trim();
   const searchFilter = search
     ? Prisma.sql`AND (
@@ -235,30 +457,37 @@ export class PrismaAdminRepository implements AdminRepository {
     const firstMonth = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1),
     );
-    const [totalUsers, activeSalaryAccounts, salaryPaid, kycCounts, monthlyRows, users, payments] =
-      await Promise.all([
-        this.prisma.user.count({ where: { role: "CUSTOMER" } }),
-        this.prisma.salaryAccount.count({
-          where: {
-            provisioningStatus: "ACTIVE",
-            user: { is: { role: "CUSTOMER" } },
-          },
-        }),
-        this.prisma.salaryPayment.aggregate({
-          where: { mode: "Live", user: { is: { role: "CUSTOMER" } } },
-          _sum: { amountPaid: true },
-        }),
-        this.prisma.$queryRaw<Array<{ status: string | null; count: string }>>(
-          Prisma.sql`
+    const [
+      totalUsers,
+      activeSalaryAccounts,
+      salaryPaid,
+      kycCounts,
+      monthlyRows,
+      users,
+      payments,
+    ] = await Promise.all([
+      this.prisma.user.count({ where: { role: "CUSTOMER" } }),
+      this.prisma.salaryAccount.count({
+        where: {
+          provisioningStatus: "ACTIVE",
+          user: { is: { role: "CUSTOMER" } },
+        },
+      }),
+      this.prisma.salaryPayment.aggregate({
+        where: { mode: "Live", user: { is: { role: "CUSTOMER" } } },
+        _sum: { amountPaid: true },
+      }),
+      this.prisma.$queryRaw<Array<{ status: string | null; count: string }>>(
+        Prisma.sql`
             SELECT latest_kyc.status::text AS status, COUNT(*)::text AS count
             FROM "User" AS account
             ${latestKycJoin}
             WHERE account.role = 'CUSTOMER'
             GROUP BY latest_kyc.status
           `,
-        ),
-        this.prisma.$queryRaw<Array<{ month: string; amount: string }>>(
-          Prisma.sql`
+      ),
+      this.prisma.$queryRaw<Array<{ month: string; amount: string }>>(
+        Prisma.sql`
             SELECT
               to_char(date_trunc('month', payment."confirmedAt"), 'YYYY-MM') AS month,
               COALESCE(SUM(payment."amountPaid"), 0)::text AS amount
@@ -271,28 +500,28 @@ export class PrismaAdminRepository implements AdminRepository {
             GROUP BY date_trunc('month', payment."confirmedAt")
             ORDER BY date_trunc('month', payment."confirmedAt") ASC
           `,
-        ),
-        this.prisma.user.findMany({
-          where: { role: "CUSTOMER" },
-          select: userSummarySelect,
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          take: 5,
-        }),
-        this.prisma.salaryPayment.findMany({
-          where: { mode: "Live", user: { is: { role: "CUSTOMER" } } },
-          select: {
-            id: true,
-            userId: true,
-            transactionReference: true,
-            amountPaid: true,
-            currency: true,
-            confirmedAt: true,
-            user: { select: { name: true } },
-          },
-          orderBy: [{ confirmedAt: "desc" }, { id: "desc" }],
-          take: 5,
-        }),
-      ]);
+      ),
+      this.prisma.user.findMany({
+        where: { role: "CUSTOMER" },
+        select: userSummarySelect,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: 7,
+      }),
+      this.prisma.salaryPayment.findMany({
+        where: { mode: "Live", user: { is: { role: "CUSTOMER" } } },
+        select: {
+          id: true,
+          userId: true,
+          transactionReference: true,
+          amountPaid: true,
+          currency: true,
+          confirmedAt: true,
+          user: { select: { name: true, email: true } },
+        },
+        orderBy: [{ confirmedAt: "desc" }, { id: "desc" }],
+        take: 7,
+      }),
+    ]);
 
     const counts = new Map(
       kycCounts.map((row) => [row.status, Number(row.count)]),
@@ -324,6 +553,7 @@ export class PrismaAdminRepository implements AdminRepository {
         id: payment.id,
         userId: payment.userId,
         userName: payment.user.name,
+        userEmail: payment.user.email,
         reference: payment.transactionReference,
         amountPaid: formatMinorUnits(payment.amountPaid),
         currency: payment.currency,
@@ -413,9 +643,12 @@ export class PrismaAdminRepository implements AdminRepository {
         id: user.id,
         name: user.name,
         email: user.email,
+        image: user.image,
         emailVerified: user.emailVerified,
         phoneNumber: user.phoneNumber,
         country: user.country,
+        expectedSalaryDay: user.expectedSalaryDay,
+        activeSplitRuleCount: user.splitRules.length,
         createdAt: user.createdAt,
         verification: {
           status: getAdminVerificationStatus(user.kycVerifications[0]?.status),
@@ -427,8 +660,7 @@ export class PrismaAdminRepository implements AdminRepository {
           status: getAdminVerificationStatus(
             user.salaryAccountIdentityVerifications[0]?.status,
           ),
-          method:
-            user.salaryAccountIdentityVerifications[0]?.method ?? null,
+          method: user.salaryAccountIdentityVerifications[0]?.method ?? null,
           identifierLast4:
             user.salaryAccountIdentityVerifications[0]?.identifierLast4 ?? null,
           verifiedAt:
@@ -443,44 +675,6 @@ export class PrismaAdminRepository implements AdminRepository {
           createdAt: account.createdAt,
         })),
       },
-      transactions: user.transactions.map((transaction) => {
-        const creditAmount = transaction.entries
-          .filter((entry) => entry.direction === LedgerEntryDirection.CREDIT)
-          .reduce((total, entry) => total + entry.amount, 0n);
-        const debitAmount = transaction.entries
-          .filter((entry) => entry.direction === LedgerEntryDirection.DEBIT)
-          .reduce((total, entry) => total + entry.amount, 0n);
-        const amount =
-          transaction.splitAllocation?.actualAmount ??
-          transaction.salaryPayment?.amountPaid ??
-          transaction.splitAllocation?.requestedAmount ??
-          (creditAmount || debitAmount);
-        const destination =
-          transaction.beneficiary?.name ??
-          transaction.splitAllocation?.destinationName ??
-          transaction.entries
-            .map(
-              (entry) =>
-                entry.ledgerAccount.wallet?.name ??
-                entry.ledgerAccount.salaryAccount?.bankName,
-            )
-            .find((name) => name !== null && name !== undefined) ??
-          transaction.description ??
-          "PaySplit";
-
-        return {
-          id: transaction.id,
-          reference: transaction.reference,
-          type: transaction.type,
-          status: transaction.status,
-          description: transaction.description,
-          destination,
-          currency: transaction.currency,
-          amount: amount > 0n ? formatMinorUnits(amount) : null,
-          createdAt: transaction.createdAt,
-          postedAt: transaction.postedAt,
-        };
-      }),
       splitExecutions: user.splitExecutions.map((execution) => ({
         id: execution.id,
         reference: execution.reference,
@@ -535,5 +729,184 @@ export class PrismaAdminRepository implements AdminRepository {
         confirmedAt: payment.confirmedAt,
       })),
     };
+  }
+
+  async listUserTransactions(
+    userId: string,
+    query: AdminUserTransactionsQuery,
+  ): Promise<AdminUserTransactionList> {
+    const where = buildAdminUserTransactionWhere(userId, query);
+    const skip = (query.page - 1) * query.limit;
+    const [total, records] = await Promise.all([
+      this.prisma.ledgerTransaction.count({ where }),
+      this.prisma.ledgerTransaction.findMany({
+        where,
+        select: adminUserTransactionSelect,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip,
+        take: query.limit,
+      }),
+    ]);
+
+    return {
+      transactions: records.map(toAdminUserTransaction),
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.ceil(total / query.limit),
+    };
+  }
+
+  async listSalaryPayments(
+    query: AdminSalaryPaymentQuery,
+  ): Promise<AdminSalaryPaymentList> {
+    const search = query.search?.trim();
+    const where: Prisma.SalaryPaymentWhereInput = {
+      user: {
+        is: {
+          role: "CUSTOMER",
+        },
+      },
+      ...(query.userId ? { userId: query.userId } : {}),
+      ...(query.startDate || query.endDate
+        ? {
+            confirmedAt: {
+              ...(query.startDate ? { gte: new Date(query.startDate) } : {}),
+              ...(query.endDate
+                ? { lte: new Date(`${query.endDate}T23:59:59.999Z`) }
+                : {}),
+            },
+          }
+        : {}),
+      ...(search
+        ? {
+            OR: [
+              {
+                transactionReference: { contains: search, mode: "insensitive" },
+              },
+              {
+                providerTransactionId: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+              {
+                user: {
+                  is: { name: { contains: search, mode: "insensitive" } },
+                },
+              },
+              {
+                user: {
+                  is: { email: { contains: search, mode: "insensitive" } },
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+    const skip = (query.page - 1) * query.limit;
+    const [total, records] = await Promise.all([
+      this.prisma.salaryPayment.count({ where }),
+      this.prisma.salaryPayment.findMany({
+        where,
+        select: {
+          id: true,
+          userId: true,
+          transactionReference: true,
+          amountPaid: true,
+          currency: true,
+          confirmedAt: true,
+          user: { select: { name: true } },
+        },
+        orderBy: [{ confirmedAt: "desc" }, { id: "desc" }],
+        skip,
+        take: query.limit,
+      }),
+    ]);
+    return {
+      payments: records.map((payment) => ({
+        id: payment.id,
+        userId: payment.userId,
+        userName: payment.user.name,
+        reference: payment.transactionReference,
+        amountPaid: formatMinorUnits(payment.amountPaid),
+        currency: payment.currency,
+        confirmedAt: payment.confirmedAt,
+      })),
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.ceil(total / query.limit),
+    };
+  }
+
+  async findSplitExecution(
+    userId: string,
+    executionId: string,
+  ): Promise<AdminSplitExecutionDetail | null> {
+    const execution = await this.prisma.splitExecution.findFirst({
+      where: {
+        id: executionId,
+        userId,
+        user: { is: { role: "CUSTOMER" } },
+      },
+      include: {
+        user: { select: { name: true } },
+        allocations: {
+          orderBy: [{ priority: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+        },
+      },
+    });
+    if (!execution) return null;
+    return {
+      id: execution.id,
+      userId: execution.userId,
+      userName: execution.user.name,
+      reference: execution.reference,
+      trigger: execution.trigger,
+      status: execution.status,
+      currency: execution.currency,
+      sourceAmount: formatMinorUnits(execution.sourceAmount),
+      availableAmount: formatMinorUnits(execution.availableAmount),
+      remainingAmount: formatMinorUnits(execution.remainingAmount),
+      createdAt: execution.createdAt,
+      completedAt: execution.completedAt,
+      allocations: execution.allocations.map((allocation) => ({
+        id: allocation.id,
+        destinationName: allocation.destinationName,
+        destinationType: allocation.destinationType,
+        ruleName: allocation.ruleName,
+        priority: allocation.priority,
+        allocationMethod: allocation.allocationMethod,
+        allocationValue: allocation.allocationValue.toString(),
+        requestedAmount: formatMinorUnits(allocation.requestedAmount),
+        actualAmount:
+          allocation.actualAmount === null
+            ? null
+            : formatMinorUnits(allocation.actualAmount),
+        status: allocation.status,
+        reason: allocation.skipReason ?? allocation.failureReason,
+      })),
+    };
+  }
+
+  async findAdminProfile(userId: string): Promise<AdminProfile | null> {
+    const profile = await this.prisma.user.findFirst({
+      where: { id: userId, role: "ADMIN" },
+      select: { id: true, name: true, email: true, phoneNumber: true },
+    });
+    return profile;
+  }
+
+  async updateAdminProfile(
+    userId: string,
+    update: Partial<Pick<AdminProfile, "name" | "phoneNumber">>,
+  ): Promise<AdminProfile | null> {
+    const result = await this.prisma.user.updateMany({
+      where: { id: userId, role: "ADMIN" },
+      data: update,
+    });
+    if (result.count !== 1) return null;
+    return this.findAdminProfile(userId);
   }
 }

@@ -4,6 +4,7 @@ import { HePaidPaymentProvider } from "../../../shared/infrastructure/hepaid-pay
 import { PrismaKycRepository } from "../../kyc/infrastructure/prisma_kyc_repository.js";
 import { SalaryAccountService } from "../application/services.js";
 import { PrismaSalaryAccountRepository } from "../infrastructure/prisma_salary_account_repository.js";
+import { notificationService } from "../../notifications/api/dependencies.js";
 
 const paymentProvider = new HePaidPaymentProvider();
 const salaryAccountRepository = new PrismaSalaryAccountRepository(prisma);
@@ -14,4 +15,5 @@ export const salaryAccountService = new SalaryAccountService(
   salaryAccountRepository,
   kycRepository,
   settings.kycIdentifierHmacSecret,
+  notificationService,
 );

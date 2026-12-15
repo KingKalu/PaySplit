@@ -13,6 +13,7 @@ import {
   History,
   Trash2,
 } from "lucide-react";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { useDeleteBeneficiaryMutation } from "../../beneficiaries/mutations/use-delete-beneficiary-mutation";
 import type { Beneficiary } from "../../beneficiaries/api/beneficiaries-api";
@@ -244,7 +245,7 @@ export function BeneficiaryDetailPage({
               {beneficiary.name.trim().slice(0, 1).toUpperCase()}
             </span>
             <div>
-              <h1>{beneficiary.name}</h1>
+              <PageTitle>{beneficiary.name}</PageTitle>
               <p>
                 {beneficiary.bankName} · {beneficiary.category.toLowerCase()}
               </p>

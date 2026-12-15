@@ -100,7 +100,7 @@ export function BeneficiaryTable({
       </div>
       <div className={styles.beneficiaryTools}>
         <label className={styles.searchField}>
-          <Search aria-hidden="true" size={15} />
+          <Search aria-hidden="true" size={16} />
           <input
             ref={searchRef}
             aria-label="Search beneficiaries"

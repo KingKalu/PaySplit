@@ -33,8 +33,9 @@
 }
 
 .welcomeDialog {
-  width: min(100%, 650px);
-  padding: 42px 24px 24px;
+  width: min(100%, 662px);
+  padding: 0;
+  border-radius: 17px;
 }
 
 .dialogLogo {
@@ -45,7 +46,7 @@
 .dialogTitle {
   margin: 0;
   color: #111827;
-  font-size: 21px;
+  font-size: var(--app-section-heading-size);
   font-weight: 650;
   letter-spacing: -0.025em;
   line-height: 1.3;
@@ -55,7 +56,7 @@
   max-width: 390px;
   margin: 4px auto 22px;
   color: #68758a;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
@@ -81,7 +82,7 @@
   min-width: 0;
   gap: 7px;
   color: #344258;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
@@ -96,7 +97,7 @@
   background: #fff;
   color: #182538;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
   box-shadow: 0 1px 2px rgb(16 24 40 / 5%);
   transition:
@@ -132,14 +133,14 @@
   border: 0;
   background: none;
   color: #6b7789;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   cursor: pointer;
 }
 
 .fieldHint {
   color: #758196;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
 }
 
@@ -185,7 +186,7 @@
   background: #2da4ec;
   color: white;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -206,11 +207,11 @@
 .switchPrompt {
   margin: 18px 0 0;
   color: #747d8d;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .switchPrompt .textButton {
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .errorMessage,
@@ -219,7 +220,7 @@
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
   text-align: left;
 }
@@ -310,68 +311,107 @@
 .resendPrompt {
   margin: 12px 0 0;
   color: #68758a;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .resendPrompt .textButton {
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .welcomeContent {
-  padding-top: 15px;
+  padding: 0 20px;
+}
+
+.successArtwork {
+  position: relative;
+  display: grid;
+  height: 230px;
+  place-items: center;
+  margin: 0 -20px;
+  overflow: hidden;
+}
+
+.successArtwork::before {
+  position: absolute;
+  inset: -24px 0;
+  background: repeating-conic-gradient(
+    from -8deg at 50% 58%,
+    #fff 0deg 14deg,
+    #f7f8f9 14deg 29deg
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 58%,
+    transparent 0 62px,
+    #000 64px 190px,
+    transparent 195px
+  );
+  mask-image: radial-gradient(
+    ellipse at 50% 58%,
+    transparent 0 62px,
+    #000 64px 190px,
+    transparent 195px
+  );
+  content: "";
 }
 
 .successIcon {
+  position: relative;
+  z-index: 1;
   display: grid;
-  width: 86px;
-  height: 86px;
+  width: 118px;
+  height: 118px;
   place-items: center;
-  margin: 0 auto 22px;
-  border: 10px solid #e8f4fb;
+  margin: 0;
+  border: 0;
   border-radius: 50%;
-  background: linear-gradient(145deg, #102637, #259ee6);
+  background: linear-gradient(150deg, #06141d 8%, #123c5b 50%, #35a9e8);
   color: white;
-  font-size: 45px;
-  font-weight: 500;
-  line-height: 1;
 }
 
 .welcomeContent .dialogSubtitle {
-  margin-bottom: 22px;
+  max-width: 520px;
+  margin: 4px auto 16px;
+}
+
+.welcomeContent .dialogTitle {
+  font-size: 20px;
 }
 
 .welcomeCards {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-bottom: 22px;
+  margin-bottom: 0;
   text-align: left;
 }
 
 .welcomeCard {
-  padding: 17px;
+  min-height: 106px;
+  padding: 12px 19px;
   border: 1px solid #e3e6ea;
-  border-radius: 13px;
+  border-radius: 17px;
   background: #fff;
 }
 
 .stepLabel {
   display: inline-flex;
-  margin-bottom: 10px;
-  padding: 4px 9px;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 5px 11px;
   border-radius: 999px;
   background: #f1f3f6;
   color: #798397;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .welcomeCard h3 {
   margin: 0 0 5px;
   color: #222c3c;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .welcomeCard p {
@@ -379,6 +419,36 @@
   color: #68758a;
   font-size: 12px;
   line-height: 1.45;
+}
+
+.welcomeActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px -20px 0;
+  padding: 19px 20px 20px;
+  border-top: 1px solid #e7e9ed;
+}
+
+.secondaryButton {
+  display: inline-flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid #d5dce5;
+  border-radius: 11px;
+  background: #fff;
+  color: #3c4a60;
+  font: inherit;
+  font-size: var(--app-body-font-size);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.secondaryButton:hover {
+  background: #f7f9fc;
 }
 
 @media (max-width: 520px) {
@@ -391,11 +461,31 @@
   }
 
   .welcomeDialog {
-    padding: 38px 17px 20px;
+    padding: 0;
+  }
+
+  .welcomeContent {
+    padding: 0 16px;
+  }
+
+  .successArtwork {
+    height: 190px;
+    margin: 0 -16px;
+  }
+
+  .successIcon {
+    width: 104px;
+    height: 104px;
   }
 
   .nameFields,
   .welcomeCards {
     grid-template-columns: 1fr;
+  }
+
+  .welcomeActions {
+    grid-template-columns: 1fr;
+    margin: 16px -16px 0;
+    padding: 16px;
   }
 }

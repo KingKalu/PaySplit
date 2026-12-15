@@ -4,7 +4,12 @@ import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -22,6 +27,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  Users,
   WalletCards,
 } from "lucide-react";
 import {
@@ -38,6 +44,7 @@ import {
   YAxis,
 } from "recharts";
 import { assets } from "../../../config/assets";
+import { PageTitle } from "../../../components/page-title";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { useSignOutMutation } from "../../auth/mutations/use-auth-mutations";
 import {
@@ -821,9 +828,9 @@ export function DashboardPage() {
 
       <section className={styles.hero}>
         <div className={styles.heroGreeting}>
-          <h1>
+          <PageTitle>
             Good {greetingPeriod}, {greetingName}!
-          </h1>
+          </PageTitle>
           <p>{todayLabel}</p>
         </div>
         <DashboardBannerCarousel />
@@ -838,14 +845,7 @@ export function DashboardPage() {
           </button>
           <button
             className={styles.createWalletButton}
-            onClick={() => {
-              if (!isKycVerified) {
-                setShowOnboarding(true);
-                return;
-              }
-              setStep("wallet");
-              setShowSetup(true);
-            }}
+            onClick={() => router.push("/destinations?createWallet=1")}
             type="button"
           >
             <Plus aria-hidden="true" size={15} /> Create Wallet
@@ -1033,12 +1033,12 @@ export function DashboardPage() {
                 <XAxis
                   axisLine={{ stroke: "#e5e9ef" }}
                   dataKey="label"
-                  tick={{ fill: "#8791a0", fontSize: 11 }}
+                  tick={{ fill: "#8791a0", fontSize: 13 }}
                   tickLine={false}
                 />
                 <YAxis
                   axisLine={false}
-                  tick={{ fill: "#8791a0", fontSize: 10 }}
+                  tick={{ fill: "#8791a0", fontSize: 13 }}
                   tickFormatter={(value: number) => formatCompactMoney(value)}
                   tickLine={false}
                   width={48}
@@ -1048,7 +1048,7 @@ export function DashboardPage() {
                     border: "1px solid #e8ecf1",
                     borderRadius: 8,
                     boxShadow: "0 8px 24px rgb(22 37 58 / 10%)",
-                    fontSize: 12,
+                    fontSize: 13,
                   }}
                   formatter={(value, name) => [
                     formatMoney(String(value)),
@@ -1181,7 +1181,7 @@ export function DashboardPage() {
             </div>
             <div className={styles.activityTools}>
               <label className={styles.activitySearch}>
-                <Search aria-hidden="true" size={12} />
+                <Search aria-hidden="true" size={16} />
                 <input
                   aria-label="Search transactions"
                   onChange={(event) => setSearchText(event.target.value)}
@@ -1326,10 +1326,7 @@ export function DashboardPage() {
               <span>You have no Wallet to display yet.</span>
               <button
                 className={styles.smallPrimaryButton}
-                onClick={() => {
-                  setStep("wallet");
-                  setShowSetup(true);
-                }}
+                onClick={() => router.push("/destinations?createWallet=1")}
                 type="button"
               >
                 Create a Wallet
@@ -1497,7 +1494,7 @@ export function DashboardPage() {
                 className={styles.primaryButton}
                 onClick={() => {
                   setShowProfile(false);
-                  router.push("/kyc");
+                  router.push("/settings");
                 }}
                 type="button"
               >
@@ -1649,6 +1646,26 @@ export function DashboardPage() {
                           router.push("/kyc");
                           return;
                         }
+                        const hasWallets = (wallets.data?.length ?? 0) > 0;
+                        const hasBeneficiaries =
+                          (beneficiaries.data?.length ?? 0) > 0;
+                        const nextSetupStep: SetupStep = hasWallets
+                          ? hasBeneficiaries
+                            ? "rules"
+                            : "recipient"
+                          : "wallet";
+                        setStep(nextSetupStep);
+                        setFormError("");
+                        setDestinationId("");
+                        if (
+                          nextSetupStep === "rules" &&
+                          !hasWallets &&
+                          hasBeneficiaries
+                        ) {
+                          setDestinationType("BENEFICIARY");
+                        } else {
+                          setDestinationType("WALLET");
+                        }
                         setShowOnboarding(false);
                         setShowSetup(true);
                       }}
@@ -1696,7 +1713,15 @@ export function DashboardPage() {
               </p>
             </header>
 
-            <ol className={styles.progress} aria-label="Setup progress">
+            <ol
+              aria-label="Setup progress"
+              className={styles.progress}
+              style={
+                {
+                  "--progress": `${(stepIndex / (setupSteps.length - 1)) * 100}%`,
+                } as CSSProperties
+              }
+            >
               {setupSteps.map((item, index) => {
                 const isComplete = index < stepIndex;
                 const isActive = index === stepIndex;
@@ -1833,6 +1858,7 @@ export function DashboardPage() {
                         }
                         placeholder="e.g. ₦1,500,000"
                         required={hasTargetAmount}
+                        step="0.01"
                         type="number"
                         value={targetAmount}
                       />
@@ -2018,7 +2044,7 @@ export function DashboardPage() {
                       <input
                         maxLength={100}
                         onChange={(event) => setRuleName(event.target.value)}
-                        placeholder="e.g. Payment for rent"
+                        placeholder="e.g. Payment for gbese"
                         required
                         value={ruleName}
                       />
@@ -2052,7 +2078,9 @@ export function DashboardPage() {
                         }}
                         type="radio"
                       />
-                      <span className={styles.destinationOptionIcon}>▣</span>
+                      <span className={styles.destinationOptionIcon}>
+                        <WalletCards aria-hidden="true" size={18} />
+                      </span>
                       <span>
                         <strong>Move to Wallet</strong>
                         <small>Internal budget, savings account</small>
@@ -2068,7 +2096,9 @@ export function DashboardPage() {
                         }}
                         type="radio"
                       />
-                      <span className={styles.destinationOptionIcon}>◉</span>
+                      <span className={styles.destinationOptionIcon}>
+                        <Users aria-hidden="true" size={18} />
+                      </span>
                       <span>
                         <strong>Send to Beneficiary</strong>
                         <small>External bank payout</small>
@@ -2141,14 +2171,9 @@ export function DashboardPage() {
                     This rule will be saved as a draft. It won’t move money
                     until split execution is available.
                   </p>
-                  <footer className={styles.formFooter}>
-                    <button
-                      className={styles.secondaryButton}
-                      onClick={() => goToStep("recipient")}
-                      type="button"
-                    >
-                      Go Back
-                    </button>
+                  <footer
+                    className={`${styles.formFooter} ${styles.formFooterSingle}`}
+                  >
                     <button
                       className={styles.primaryButton}
                       disabled={createRule.isPending}
@@ -2165,14 +2190,14 @@ export function DashboardPage() {
           </section>
         </div>
       )}
-
+{/*
       {setupComplete && (
         <div className={styles.setupBanner} role="status">
           Your setup is saved.
           {hasDraftRules &&
             " Split rules are drafts and will not execute until split processing is enabled."}
         </div>
-      )}
+      )} */}
     </main>
   );
 }

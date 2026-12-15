@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { PageTitle } from "../../../components/page-title";
 import type {
   AdminUserSummary,
   AdminUsersQuery,
@@ -82,7 +83,7 @@ export function AdminUsersPage() {
       <div className={styles.pageHeading}>
         <div>
           <div className={styles.pageEyebrow}>Administration</div>
-          <h1 className={styles.pageTitle}>Manage users</h1>
+          <PageTitle className={styles.pageTitle}>Manage users</PageTitle>
           <p className={styles.pageDescription}>
             Search customer accounts and review their current verification status.
           </p>

@@ -15,7 +15,7 @@
   align-items: center;
   gap: 7px;
   color: #8b95a4;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .breadcrumbs a {
@@ -33,7 +33,7 @@
 .eyebrow {
   margin: 0 0 4px;
   color: #8290a1;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -42,7 +42,7 @@
 .heading h1 {
   margin: 0;
   color: #18263a;
-  font-size: clamp(22px, 2.3vw, 29px);
+  font-size: var(--page-title-size);
   font-weight: 650;
   letter-spacing: -0.035em;
 }
@@ -50,7 +50,7 @@
 .heading p:last-child {
   margin: 6px 0 0;
   color: #748093;
-  font-size: 12px;
+  font-size: var(--app-body-font-size);
 }
 
 .verifiedBadge {
@@ -62,7 +62,7 @@
   border-radius: 999px;
   color: #217db6;
   background: #f1f9ff;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   white-space: nowrap;
 }
 
@@ -119,21 +119,21 @@
   color: #fff;
   background: linear-gradient(145deg, #238cd0, #4c6fd1);
   box-shadow: 0 2px 8px rgb(30 94 151 / 15%);
-  font-size: 14px;
+  font-size: var(--app-body-font-size);
   font-weight: 700;
 }
 
 .profileIdentity h2 {
   margin: 0;
   color: #1d2b3c;
-  font-size: 17px;
+  font-size: var(--app-section-heading-size);
   font-weight: 650;
 }
 
 .profileIdentity p {
   margin: 4px 0 0;
   color: #8793a2;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .profileMeta {
@@ -154,12 +154,12 @@
 .accountNumberRow span,
 .accountDetails dt {
   color: #8893a1;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .profileMeta strong {
   color: #344153;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
   text-align: right;
 }
@@ -176,7 +176,7 @@
   color: #238bd0;
   background: #fff;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
@@ -193,7 +193,7 @@
 .photoHint {
   margin: 6px 0 0;
   color: #8995a4;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
@@ -209,13 +209,13 @@
 .helpCard h2 {
   margin: 0;
   color: #253348;
-  font-size: 12px;
+  font-size: var(--app-section-heading-size);
   font-weight: 620;
 }
 
 .cardHeading a {
   color: #218dd0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .statusActive {
@@ -223,7 +223,7 @@
   border-radius: 999px;
   color: #19824c;
   background: #eaf8f0;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 650;
 }
 
@@ -277,7 +277,7 @@
 .accountDetails dd {
   margin: 0;
   color: #344153;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
   text-align: right;
 }
@@ -285,7 +285,7 @@
 .inlineStatus {
   margin: 9px 0 0;
   color: #21834f;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountEmpty,
@@ -294,7 +294,7 @@
   justify-items: start;
   gap: 8px;
   color: #758297;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .accountEmpty > svg {
@@ -310,7 +310,7 @@
 .accountEmpty a,
 .emptyWallets a {
   color: #218dd0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
@@ -370,7 +370,7 @@
 .walletName strong {
   overflow: hidden;
   color: #263449;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -378,13 +378,13 @@
 
 .walletName small {
   color: #7e8997;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   text-transform: capitalize;
 }
 
 .walletBalance {
   color: #29364a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -414,13 +414,13 @@
 .helpCard p {
   margin: 0;
   color: #7f8a99;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.5;
 }
 
 .helpCard a {
   color: #218dd0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .settings {
@@ -448,14 +448,14 @@
 .sectionHeading h2 {
   margin: 1px 0 0;
   color: #263448;
-  font-size: 13px;
+  font-size: var(--app-section-heading-size);
   font-weight: 630;
 }
 
 .sectionHeading p {
   margin: 4px 0 0;
   color: #8390a0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.4;
 }
 
@@ -475,7 +475,7 @@
   align-content: start;
   gap: 5px;
   color: #344158;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
@@ -491,7 +491,7 @@
   color: #44536a;
   background: #fff;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
   transition:
     border-color 140ms ease,
@@ -511,7 +511,7 @@
 
 .field small {
   color: #8995a4;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
 }
 
@@ -546,7 +546,7 @@
   border-right: 1px solid #e3e8ee;
   color: #68768b;
   background: #f9fbfd;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .amountInput input {
@@ -583,7 +583,7 @@
 
 .formHint {
   color: #8793a1;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   line-height: 1.4;
 }
 
@@ -600,7 +600,7 @@
   background: #288ed0;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   transition:
     background 140ms ease,
@@ -623,7 +623,7 @@
   align-items: center;
   gap: 5px;
   margin: 9px 0 0;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .errorMessage {
@@ -653,7 +653,7 @@
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   white-space: nowrap;
 }
 
@@ -676,7 +676,7 @@
 .notificationNotice {
   margin: 1px 0 5px;
   color: #64748a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   line-height: 1.45;
 }
 
@@ -699,14 +699,14 @@
 .preferenceRow strong,
 .passwordRow strong {
   color: #344158;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 550;
 }
 
 .preferenceRow span,
 .passwordRow span {
   color: #8a95a3;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
 }
 
 .requiredLabel {
@@ -756,14 +756,14 @@
 
 .channelUnavailable strong {
   color: #415169;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
 .channelUnavailable p {
   margin: 4px 0 0;
   color: #8793a1;
-  font-size: 9px;
+  font-size: var(--app-body-font-size);
   line-height: 1.45;
 }
 
@@ -810,7 +810,7 @@
   padding: 24px;
   color: #627186;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--app-body-font-size);
 }
 
 .state p {
@@ -826,21 +826,21 @@
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
 }
 
 .mutedText {
   margin: 0;
   color: #8793a1;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .inlineError {
   display: grid;
   gap: 5px;
   color: #a64c4c;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .inlineError p {
@@ -861,7 +861,7 @@
 
 .searchPanel label {
   color: #66758a;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -869,18 +869,24 @@
 .searchPanel input {
   min-width: 0;
   flex: 1;
-  height: 30px;
-  padding: 0 8px;
-  border: 1px solid #e2e8ef;
-  border-radius: 7px;
+  height: var(--app-search-control-height);
+  padding: 0 11px;
+  border: 1px solid var(--app-search-border-color);
+  border-radius: var(--app-search-border-radius);
   outline: none;
-  color: #344158;
+  color: var(--app-search-text-color);
+  background: var(--app-search-background);
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .searchPanel input:focus {
-  border-color: #51a9eb;
+  border-color: var(--app-search-focus-border-color);
+  box-shadow: var(--app-search-focus-shadow);
+}
+
+.searchPanel input::placeholder {
+  color: var(--app-search-placeholder-color);
 }
 
 .searchPanel button {
@@ -890,7 +896,7 @@
   background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--app-body-font-size);
 }
 
 .emptySearch {
@@ -899,7 +905,7 @@
   border-radius: 12px;
   color: #7c8998;
   background: #fbfcfe;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   text-align: center;
 }
 
@@ -923,7 +929,7 @@
 
   .channelTabs button {
     padding: 0 7px;
-    font-size: 8px;
+    font-size: var(--app-body-font-size);
   }
 }
 
@@ -956,7 +962,7 @@
   }
 
   .cardHeading h2 {
-    font-size: 11px;
+    font-size: var(--app-section-heading-size);
   }
 }
 
@@ -1009,7 +1015,7 @@
   .channelTabs button {
     flex: 1;
     padding: 0 5px;
-    font-size: 8px;
+    font-size: var(--app-body-font-size);
   }
 
   .preferenceRow,

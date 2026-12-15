@@ -14,6 +14,9 @@ export class SplitExecutionService {
   constructor(
     private readonly repository: SplitExecutionRepository,
     private readonly paymentProvider?: PaymentProvider,
+    private readonly notificationService?: {
+      notifyTransfer(allocationId: string, succeeded: boolean): Promise<void>;
+    },
   ) {}
 
   ensureAutomaticForSalaryPayment(
@@ -103,6 +106,7 @@ export class SplitExecutionService {
         allocation.id,
         "Beneficiary transfer provider is unavailable",
       );
+      await this.notificationService?.notifyTransfer(allocation.id, false);
       return;
     }
 
@@ -116,6 +120,7 @@ export class SplitExecutionService {
         allocation.id,
         "Beneficiary bank details are unavailable",
       );
+      await this.notificationService?.notifyTransfer(allocation.id, false);
       return;
     }
 
@@ -125,6 +130,7 @@ export class SplitExecutionService {
           allocation.id,
           "Beneficiary transfer reference is unavailable",
         );
+        await this.notificationService?.notifyTransfer(allocation.id, false);
         return;
       }
 
@@ -164,18 +170,21 @@ export class SplitExecutionService {
             allocation.id,
             BigInt(result.fee),
           );
+          await this.notificationService?.notifyTransfer(allocation.id, true);
           return;
         case "FAILED":
           await this.repository.markBeneficiaryTransferFailed(
             allocation.id,
             result.failureReason ?? "Beneficiary transfer failed",
           );
+          await this.notificationService?.notifyTransfer(allocation.id, false);
           return;
         case "REVERSED":
           await this.repository.markBeneficiaryTransferReversed(
             allocation.id,
             result.failureReason ?? "Beneficiary transfer was reversed",
           );
+          await this.notificationService?.notifyTransfer(allocation.id, false);
           return;
         case "PENDING":
         case "PROCESSING":
@@ -194,6 +203,7 @@ export class SplitExecutionService {
           ? error.message
           : "Beneficiary transfer provider request failed";
       await this.repository.markBeneficiaryTransferFailed(allocation.id, reason);
+      await this.notificationService?.notifyTransfer(allocation.id, false);
     }
   }
 
