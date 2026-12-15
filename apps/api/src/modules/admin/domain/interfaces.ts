@@ -20,8 +20,23 @@ export type AdminUserSummary = {
   salaryAccountCount: number;
 };
 
+export type AdminManagedUserSummary = AdminUserSummary & {
+  country: string | null;
+  expectedSalaryDay: number | null;
+  verificationMethod: string | null;
+  monthlySalaryAmount: string | null;
+  salaryAccount: {
+    bankName: string;
+    accountNumber: string;
+  } | null;
+  totalSalaryPaid: Array<{
+    currency: string;
+    amount: string;
+  }>;
+};
+
 export type AdminUserList = {
-  users: AdminUserSummary[];
+  users: AdminManagedUserSummary[];
   page: number;
   limit: number;
   total: number;

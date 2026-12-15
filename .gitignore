@@ -29,6 +29,7 @@ out/
 build
 dist
 apps/api/src/generated/prisma/
+docs/project-defense-guide.html
 
 
 # Debug

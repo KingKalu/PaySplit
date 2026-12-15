@@ -59,3 +59,10 @@ export const getTransactions = async (
   });
   return data;
 };
+
+export const getTransactionStatementCsv = async (): Promise<Blob> => {
+  const { data } = await apiClient.get<Blob>("/transactions/statement/csv", {
+    responseType: "blob",
+  });
+  return data;
+};

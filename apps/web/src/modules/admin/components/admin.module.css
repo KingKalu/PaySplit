@@ -1,7 +1,7 @@
 .console {
   min-height: 100vh;
-  color: #17263d;
-  background: #f5f7fb;
+  color: var(--app-text-color);
+  background: var(--app-page-background);
   font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 
@@ -78,7 +78,9 @@
   color: #6b798c;
   font-size: var(--app-body-font-size);
   font-weight: 600;
-  transition: color 140ms ease, background 140ms ease;
+  transition:
+    color 140ms ease,
+    background 140ms ease;
 }
 
 .navLink:hover,
@@ -282,12 +284,12 @@
 
 .primaryButton {
   color: #fff;
-  background: #367de1;
+  background: var(--app-accent-strong);
   cursor: pointer;
 }
 
 .primaryButton:hover {
-  background: #286dce;
+  background: #087dc8;
 }
 
 .primaryButton:disabled {
@@ -318,10 +320,10 @@
 
 .statCard,
 .panel {
-  border: 1px solid #e9edf4;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 2px 6px rgb(23 43 70 / 2%);
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
+  background: var(--app-surface);
+  box-shadow: var(--app-surface-shadow);
 }
 
 .statCard {
@@ -892,20 +894,20 @@
   min-height: 100vh;
   place-items: center;
   padding: 28px 18px;
-  color: #203651;
+  color: var(--app-text-color);
   background:
-    radial-gradient(ellipse at 82% 10%, rgb(77 142 230 / 9%), transparent 32%),
-    #f6f8fc;
+    radial-gradient(ellipse at 82% 10%, rgb(22 143 232 / 8%), transparent 32%),
+    var(--app-page-background);
   font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 
 .authCard {
   width: min(430px, 100%);
   padding: 34px;
-  border: 1px solid #e6ebf3;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 16px 55px rgb(34 64 102 / 9%);
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
+  background: var(--app-surface);
+  box-shadow: 0 16px 55px rgb(22 37 59 / 9%);
 }
 
 .authLogo {
@@ -913,9 +915,9 @@
   align-items: center;
   gap: 9px;
   margin-bottom: 32px;
-  color: #163150;
-  font-size: 17px;
-  font-weight: 750;
+  color: #17191c;
+  font-size: 15px;
+  font-weight: 650;
 }
 
 .authHeading {
@@ -999,15 +1001,15 @@
   place-content: center;
   justify-items: center;
   gap: 12px;
-  color: #8492a4;
-  background: #f5f7fb;
+  color: var(--app-muted-color);
+  background: var(--app-page-background);
   font-size: var(--app-body-font-size);
   text-align: center;
 }
 
 .accessState h1 {
   margin-bottom: 7px;
-  color: #263d59;
+  color: #17191c;
   font-size: var(--page-title-size);
 }
 
@@ -1019,7 +1021,7 @@
   width: 24px;
   height: 24px;
   border: 2px solid #dbe7f6;
-  border-top-color: #4384e6;
+  border-top-color: var(--app-accent-strong);
   border-radius: 50%;
   animation: spin 750ms linear infinite;
 }
@@ -1307,7 +1309,9 @@
   font: inherit;
   font-size: var(--app-body-font-size);
   font-weight: 400;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .loginInput::placeholder {
@@ -1405,7 +1409,9 @@
   font-size: var(--app-body-font-size);
   font-weight: 600;
   cursor: pointer;
-  transition: background 140ms ease, box-shadow 140ms ease;
+  transition:
+    background 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .loginSubmit:hover:not(:disabled) {
@@ -1689,12 +1695,7 @@
   min-height: 100%;
   padding: 14px;
   border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    #eaf6ff 0%,
-    #f2faff 34%,
-    #fff 76%
-  );
+  background: linear-gradient(180deg, #eaf6ff 0%, #f2faff 34%, #fff 76%);
 }
 
 .settingsProfileIdentity {
@@ -2057,21 +2058,33 @@
 }
 
 .overviewConsole {
-  min-height: 100vh;
-  background: #f8fafc;
-  color: #233044;
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: 6px 7px 6px 10px;
+  background: #444;
+  color: var(--app-text-color);
+  color-scheme: light;
+}
+
+.overviewApp {
+  display: flex;
+  min-height: calc(100svh - 12px);
+  flex-direction: column;
+  border: 1px solid #e7e7e7;
+  background: var(--app-page-background);
 }
 
 .overviewTopbar {
   position: relative;
   z-index: 5;
   display: grid;
-  grid-template-columns: minmax(170px, 1fr) auto minmax(170px, 1fr);
+  height: var(--app-header-height);
+  flex: 0 0 var(--app-header-height);
+  grid-template-columns: minmax(140px, 1fr) auto minmax(140px, 1fr);
   align-items: center;
-  min-height: 36px;
-  padding: 0 clamp(20px, 3vw, 44px);
-  border-bottom: 1px solid #e9ebef;
-  background: #fff;
+  padding: 0 22px 0 26px;
+  border-bottom: 1px solid var(--app-border-color);
+  background: var(--app-surface);
 }
 
 .overviewBrand {
@@ -2079,53 +2092,59 @@
   width: fit-content;
   align-items: center;
   gap: 6px;
-  color: #1e2b40;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  color: #141414;
+  font-size: var(--app-body-font-size);
+  font-weight: 550;
+  letter-spacing: -0.025em;
   text-decoration: none;
 }
 
 .overviewBrand img {
   display: block;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
 }
 
 .overviewNavigation {
   display: flex;
-  height: 36px;
-  align-items: stretch;
+  height: 100%;
+  align-items: center;
   justify-content: center;
-  gap: clamp(13px, 1.8vw, 22px);
+  gap: 2px;
 }
 
 .overviewNavLink {
   position: relative;
   display: inline-flex;
+  height: 100%;
   align-items: center;
-  color: #687587;
-  font-size: 9px;
-  font-weight: 500;
+  justify-content: center;
+  padding: 0 8px;
+  color: #333;
+  font-size: var(--app-body-font-size);
+  font-weight: 450;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .overviewNavLink:hover,
 .overviewNavLinkActive {
-  color: #2874df;
+  color: var(--app-accent-color);
 }
 
 .overviewNavLinkActive {
-  font-weight: 600;
+  color: #1d1d1d;
+  font-weight: 650;
 }
 
 .overviewNavLinkActive::after {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: -1px;
   left: 0;
   height: 2px;
-  background: #347fe8;
+  background: var(--app-accent-strong);
   content: "";
 }
 
@@ -2138,10 +2157,13 @@
 
 .overviewHeaderIcon {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   place-items: center;
-  color: #637086;
+  border: 1px solid var(--app-border-color);
+  border-radius: 9px;
+  background: var(--app-surface);
+  color: #252525;
 }
 
 .overviewProfile {
@@ -2150,29 +2172,30 @@
 
 .overviewProfileButton {
   display: inline-flex;
-  min-height: 26px;
+  min-height: 28px;
   align-items: center;
-  gap: 5px;
-  padding: 3px 0 3px 4px;
-  border: 0;
-  background: transparent;
-  color: #29364a;
+  gap: 7px;
+  padding: 0 8px;
+  border: 1px solid var(--app-border-color);
+  border-radius: 9px;
+  background: var(--app-surface);
+  color: #252525;
   cursor: pointer;
   font: inherit;
-  font-size: 9px;
-  font-weight: 600;
+  font-size: var(--app-body-font-size);
+  font-weight: 500;
 }
 
 .overviewAvatar {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   place-items: center;
   border: 1px solid #dfe7f3;
   border-radius: 50%;
   background: #eaf1fb;
   color: #3576d5;
-  font-size: 7px;
+  font-size: 9px;
   font-weight: 700;
 }
 
@@ -2238,15 +2261,17 @@
 }
 
 .overviewContent {
-  width: min(100%, 1600px);
+  width: min(100%, 1440px);
   margin: 0 auto;
-  padding: 15px clamp(18px, 2.5vw, 36px) 40px;
+  flex: 1;
+  padding: 16px 13px 28px;
+  background: var(--app-page-background);
 }
 
 .overviewDashboard {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
 .overviewGreeting {
@@ -2270,7 +2295,7 @@
 .overviewGreeting p {
   margin: 0;
   color: #697587;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 400;
 }
 
@@ -2285,8 +2310,8 @@
   min-height: 112px;
   flex-direction: column;
   padding: 14px 14px 11px;
-  border: 1px solid #edf2f8;
-  border-radius: 11px;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
   background: linear-gradient(180deg, #edf6ff 0%, #fff 100%);
 }
 
@@ -2295,7 +2320,7 @@
   align-items: center;
   gap: 4px;
   color: #657185;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
   font-weight: 500;
 }
 
@@ -2326,7 +2351,7 @@
   margin-top: auto;
   padding-top: 7px;
   color: #8993a1;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .overviewStatFootnote a {
@@ -2350,7 +2375,7 @@
   align-items: stretch;
   gap: 11px;
   padding: 10px;
-  border: 1px solid #e6e8ec;
+  border: 1px solid var(--app-border-color);
   border-radius: 21px;
   background: #fff;
 }
@@ -2361,9 +2386,9 @@
   min-height: 431px;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #e6e7ea;
-  border-radius: 15px;
-  background: #fafafa;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
+  background: var(--app-surface);
 }
 
 .overviewPanelHeader {
@@ -2379,7 +2404,7 @@
   overflow: hidden;
   margin: 0;
   color: #263348;
-  font-size: 12px;
+  font-size: var(--app-section-heading-size);
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2389,14 +2414,14 @@
   display: flex;
   width: min(32%, 110px);
   min-width: 90px;
-  height: 29px;
+  height: 34px;
   flex: 0 0 auto;
   align-items: center;
   gap: 7px;
   padding: 0 8px;
-  border: 1px solid #e5e8ed;
-  border-radius: var(--app-search-control-radius, 7px);
-  background: #fff;
+  border: 1px solid var(--app-search-border-color);
+  border-radius: var(--app-control-radius);
+  background: var(--app-surface);
   color: #8691a0;
 }
 
@@ -2414,7 +2439,7 @@
   background: transparent;
   color: #303d51;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--app-body-font-size);
 }
 
 .overviewSearch input::placeholder {
@@ -2431,9 +2456,9 @@
   flex: 1;
   overflow-x: auto;
   margin: 0 6px;
-  border: 1px solid #e8e9eb;
-  border-radius: 11px;
-  background: #fff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 10px;
+  background: var(--app-surface);
 }
 
 .overviewTable {
@@ -2444,14 +2469,14 @@
 }
 
 .overviewTable thead {
-  height: 31px;
+  height: 38px;
   background: #f5f7fa;
 }
 
 .overviewTable th {
   padding: 0 9px;
   color: #687486;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.025em;
   text-transform: uppercase;
@@ -2459,11 +2484,11 @@
 }
 
 .overviewTable td {
-  height: 44px;
+  height: 50px;
   padding: 6px 9px;
   border-bottom: 1px solid #eff1f4;
   color: #586579;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -2481,23 +2506,23 @@
 
 .overviewPrimaryText {
   color: #2a374b;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .overviewSecondaryText {
   margin-top: 3px;
   color: #8a94a2;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .overviewStatusBadge {
   display: inline-flex;
-  min-height: 19px;
+  min-height: 22px;
   align-items: center;
   padding: 2px 7px;
   border-radius: 20px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
 }
@@ -2566,7 +2591,7 @@
   padding: 8px 14px;
   border-top: 1px solid #eff1f4;
   color: #8a94a2;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .overviewFooterLink {
@@ -2574,7 +2599,7 @@
   align-items: center;
   gap: 2px;
   color: #3478dc;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -2640,21 +2665,25 @@
 
 @media (max-width: 680px) {
   .overviewTopbar {
-    min-height: 63px;
+    height: auto;
+    min-height: var(--app-header-height);
+    flex-basis: auto;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 12px;
-    padding: 0 15px;
+    padding: 7px 14px 0;
   }
 
   .overviewNavigation {
-    height: 39px;
+    height: 35px;
     grid-column: 1 / -1;
-    gap: clamp(18px, 8vw, 40px);
-    border-top: 1px solid #f0f1f3;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 5px;
+    border-top: 1px solid #f0f0f0;
   }
 
   .overviewNavLink {
-    font-size: 11px;
+    font-size: var(--app-body-font-size);
   }
 
   .overviewHeaderActions {
@@ -2667,7 +2696,7 @@
   }
 
   .overviewContent {
-    padding: 20px 14px 28px;
+    padding: 14px 10px 24px;
   }
 
   .overviewDashboard {
@@ -2679,7 +2708,7 @@
   }
 
   .overviewGreeting p {
-    font-size: 10px;
+    font-size: 12px;
     text-align: left;
   }
 
@@ -2696,7 +2725,7 @@
 
   .overviewBrand {
     gap: 6px;
-    font-size: 10px;
+    font-size: var(--app-body-font-size);
   }
 
   .overviewBrand img {
@@ -2710,7 +2739,7 @@
 
   .overviewProfileButton {
     gap: 5px;
-    font-size: 11px;
+    font-size: var(--app-body-font-size);
   }
 
   .overviewProfileButton > span:nth-child(2) {
@@ -2718,8 +2747,8 @@
   }
 
   .overviewContent {
-    padding-right: 10px;
-    padding-left: 10px;
+    padding-right: 8px;
+    padding-left: 8px;
   }
 
   .overviewStatGrid {
@@ -2736,11 +2765,11 @@
   }
 
   .overviewStatLabel {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .overviewStatFootnote {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .overviewGreeting {
@@ -2757,7 +2786,7 @@
   }
 
   .overviewPanelHeader h2 {
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .overviewSearch {
@@ -2776,14 +2805,15 @@
 .userManagerPage {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .userManagerHeading h1 {
   margin: 0;
-  color: #242a31;
-  font-size: 15px;
-  font-weight: 500;
+  color: var(--app-text-color);
+  font-size: var(--page-title-size);
+  font-weight: 450;
+  letter-spacing: -0.025em;
   line-height: 1.2;
 }
 
@@ -2793,26 +2823,26 @@
   align-items: center;
   gap: 7px;
   margin-top: 6px;
-  color: #98a1ac;
-  font-size: 9px;
+  color: var(--app-muted-color);
+  font-size: var(--app-body-font-size);
 }
 
 .userBreadcrumbs a {
-  color: #3478dc;
+  color: var(--app-accent-color);
   text-decoration: none;
 }
 
 .userBreadcrumbs a:hover {
-  color: #155fc4;
+  color: #087dc8;
 }
 
 .userHeader {
-  min-height: 82px;
-  margin: 8px 0 0;
-  padding: 13px 15px;
-  border: 0;
-  border-radius: 16px;
-  background: #f7f7f8;
+  min-height: 92px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
+  background: linear-gradient(180deg, #eaf6ff 0%, #fff 76%);
   box-shadow: none;
 }
 
@@ -2858,16 +2888,16 @@
 
 .userNameLine .statusBadge {
   flex: 0 0 auto;
-  padding: 2px 6px;
-  font-size: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
   font-weight: 500;
 }
 
 .userMeta {
-  gap: 5px 10px;
-  margin-top: 5px;
-  color: #69727d;
-  font-size: 8px;
+  gap: 5px 12px;
+  margin-top: 6px;
+  color: #697587;
+  font-size: 12px;
 }
 
 .userSummaryGrid {
@@ -2879,11 +2909,11 @@
 .userSummaryCard {
   display: flex;
   min-width: 0;
-  min-height: 88px;
+  min-height: 108px;
   flex-direction: column;
-  padding: 11px 12px 9px;
-  border: 1px solid #edf2f8;
-  border-radius: 11px;
+  padding: 14px;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
   background: linear-gradient(180deg, #edf6ff 0%, #fff 100%);
 }
 
@@ -2892,8 +2922,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  color: #323941;
-  font-size: 9px;
+  color: #657185;
+  font-size: var(--app-body-font-size);
 }
 
 .userSummaryLabel svg {
@@ -2904,9 +2934,9 @@
 .userSummaryValue {
   display: block;
   overflow: hidden;
-  margin-top: 10px;
-  color: #20252b;
-  font-size: 18px;
+  margin-top: 11px;
+  color: #222f43;
+  font-size: 21px;
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -2919,89 +2949,104 @@
   overflow: hidden;
   margin-top: auto;
   padding-top: 5px;
-  color: #777f88;
-  font-size: 8px;
+  color: var(--app-muted-color);
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tabs {
   display: flex;
-  width: fit-content;
+  width: 100%;
+  overflow-x: auto;
   max-width: 100%;
   align-items: center;
-  gap: 2px;
+  gap: clamp(12px, 2vw, 24px);
   margin: 0;
-  padding: 4px;
-  border: 0;
-  border-radius: 8px;
-  background: #f3f4f5;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--app-border-color);
+  background: transparent;
 }
 
 .tabButton {
-  padding: 6px 8px;
-  border-radius: 6px;
-  color: #818891;
-  font-size: 8px;
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #7a8492;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--app-body-font-size);
   font-weight: 500;
 }
 
 .tabActive {
-  color: #252a30;
-  background: #e7e8ea;
+  color: var(--app-accent-color);
+  background: transparent;
 }
 
 .tabActive::after {
-  display: none;
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--app-accent-strong);
+  content: "";
 }
 
 .financialActivity {
   min-width: 0;
-  padding: 8px;
-  border: 1px solid #e5e7ea;
-  border-radius: 18px;
-  background: #fff;
+  padding: 12px;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
+  background: var(--app-surface);
 }
 
 .financialActivityHeader {
   display: flex;
-  min-height: 33px;
+  min-height: 42px;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 0 4px 7px 5px;
+  gap: 12px;
+  padding: 0 4px 10px;
 }
 
 .financialActivityHeader h2 {
   margin: 0;
-  color: #2a3036;
-  font-size: 11px;
-  font-weight: 500;
+  color: #27292c;
+  font-size: var(--app-section-heading-size);
+  font-weight: 450;
 }
 
 .financialActivityControls {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .activitySearch {
   display: flex;
-  width: 81px;
-  height: 24px;
+  width: min(220px, 28vw);
+  min-width: 140px;
+  height: 36px;
   align-items: center;
-  gap: 5px;
-  padding: 0 7px;
-  border: 1px solid #e4e7eb;
-  border-radius: 7px;
-  background: #fff;
-  color: #8d96a0;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid var(--app-search-border-color);
+  border-radius: var(--app-control-radius);
+  background: var(--app-surface);
+  color: var(--app-muted-color);
 }
 
 .activitySearch:focus-within {
-  border-color: #8eb6f2;
-  box-shadow: 0 0 0 2px rgb(55 126 228 / 10%);
+  border-color: var(--app-search-focus-border-color);
+  box-shadow: var(--app-search-focus-shadow);
 }
 
 .activitySearch input {
@@ -3011,9 +3056,9 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #303d51;
+  color: var(--app-search-text-color);
   font: inherit;
-  font-size: 8px;
+  font-size: var(--app-body-font-size);
 }
 
 .activitySearch input::placeholder {
@@ -3024,38 +3069,38 @@
 .activityFilters {
   display: flex;
   align-items: center;
-  gap: 0;
-  padding: 2px;
-  border: 1px solid #e7e8eb;
-  border-radius: 7px;
-  background: #fff;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-control-radius);
+  background: var(--app-surface);
 }
 
 .activityFilters button {
-  min-height: 18px;
-  padding: 0 6px;
+  min-height: 28px;
+  padding: 0 9px;
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #68717b;
+  color: #687587;
   cursor: pointer;
   font: inherit;
-  font-size: 8px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .activityFilters button:hover,
 .activityFilters .activityFilterActive {
-  background: #f1f2f4;
-  color: #252a30;
+  background: var(--app-accent-soft);
+  color: var(--app-accent-color);
 }
 
 .activityTableWrap {
   min-width: 0;
   overflow-x: auto;
-  border: 1px solid #e5e7e9;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--app-border-color);
+  border-radius: 10px;
+  background: var(--app-surface);
 }
 
 .activityTable {
@@ -3067,34 +3112,34 @@
 }
 
 .activityTable th {
-  height: 25px;
-  padding: 0 9px;
+  height: 38px;
+  padding: 0 10px;
   border-bottom: 1px solid #eceef0;
-  color: #7a828b;
-  background: #fff;
-  font-size: 7px;
-  font-weight: 500;
+  color: #687587;
+  background: #f7f9fc;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .activityTable td {
-  height: 30px;
-  padding: 3px 9px;
-  border-bottom: 1px solid #eceef0;
-  color: #3e454d;
-  font-size: 8px;
+  height: 44px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #eff1f4;
+  color: #586579;
+  font-size: 12px;
 }
 
 .activityTable .activitySelectCell {
-  width: 27px;
-  padding-right: 4px;
-  padding-left: 7px;
+  width: 34px;
+  padding-right: 5px;
+  padding-left: 8px;
   text-align: center;
 }
 
 .activitySelectCell input {
   display: block;
-  width: 9px;
-  height: 9px;
+  width: 13px;
+  height: 13px;
   margin: 0 auto;
   accent-color: #3478dc;
   cursor: pointer;
@@ -3123,8 +3168,8 @@
 
 .activityDestinationIcon {
   display: inline-grid;
-  width: 12px;
-  height: 12px;
+  width: 18px;
+  height: 18px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 4px;
@@ -3153,18 +3198,18 @@
   display: inline-block;
   max-width: 110px;
   overflow: hidden;
-  padding: 3px 7px;
-  border: 1px solid #e6e8eb;
+  padding: 4px 7px;
+  border: 1px solid var(--app-border-color);
   border-radius: 6px;
-  background: #f8f8f8;
+  background: #f7f9fc;
   color: #4a5159;
-  font-size: 8px;
+  font-size: 11px;
   text-overflow: ellipsis;
 }
 
 .activityTable .statusBadge {
-  padding: 2px 6px;
-  font-size: 7px;
+  padding: 4px 7px;
+  font-size: 10px;
   font-weight: 500;
 }
 
@@ -3219,13 +3264,13 @@
 
 .activityPagination {
   display: flex;
-  min-height: 34px;
+  min-height: 40px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 5px 2px 0;
-  color: #858d96;
-  font-size: 8px;
+  color: var(--app-muted-color);
+  font-size: 12px;
 }
 
 .activityPaginationControls {
@@ -3236,8 +3281,8 @@
 
 .activityPaginationControls button {
   display: grid;
-  min-width: 20px;
-  height: 20px;
+  min-width: 28px;
+  height: 28px;
   place-items: center;
   padding: 0 4px;
   border: 0;
@@ -3246,7 +3291,7 @@
   color: #22282e;
   cursor: pointer;
   font: inherit;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .activityPaginationControls button:disabled {
@@ -3256,16 +3301,16 @@
 
 .activityPaginationEllipsis {
   display: grid;
-  min-width: 16px;
-  height: 20px;
+  min-width: 20px;
+  height: 28px;
   place-items: center;
   color: #22282e;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .activityPaginationControls .activityCurrentPage {
-  background: #111315;
-  color: #fff;
+  background: var(--app-accent-soft);
+  color: var(--app-accent-color);
 }
 
 .userManagerState {
@@ -3273,9 +3318,9 @@
   min-height: 240px;
   place-items: center;
   padding: 24px;
-  border: 1px solid #e7e9ed;
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
+  background: var(--app-surface);
   color: #6d7888;
   font-size: 13px;
   text-align: center;
@@ -3313,7 +3358,7 @@
   }
 
   .financialActivity {
-    padding: 6px;
+    padding: 9px;
   }
 
   .financialActivityHeader {
@@ -3324,7 +3369,14 @@
 
   .financialActivityControls {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  .activitySearch {
+    width: auto;
+    flex: 1 1 160px;
+    min-width: 0;
   }
 }
 
@@ -3340,7 +3392,7 @@
   }
 
   .userNameLine h2 {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .userMeta {
@@ -3354,7 +3406,7 @@
   }
 
   .userSummaryLabel {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .userSummaryValue {
@@ -3362,11 +3414,171 @@
   }
 
   .userSummaryFootnote {
-    font-size: 7px;
+    font-size: 11px;
   }
 
   .activityPagination {
     align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.usersPageTitle {
+  color: #25292e;
+  font-size: var(--page-title-size);
+  font-weight: 450;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.manageUsersSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.manageUsersSummaryGrid .userSummaryCard {
+  min-height: 108px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #eaf5ff 0%, #fff 100%);
+  box-shadow: none;
+}
+
+.manageUsersSummaryGrid .userSummaryValue {
+  margin-top: 11px;
+}
+
+.manageUsersSummaryUnavailable {
+  display: flex;
+  min-height: 108px;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--app-border-color);
+  border-radius: var(--app-card-radius);
+  background: var(--app-surface);
+  color: #687587;
+  text-align: center;
+}
+
+.manageUsersTable {
+  min-width: 1180px;
+}
+
+.manageUsersTable th {
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.manageUsersTable td {
+  vertical-align: middle;
+}
+
+.manageUsersEmployee,
+.manageUsersAccount,
+.manageUsersVerification,
+.manageUsersMoney {
+  display: table-cell;
+}
+
+.manageUsersEmployee strong,
+.manageUsersEmployee span,
+.manageUsersAccount strong,
+.manageUsersAccount span,
+.manageUsersVerification > span:last-child,
+.manageUsersMoney > span {
+  display: block;
+}
+
+.manageUsersEmployee strong,
+.manageUsersAccount strong {
+  color: #273448;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.manageUsersEmployee span,
+.manageUsersAccount span,
+.manageUsersVerification > span:last-child {
+  margin-top: 3px;
+  color: #929ba6;
+  font-size: 10px;
+}
+
+.manageUsersVerification .statusBadge {
+  width: fit-content;
+  padding: 3px 6px;
+  font-size: 10px;
+}
+
+.manageUsersMoney {
+  color: #28364b !important;
+  font-weight: 550;
+}
+
+.manageUsersMoney > span + span {
+  margin-top: 3px;
+}
+
+.manageUsersActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.manageUsersPayButton {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid #2da4ec;
+  border-radius: 6px;
+  background: #2da4ec;
+  color: #fff;
+  cursor: not-allowed;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  opacity: 0.58;
+  white-space: nowrap;
+}
+
+.manageUsersDetailsButton {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--app-border-color);
+  border-radius: 50%;
+  background: #fff;
+  color: #505b68;
+}
+
+.manageUsersDetailsButton:hover {
+  border-color: #b7dafa;
+  color: var(--app-accent-color);
+}
+
+.manageUsersPaginationControls .activityCurrentPage {
+  background: #161616;
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .manageUsersSummaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .manageUsersSummaryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manageUsersSummaryUnavailable {
+    align-items: stretch;
     flex-direction: column;
   }
 }

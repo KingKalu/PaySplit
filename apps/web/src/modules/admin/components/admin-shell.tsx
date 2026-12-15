@@ -4,12 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Bell,
-  ChevronDown,
-  LogOut,
-  Search,
-} from "lucide-react";
+import { Bell, ChevronDown, LogOut, Search } from "lucide-react";
 import { useSignOutMutation } from "../../auth/mutations/use-auth-mutations";
 import { useCurrentUserQuery } from "../../auth/queries/use-current-user-query";
 import { assets } from "../../../config/assets";
@@ -39,7 +34,11 @@ export function AdminGuard({ children }: { children: ReactNode }) {
         <div>
           <h1>Could not verify admin access</h1>
           <p>Check your connection and try again.</p>
-          <button type="button" className={styles.primaryButton} onClick={() => void refetch()}>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => void refetch()}
+          >
             Try again
           </button>
         </div>
@@ -106,7 +105,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <span>Paysplit</span>
             </Link>
 
-            <nav className={styles.settingsNavigation} aria-label="Admin navigation">
+            <nav
+              className={styles.settingsNavigation}
+              aria-label="Admin navigation"
+            >
               {settingsNavigation.map(({ href, label }) => {
                 const active =
                   href === "/admin"
@@ -133,7 +135,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 <Bell size={15} strokeWidth={1.7} />
               </span>
               <span className={styles.settingsHeaderUser}>
-                <span className={styles.settingsHeaderAvatar} aria-hidden="true">
+                <span
+                  className={styles.settingsHeaderAvatar}
+                  aria-hidden="true"
+                >
                   {avatarInitials}
                 </span>
                 {firstName}
@@ -148,86 +153,93 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={styles.overviewConsole}>
-      <header className={styles.overviewTopbar}>
-        <Link
-          className={styles.overviewBrand}
-          href="/admin"
-          aria-label="PaySplit admin overview"
-        >
-          <Image
-            src={assets.brandMark}
-            alt=""
-            width={16}
-            height={16}
-            priority
-          />
-          <span>Paysplit</span>
-        </Link>
+      <div className={styles.overviewApp}>
+        <header className={styles.overviewTopbar}>
+          <Link
+            className={styles.overviewBrand}
+            href="/admin"
+            aria-label="PaySplit admin overview"
+          >
+            <Image
+              src={assets.brandMark}
+              alt=""
+              width={20}
+              height={20}
+              priority
+            />
+            <span>Paysplit</span>
+          </Link>
 
-        <nav className={styles.overviewNavigation} aria-label="Admin navigation">
-          {settingsNavigation.map(({ href, label }) => {
-            const active =
-              href === "/admin" ? pathname === href : pathname.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`${styles.overviewNavLink} ${active ? styles.overviewNavLinkActive : ""}`}
-                aria-current={active ? "page" : undefined}
-              >
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className={styles.overviewHeaderActions}>
-          <span className={styles.overviewHeaderIcon} aria-hidden="true">
-            <Search size={15} strokeWidth={1.7} />
-          </span>
-          <span className={styles.overviewHeaderIcon} aria-hidden="true">
-            <Bell size={15} strokeWidth={1.7} />
-          </span>
-          <div className={styles.overviewProfile}>
-            <button
-              type="button"
-              className={styles.overviewProfileButton}
-              aria-expanded={showUserMenu}
-              aria-label={`Account menu for ${firstName}`}
-              onClick={() => setShowUserMenu((open) => !open)}
-            >
-              <span className={styles.overviewAvatar} aria-hidden="true">
-                {avatarInitials}
-              </span>
-              <span>{firstName}</span>
-              <ChevronDown aria-hidden="true" size={12} />
-            </button>
-            {showUserMenu && (
-              <div className={styles.overviewProfileMenu}>
-                <div className={styles.overviewProfileIdentity}>
-                  <strong>{user?.name ?? "Administrator"}</strong>
-                  <span>Administrator</span>
-                </div>
-                <button
-                  type="button"
-                  className={styles.overviewSignOutButton}
-                  onClick={() => void handleSignOut()}
-                  disabled={signOutMutation.isPending}
+          <nav
+            className={styles.overviewNavigation}
+            aria-label="Admin navigation"
+          >
+            {settingsNavigation.map(({ href, label }) => {
+              const active =
+                href === "/admin"
+                  ? pathname === href
+                  : pathname.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`${styles.overviewNavLink} ${active ? styles.overviewNavLinkActive : ""}`}
+                  aria-current={active ? "page" : undefined}
                 >
-                  <LogOut size={15} />
-                  {signOutMutation.isPending ? "Signing out…" : "Sign out"}
-                </button>
-                {signOutError && (
-                  <p className={styles.overviewSignOutError} role="alert">
-                    {signOutError}
-                  </p>
-                )}
-              </div>
-            )}
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className={styles.overviewHeaderActions}>
+            <span className={styles.overviewHeaderIcon} aria-hidden="true">
+              <Search size={15} strokeWidth={1.7} />
+            </span>
+            <span className={styles.overviewHeaderIcon} aria-hidden="true">
+              <Bell size={15} strokeWidth={1.7} />
+            </span>
+            <div className={styles.overviewProfile}>
+              <button
+                type="button"
+                className={styles.overviewProfileButton}
+                aria-expanded={showUserMenu}
+                aria-label={`Account menu for ${firstName}`}
+                onClick={() => setShowUserMenu((open) => !open)}
+              >
+                <span className={styles.overviewAvatar} aria-hidden="true">
+                  {avatarInitials}
+                </span>
+                <span>{firstName}</span>
+                <ChevronDown aria-hidden="true" size={12} />
+              </button>
+              {showUserMenu && (
+                <div className={styles.overviewProfileMenu}>
+                  <div className={styles.overviewProfileIdentity}>
+                    <strong>{user?.name ?? "Administrator"}</strong>
+                    <span>Administrator</span>
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.overviewSignOutButton}
+                    onClick={() => void handleSignOut()}
+                    disabled={signOutMutation.isPending}
+                  >
+                    <LogOut size={15} />
+                    {signOutMutation.isPending ? "Signing out…" : "Sign out"}
+                  </button>
+                  {signOutError && (
+                    <p className={styles.overviewSignOutError} role="alert">
+                      {signOutError}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </header>
-      <main className={styles.overviewContent}>{children}</main>
+        </header>
+        <main className={styles.overviewContent}>{children}</main>
+      </div>
     </div>
   );
 }

@@ -68,10 +68,14 @@ import { useRunSplitNowMutation } from "../../split-executions/mutations/use-run
 import { useSalaryAccountsQuery } from "../../salary-accounts/queries/use-salary-accounts-query";
 import { getSalaryAccountProvisioningStatus } from "../../salary-accounts/api/salary-accounts-api";
 import { useTransactionsQuery } from "../../transactions/queries/use-transactions-query";
-import type { Transaction } from "../../transactions/api/transactions-api";
+import {
+  getTransactionStatementCsv,
+  type Transaction,
+} from "../../transactions/api/transactions-api";
 import { ModalCloseButton } from "../../../components/modal-close-button";
 import { DashboardBannerCarousel } from "./dashboard-banner-carousel";
 import { DestinationsNavigation } from "../../destinations/components/destinations-navigation";
+import { useDashboardSummaryQuery } from "../queries/use-dashboard-summary-query";
 import styles from "./dashboard-page.module.css";
 
 type SetupStep = "income" | "wallet" | "recipient" | "rules";
@@ -230,6 +234,17 @@ const ordinal = (day: number) => {
   return `${day}${suffix}`;
 };
 
+const getDashboardPeriod = (months: 3 | 6 | 10) => {
+  const today = new Date();
+  const endDate = today.toISOString().slice(0, 10);
+  const startDate = new Date(
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - months + 1, 1),
+  )
+    .toISOString()
+    .slice(0, 10);
+  return { startDate, endDate };
+};
+
 export function DashboardPage() {
   const router = useRouter();
   const currentUser = useCurrentUserQuery();
@@ -256,9 +271,15 @@ export function DashboardPage() {
   const [showSearch, setShowSearch] = useState(false);
   const [showAccountNumber, setShowAccountNumber] = useState(false);
   const [showSalaryBalance, setShowSalaryBalance] = useState(true);
+  const [statementExporting, setStatementExporting] = useState(false);
+  const [statementExportError, setStatementExportError] = useState("");
   const [searchText, setSearchText] = useState("");
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>("ALL");
   const [chartRange, setChartRange] = useState<3 | 6 | 10>(10);
+  const dashboardSummary = useDashboardSummaryQuery(
+    isSignedIn,
+    getDashboardPeriod(chartRange),
+  );
   const [accountCopyMessage, setAccountCopyMessage] = useState("");
   const [signOutError, setSignOutError] = useState("");
   const [salaryEmployer, setSalaryEmployer] = useState("");
@@ -542,6 +563,28 @@ export function DashboardPage() {
     }
   };
 
+  const handleExportStatement = async () => {
+    setStatementExportError("");
+    setStatementExporting(true);
+    try {
+      const statement = await getTransactionStatementCsv();
+      const url = URL.createObjectURL(statement);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `paysplit-statement-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setStatementExportError(
+        apiErrorMessage(error, "We couldn’t export your statement."),
+      );
+    } finally {
+      setStatementExporting(false);
+    }
+  };
+
   if (currentUser.isPending) {
     return <DashboardMessage>Checking your account…</DashboardMessage>;
   }
@@ -574,12 +617,13 @@ export function DashboardPage() {
     rules,
     salaryAccounts,
     transactions,
+    dashboardSummary,
   ];
   const failedQuery = dataQueries.find((query) => query.isError);
   if (failedQuery) {
     return (
       <DashboardMessage>
-        <p>We couldn’t load your setup details. Please try again.</p>
+        <p>We couldn’t load your dashboard details. Please try again.</p>
         <button
           type="button"
           onClick={() =>
@@ -619,31 +663,21 @@ export function DashboardPage() {
   const isOnboardingComplete =
     isKycVerified && hasActiveSalaryAccount && setupComplete;
   const walletBalance =
-    wallets.data?.reduce(
-      (total, wallet) => total + Number(wallet.balance),
-      0,
-    ) ?? 0;
+    Number(dashboardSummary.data?.wallet.totalBalance ?? "0");
   const targetWalletCount =
     wallets.data?.filter((wallet) => Number(wallet.targetAmount ?? 0) > 0)
       .length ?? 0;
   const transactionRows = transactions.data?.transactions ?? [];
-  const settledSplits = transactionRows.filter(
-    (transaction) =>
-      transaction.status === "POSTED" &&
-      (transaction.type === "WALLET_ALLOCATION" ||
-        transaction.type === "BENEFICIARY_TRANSFER"),
+  const splitTotal = Number(
+    dashboardSummary.data?.allocation.successfullyAllocated ?? "0",
   );
-  const splitTotal = settledSplits.reduce(
-    (total, transaction) => total + Number(transaction.amount ?? 0),
-    0,
+  const walletAllocations = Number(
+    dashboardSummary.data?.allocation.walletAllocated ?? "0",
   );
-  const walletAllocations = settledSplits
-    .filter((transaction) => transaction.type === "WALLET_ALLOCATION")
-    .reduce((total, transaction) => total + Number(transaction.amount ?? 0), 0);
-  const beneficiaryAllocations = settledSplits
-    .filter((transaction) => transaction.type === "BENEFICIARY_TRANSFER")
-    .reduce((total, transaction) => total + Number(transaction.amount ?? 0), 0);
-  const totalAllocated = walletAllocations + beneficiaryAllocations;
+  const beneficiaryAllocations = Number(
+    dashboardSummary.data?.allocation.beneficiaryTransferred ?? "0",
+  );
+  const totalAllocated = splitTotal;
   const walletShare =
     totalAllocated > 0 ? (walletAllocations / totalAllocated) * 100 : 0;
   const greetingName = currentUser.data.name.trim().split(/\s+/)[0];
@@ -705,10 +739,17 @@ export function DashboardPage() {
   const hasCashFlowActivity = chartMonths.some(
     (month) => month.wallets > 0 || month.beneficiaries < 0,
   );
-  const chartActivityTotal = chartMonths.reduce(
-    (total, month) => total + month.wallets + Math.abs(month.beneficiaries),
-    0,
-  );
+  const bannerMessages =
+    dashboardSummary.data?.recentSplits.map((split) => {
+      const status = split.status.toLowerCase().replaceAll("_", " ");
+      const allocated = formatMoney(
+        String(
+          Number(split.walletAllocated) +
+            Number(split.beneficiaryTransferred),
+        ),
+      );
+      return `Your ${formatMoney(split.sourceAmount)} salary split ${status}. ${allocated} was allocated to your destinations.`;
+    }) ?? [];
   const filteredTransactions = transactionRows.filter((transaction) => {
     const isWallet =
       transaction.type === "WALLET_ALLOCATION" ||
@@ -833,15 +874,16 @@ export function DashboardPage() {
           </PageTitle>
           <p>{todayLabel}</p>
         </div>
-        <DashboardBannerCarousel />
+        <DashboardBannerCarousel messages={bannerMessages} />
         <div className={styles.heroActions}>
           <button
             className={styles.exportButton}
-            disabled
-            title="Statements are not available yet"
+            disabled={statementExporting}
+            onClick={() => void handleExportStatement()}
             type="button"
           >
-            Export <span aria-hidden="true">⇧</span>
+            {statementExporting ? "Exporting…" : "Export"}{" "}
+            <span aria-hidden="true">⇧</span>
           </button>
           <button
             className={styles.createWalletButton}
@@ -851,6 +893,11 @@ export function DashboardPage() {
             <Plus aria-hidden="true" size={15} /> Create Wallet
           </button>
         </div>
+        {statementExportError && (
+          <p className={styles.statementExportError} role="alert">
+            {statementExportError}
+          </p>
+        )}
       </section>
 
       {!isOnboardingComplete ? (
@@ -881,7 +928,10 @@ export function DashboardPage() {
           <strong>
             {activeSalaryAccount
               ? showSalaryBalance
-                ? formatMoney(activeSalaryAccount.balance)
+                ? formatMoney(
+                    dashboardSummary.data?.salaryAccount.totalBalance ??
+                      activeSalaryAccount.balance,
+                  )
                 : "₦ ••••••"
               : "Not set"}
             {activeSalaryAccount && (
@@ -938,7 +988,7 @@ export function DashboardPage() {
           <strong>{formatMoney(String(splitTotal))}</strong>
           <small>
             {activeRuleCount} active split rule
-            {activeRuleCount === 1 ? "" : "s"}
+            {activeRuleCount === 1 ? "" : "s"} · selected period
           </small>
         </article>
         <article className={styles.metricCard}>
@@ -959,8 +1009,8 @@ export function DashboardPage() {
             <ChevronRight aria-hidden="true" size={14} />
           </a>
           <strong>
-            {profile.data?.nextExpectedSalaryDate
-              ? formatDate(profile.data.nextExpectedSalaryDate)
+            {dashboardSummary.data?.nextExpectedSalaryDate
+              ? formatDate(dashboardSummary.data.nextExpectedSalaryDate)
               : "Not set"}
           </strong>
           <small>
@@ -982,8 +1032,12 @@ export function DashboardPage() {
             <div>
               <h2>Salary Allocation &amp; Split Cash Flow</h2>
               <div className={styles.chartSummary}>
-                <strong>{formatMoney(String(chartActivityTotal))}</strong>
-                <span>posted Wallet allocations and Beneficiary transfers</span>
+                <strong>
+                  {formatMoney(
+                    dashboardSummary.data?.salary.amountReceived ?? "0",
+                  )}
+                </strong>
+                <span>salary received during the selected period</span>
               </div>
             </div>
             <div className={styles.chartHeaderActions}>
@@ -1138,8 +1192,10 @@ export function DashboardPage() {
               <div>
                 <small>Salary remaining</small>
                 <strong>
-                  {activeSalaryAccount
-                    ? formatMoney(activeSalaryAccount.balance)
+                  {dashboardSummary.data
+                    ? formatMoney(
+                        dashboardSummary.data.remainingSalary.remaining,
+                      )
                     : "—"}
                 </strong>
                 <span>available balance</span>

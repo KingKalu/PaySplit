@@ -5,14 +5,21 @@ import { useEffect, useState } from "react";
 import { assets } from "../../../config/assets";
 import styles from "./dashboard-banner-carousel.module.css";
 
-const carouselMessages = [
+const defaultMessages = [
   "Review your recent salary split and allocation activity.",
   "Check your Wallet balances and savings goals.",
   "Keep your salary plan up to date as your goals change.",
 ];
 
-export function DashboardBannerCarousel() {
+export function DashboardBannerCarousel({
+  messages,
+}: {
+  messages: string[];
+}) {
+  const carouselMessages =
+    messages.length > 0 ? messages : defaultMessages;
   const [activeMessageIndex, setActiveMessageIndex] = useState(0);
+  const visibleMessageIndex = activeMessageIndex % carouselMessages.length;
   const [isPaused, setIsPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -40,7 +47,11 @@ export function DashboardBannerCarousel() {
     }, 5200);
 
     return () => window.clearInterval(interval);
-  }, [isPaused, prefersReducedMotion]);
+  }, [carouselMessages.length, isPaused, prefersReducedMotion]);
+
+  useEffect(() => {
+    setActiveMessageIndex(0);
+  }, [messages.length]);
 
   return (
     <div
@@ -72,20 +83,20 @@ export function DashboardBannerCarousel() {
             View <span aria-hidden="true">›</span>
           </a>
         </header>
-        <p aria-live="off" className={styles.message} key={activeMessageIndex}>
-          {carouselMessages[activeMessageIndex]}
+        <p aria-live="off" className={styles.message} key={visibleMessageIndex}>
+          {carouselMessages[visibleMessageIndex]}
         </p>
         <div aria-label="Notification pages" className={styles.pagination}>
           {carouselMessages.map((message, index) => (
             <button
               aria-label={`Show notification ${index + 1}`}
-              aria-pressed={activeMessageIndex === index}
+              aria-pressed={visibleMessageIndex === index}
               className={
-                activeMessageIndex === index
+                visibleMessageIndex === index
                   ? styles.paginationActive
                   : styles.paginationItem
               }
-              key={message}
+              key={`${index}-${message}`}
               onClick={() => setActiveMessageIndex(index)}
               type="button"
             />

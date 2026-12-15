@@ -6,14 +6,7 @@ import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import Image from "next/image";
-import {
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Globe2,
-  LockKeyhole,
-  WalletCards,
-} from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Globe2, LockKeyhole } from "lucide-react";
 import { getCurrentUser } from "../../auth/api/auth-api";
 import { useSignOutMutation } from "../../auth/mutations/use-auth-mutations";
 import { authQueryKeys } from "../../auth/queries/auth-query-keys";
@@ -55,9 +48,13 @@ function AuthFrame({
     <main className={styles.authScreen}>
       <section className={styles.authCard}>
         <Link className={styles.authLogo} href="/admin/login">
-          <span className={styles.brandIcon}>
-            <WalletCards size={20} />
-          </span>
+          <Image
+            src={assets.brandMark}
+            alt=""
+            width={20}
+            height={20}
+            priority
+          />
           <span>
             Pay<span className={styles.brandAccent}>Split</span> Admin
           </span>
@@ -129,7 +126,10 @@ export function AdminLoginPage() {
           </Link>
         </header>
 
-        <section className={styles.loginMain} aria-labelledby="admin-login-title">
+        <section
+          className={styles.loginMain}
+          aria-labelledby="admin-login-title"
+        >
           <div className={styles.loginPanel}>
             <header className={styles.loginHeading}>
               <h1 id="admin-login-title">Welcome back!</h1>
@@ -170,7 +170,9 @@ export function AdminLoginPage() {
                   <button
                     className={styles.passwordVisibility}
                     type="button"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((visible) => !visible)}
                   >
@@ -209,7 +211,9 @@ export function AdminLoginPage() {
                 <button
                   type="submit"
                   className={styles.loginSubmit}
-                  disabled={signInMutation.isPending || signOutMutation.isPending}
+                  disabled={
+                    signInMutation.isPending || signOutMutation.isPending
+                  }
                 >
                   {signInMutation.isPending ? "Confirming..." : "Confirm"}
                 </button>
@@ -225,11 +229,7 @@ export function AdminLoginPage() {
             <span className={styles.footerLink}>Privacy Policy</span>
           </div>
           <div className={styles.locale} aria-label="Language and region">
-            <Globe2
-              className={styles.globeIcon}
-              size={13}
-              aria-hidden="true"
-            />
+            <Globe2 className={styles.globeIcon} size={13} aria-hidden="true" />
             <span>English</span>
             <span className={styles.footerLink}>United States</span>
           </div>

@@ -44,6 +44,23 @@ const userSummarySelect = {
   },
 } satisfies Prisma.UserSelect;
 
+const adminUsersListSelect = {
+  ...userSummarySelect,
+  country: true,
+  expectedSalaryDay: true,
+  monthlySalaryAmount: true,
+  salaryAccounts: {
+    where: { provisioningStatus: "ACTIVE" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true, bankName: true, accountNumber: true },
+  },
+  kycVerifications: {
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 1,
+    select: { status: true, method: true },
+  },
+} satisfies Prisma.UserSelect;
+
 const adminUserTransactionSelect = {
   id: true,
   reference: true,
@@ -191,6 +208,10 @@ type UserSummaryRecord = Prisma.UserGetPayload<{
   select: typeof userSummarySelect;
 }>;
 
+type AdminUsersListRecord = Prisma.UserGetPayload<{
+  select: typeof adminUsersListSelect;
+}>;
+
 type AdminUserTransactionRecord = Prisma.LedgerTransactionGetPayload<{
   select: typeof adminUserTransactionSelect;
 }>;
@@ -205,6 +226,24 @@ const toUserSummary = (user: UserSummaryRecord) => ({
   ),
   createdAt: user.createdAt,
   salaryAccountCount: user.salaryAccounts.length,
+});
+
+const toAdminUsersListSummary = (
+  user: AdminUsersListRecord,
+  totalSalaryPaid: Array<{ currency: string; amount: string }>,
+) => ({
+  ...toUserSummary(user),
+  country: user.country,
+  expectedSalaryDay: user.expectedSalaryDay,
+  verificationMethod: user.kycVerifications[0]?.method ?? null,
+  monthlySalaryAmount: user.monthlySalaryAmount?.toFixed(2) ?? null,
+  salaryAccount: user.salaryAccounts[0]
+    ? {
+        bankName: user.salaryAccounts[0].bankName,
+        accountNumber: maskAccountNumber(user.salaryAccounts[0].accountNumber),
+      }
+    : null,
+  totalSalaryPaid,
 });
 
 const toAdminUserTransaction = (
@@ -581,16 +620,41 @@ export class PrismaAdminRepository implements AdminRepository {
     ]);
 
     const ids = idRows.map(({ id }) => id);
-    const records = ids.length
-      ? await this.prisma.user.findMany({
-          where: { id: { in: ids } },
-          select: userSummarySelect,
-        })
-      : [];
+    const [records, salaryPaymentTotals] = ids.length
+      ? await Promise.all([
+          this.prisma.user.findMany({
+            where: { id: { in: ids } },
+            select: adminUsersListSelect,
+          }),
+          this.prisma.salaryPayment.groupBy({
+            by: ["userId", "currency"],
+            where: { userId: { in: ids }, mode: "Live" },
+            _sum: { amountPaid: true },
+          }),
+        ])
+      : [[], []];
     const byId = new Map(records.map((user) => [user.id, user]));
+    const salaryTotalsByUser = new Map<
+      string,
+      Array<{ currency: string; amount: string }>
+    >();
+    for (const payment of salaryPaymentTotals) {
+      const totals = salaryTotalsByUser.get(payment.userId) ?? [];
+      totals.push({
+        currency: payment.currency,
+        amount: formatMinorUnits(payment._sum.amountPaid ?? 0n),
+      });
+      salaryTotalsByUser.set(payment.userId, totals);
+    }
     const users = ids.flatMap((id) => {
       const user = byId.get(id);
-      return user ? [toUserSummary(user)] : [];
+      if (!user) return [];
+
+      const totalSalaryPaid = salaryTotalsByUser.get(id) ?? [];
+      totalSalaryPaid.sort((left, right) =>
+        left.currency.localeCompare(right.currency),
+      );
+      return [toAdminUsersListSummary(user, totalSalaryPaid)];
     });
     const total = Number(countRows[0]?.total ?? 0);
 

@@ -12,12 +12,11 @@
   height: 130px;
   padding: 12px;
   overflow: hidden;
-  border: 1px solid rgb(79 163 203 / 18%);
+  border: 1px solid var(--app-border-color);
   border-bottom: 0;
-  border-radius: 11px 11px 0 0;
-  background:
-    linear-gradient(155deg, rgb(5 12 16 / 98%), rgb(3 9 13 / 97%)), #050b0f;
-  box-shadow: 0 18px 48px rgb(0 0 0 / 35%);
+  border-radius: var(--app-card-radius) var(--app-card-radius) 0 0;
+  background: linear-gradient(180deg, #fff, #f8fbfe);
+  box-shadow: 0 12px 30px rgb(22 37 59 / 8%);
 }
 
 .cardHeader,
@@ -34,13 +33,13 @@
 
 .cardLabel {
   gap: 5px;
-  color: #e4e9ed;
+  color: #526176;
   font-size: var(--app-body-font-size);
 }
 
 .viewLink {
   gap: 5px;
-  color: #35a9f3;
+  color: var(--app-accent-color);
   font-size: var(--app-body-font-size);
   text-decoration: none;
 }
@@ -53,10 +52,32 @@
 .message {
   min-height: 46px;
   margin: 18px 0 4px;
-  color: #f3f6f8;
+  color: #253247;
   font-size: var(--app-body-font-size);
   line-height: 1.45;
   animation: messageFade 450ms ease-out both;
+}
+
+.card {
+  border-color: #1e303b;
+  background: linear-gradient(180deg, #09151c, #061118);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 24%);
+}
+
+.cardLabel {
+  color: #d7e1e8;
+}
+
+.cardLabel img {
+  filter: brightness(0) invert(1);
+}
+
+.message {
+  color: #f1f5f8;
+}
+
+.paginationItem {
+  background: #35505e;
 }
 
 .pagination {
@@ -77,22 +98,22 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: #45606c;
+  background: #d7e3ed;
   cursor: pointer;
 }
 
 .paginationActive {
   width: 16px;
-  background: #35a9f3;
+  background: var(--app-accent-strong);
 }
 
 .paginationItem:focus-visible,
 .paginationActive:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--app-accent-strong);
   outline-offset: 3px;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 720px) {
   .carousel {
     position: relative;
     bottom: auto;
@@ -104,8 +125,8 @@
 
   .card {
     height: 116px;
-    border-bottom: 1px solid rgb(79 163 203 / 18%);
-    border-radius: 10px;
+    border-bottom: 1px solid var(--app-border-color);
+    border-radius: var(--app-card-radius);
   }
 }
 
